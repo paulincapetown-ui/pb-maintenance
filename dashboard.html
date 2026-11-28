@@ -196,7 +196,7 @@
       </div>
       <button class="l-btn" id="ls2b-btn" onclick="loginWithPassword()">Sign In</button>
       <div class="l-err" id="ls2b-err"></div>
-      <button class="l-back" id="ls2b-forgot" onclick="loginForgot()">Forgot password?</button>
+      <button class="l-back" id="ls2b-forgot" onclick="loginForgot()">Forgot password, or first time here?</button>
       <button class="l-back" onclick="resetLogin()">← Use a different email</button>
     </div>
 
@@ -696,7 +696,7 @@ async function loginForgot() {
     const nx   = new URLSearchParams(location.search).get('next') || '';
     const res  = await fetch(GAS_URL + '?action=forgotPassword&email=' + encodeURIComponent(loginEmail) + '&next=' + encodeURIComponent(nx), { redirect: 'follow' });
     const data = await res.json();
-    btn.textContent = 'Forgot password?'; btn.disabled = false;
+    btn.textContent = 'Forgot password, or first time here?'; btn.disabled = false;
     if (!data.success) {
       err.textContent = data.error || 'Could not send the email. Please try again.'; err.style.display = 'block'; return;
     }
@@ -704,7 +704,7 @@ async function loginForgot() {
     document.getElementById('ls2b').style.display = 'none';
     document.getElementById('ls2c').style.display = 'block';
   } catch(e) {
-    btn.textContent = 'Forgot password?'; btn.disabled = false;
+    btn.textContent = 'Forgot password, or first time here?'; btn.disabled = false;
     err.textContent = pbConnErr('sending the reset email', e); err.style.display = 'block';
   }
 }
