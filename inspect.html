@@ -304,6 +304,38 @@
   #bar #barHome,#bar #barBack{flex:0 0 auto;padding:15px 16px}
   #bar #barNext{flex:1;min-width:0;padding:15px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--indigo)}
   #toast{font-size:16px;bottom:108px}
+
+  /* ===== v2.1 (28.11.2026): room tiles and tap words ===== */
+  #stepChips{display:none}
+  #gridBar{display:flex;align-items:center;gap:10px;padding:2px 14px 12px}
+  #gridBar .gb-btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;border:1.5px solid #cfd4e6;background:#fff;color:var(--navy);font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
+  #gridBar .gb-btn svg{width:20px;height:20px}
+  #gridBar .gb-now{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+  #roomGrid{display:none}
+  #s-inspect.gridon #roomGrid{display:block}
+  #s-inspect.gridon #roomsHost,#s-inspect.gridon .stepwrap,#s-inspect.gridon #gridBar{display:none!important}
+  body.gridon #barBack{display:none!important}
+  #roomGrid h2{font-size:19px;color:var(--navy);margin:4px 0 4px}
+  #roomGrid .rg-sub{font-size:14.5px;color:var(--muted);margin:0 0 16px}
+  .rg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+  .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;background:#fff;border:1px solid #dfe2ee;border-radius:18px;padding:14px 6px 12px;min-height:118px;box-shadow:0 2px 8px rgba(24,32,72,.07);font-family:inherit;cursor:pointer;color:var(--navy)}
+  .tile .ti{width:52px;height:52px;border-radius:14px;background:#eef0f8;display:flex;align-items:center;justify-content:center}
+  .tile .ti svg{width:30px;height:30px;stroke:var(--indigo);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tile .tn{font-size:13.5px;font-weight:700;line-height:1.2;text-align:center}
+  .tile .tc{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .tile .tdot{position:absolute;top:10px;right:10px;width:12px;height:12px;border-radius:50%;background:#c3c8d6}
+  .tile .tdot.a{background:var(--amber)}
+  .tile .tdot.g{background:var(--green)}
+  .tile .tfl{position:absolute;top:9px;left:10px;width:6px;height:16px;border-radius:3px;background:var(--red)}
+  .tile.cur{border:2px solid var(--navy)}
+  .tile.sec .ti{background:#f4f5f9}
+  .tile.add{border-style:dashed;border-color:var(--indigo)}
+  .tile.add .ti{background:transparent}
+  .rg-lab{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .tw-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .tw-row .tw-lab{flex:0 0 100%;font-size:14px;font-weight:700;color:var(--navy);margin:0 0 2px}
+  .tw{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #cfd4e6;background:#fff;color:var(--navy);font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+  .tw.sel{background:var(--indigo);border-color:var(--indigo);color:#fff}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.4/lib/msal-browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
@@ -384,7 +416,9 @@
     <div id="stepHead" class="noprint">
       <div class="prog"><div class="bar"><div class="fill" id="progFill"></div></div><div class="txt" id="progTxt">0 / 0</div></div>
       <div id="stepChips"></div>
+      <div id="gridBar"><button type="button" class="gb-btn" onclick="gridOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>All rooms</button><span class="gb-now" id="gbNow"></span></div>
     </div>
+    <div id="roomGrid" class="noprint"><h2>Pick a room</h2><p class="rg-sub" id="rgSub"></p><div id="rgHost"></div></div>
     <div class="stepwrap" data-step="first">
     <div id="nextRemind" class="noprint" style="display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:#fff7d6;border:1px solid #e8c45a;font-size:13.5px;line-height:1.55"></div>
     </div>
@@ -1348,6 +1382,7 @@ function itemHtml(ri, ii, it){
     '<div class="item-top"><div class="item-label">'+esc(it.label)+'</div>'+
     '<div class="st-btns">'+b('good','Good')+b('fair','Fair')+b('poor','Poor')+b('na','N/A')+'</div></div>'+
     (inOut()&&it.status!=='na' ? '<div class="cl-row"><span class="cl-lab">Clean?</span>'+c('clean','Clean')+c('dirty','Needs cleaning')+'</div>' : '')+
+    (it.status!=='na' ? twRow_(ri,ii,it) : '')+
     '<div class="item-foot"><span class="more" onclick="togExtra('+ri+','+ii+')">Comment / photos</span>'+
       '<button class="actb'+(it.act?' sel':'')+'" onclick="togAct('+ri+','+ii+')">'+(it.act?'Office to action':'Flag for office')+'</button></div>'+
     '<div class="item-extra">'+
@@ -2345,6 +2380,136 @@ document.getElementById('fDate').value = new Date().toISOString().slice(0,10);
 applyPrefill(); byPrefill_(); topH_(); inspBoot(); loadRegistry(); sigInit(); spInit();
 /* v1.9.0: offline. sw.js keeps this page and its four libraries on the phone so the app opens with no signal */
 if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){} }
+
+/* ================= v2.1 (28.11.2026): room tiles and tap words =================
+   Room tiles: one screen of big tiles, one per room, with the same status dot the chips had
+   (grey not started, amber part done, green done, red bar when something is flagged).
+   Tap words: a short list of words per item. A tapped word is added to the item's comment,
+   tapped again it comes off. The comment stays the one store, so the report and PDF are unchanged. */
+var TW_LIST = [
+  [/walls|paintwork/i, ['Marks','Scuffs','Nail holes','Cracks','Damp','Needs paint']],
+  [/floor|carpet/i, ['Stains','Worn','Scratches','Chipped tile','Loose','Burn mark']],
+  [/window/i, ['Cracked pane','Latch loose','Stiff to open','Seal worn','Burglar bar loose']],
+  [/door|lock|handle/i, ['Hinge loose','Lock stiff','Handle loose','Door sticks','Scuffs','Key missing']],
+  [/light|switch|plug/i, ['Working','Not working','Bulb out','Cover cracked','Plug loose']],
+  [/curtain|blind/i, ['Torn','Stained','Rail loose','Hooks missing','Faded']],
+  [/cupboard|drawer/i, ['Hinge loose','Door misaligned','Shelf missing','Handle missing','Water damage']],
+  [/toilet/i, ['Working','Runs on','Leaking','Seat loose','Cracked','Stained']],
+  [/basin|sink|tap/i, ['Working','Dripping tap','Leak underneath','Blocked','Slow drain','Chipped']],
+  [/bath|shower/i, ['Working','Screen cracked','Sealant mouldy','Slow drain','Low pressure','Chipped']],
+  [/tiles|grout|mould/i, ['Mould','Grout discoloured','Cracked tile','Sealant lifting','Loose tile']],
+  [/extractor|ventilation/i, ['Working','Not working','Noisy','Dirty filter']],
+  [/towel/i, ['Loose','Missing','Rusted']],
+  [/stove|oven/i, ['Working','Not working','Plate not working','Oven light out','Greasy','Filter dirty']],
+  [/countertop/i, ['Chipped','Burn mark','Stained','Cracked tile','Sealant worn']],
+  [/appliance/i, ['Working','Not working','Missing','Door seal worn']],
+  [/roof|gutter/i, ['Leaking','Blocked gutter','Loose sheet','Rust']],
+  [/exterior wall/i, ['Cracks','Peeling paint','Damp']],
+  [/garden|lawn/i, ['Neat','Overgrown','Dry lawn','Weeds','Refuse to remove']],
+  [/boundary|fence|gate/i, ['Damaged','Gate sticks','Rust','Gate motor not working']],
+  [/paving|driveway/i, ['Cracked','Weeds','Uneven','Oil stains']],
+  [/pool/i, ['Clear','Green','Pump working','Pump not working','Leaking']],
+  [/washing|outside tap/i, ['Working','Dripping','Line broken']],
+  [/garage door|motor/i, ['Working','Not working','Noisy','Remote missing']],
+  [/remote|keys/i, ['All present','Missing','Battery flat']],
+  [/storeroom|domestic/i, ['Damp','Lock broken','Needs clearing']],
+  [/geyser/i, ['Working','Leaking','Drip tray rusted','Valve dripping']],
+  [/db board|electrical/i, ['Working','Trips','Cover missing','Not labelled']],
+  [/smoke/i, ['Working','Not working','Missing','Battery flat']],
+  [/alarm|beam|security/i, ['Working','Not working','Beam fault','Code unknown']],
+  [/damp|leak/i, ['None seen','Damp patch','Active leak','Water stain']],
+  [/pest|beetle/i, ['None seen','Beetle signs','Rodent signs','Ant nest']]
+];
+var TW_DEFAULT = ['Working','Not working','Damaged','Missing','Marks'];
+function twFor_(label){
+  for(var i=0;i<TW_LIST.length;i++){ if(TW_LIST[i][0].test(label||'')) return TW_LIST[i][1].slice(); }
+  return TW_DEFAULT.slice();
+}
+function twParts_(c){ return String(c||'').split(/\s*,\s*/).filter(function(p){ return p.length; }); }
+function twRow_(ri,ii,it){
+  var words = twFor_(it.label);
+  if(!inOut()) words = ['Clean','Dirty'].concat(words);
+  var have = twParts_(it.comment).map(function(p){ return p.toLowerCase(); });
+  var h = '<div class="tw-row"><span class="tw-lab">Tap what you see</span>';
+  words.forEach(function(w,wi){
+    h += '<button type="button" class="tw'+(have.indexOf(w.toLowerCase())>=0?' sel':'')+'" onclick="twTap('+ri+','+ii+','+wi+')">'+esc(w)+'</button>';
+  });
+  return h + '</div>';
+}
+function twTap(ri,ii,wi){
+  var it = cur.rooms[ri].items[ii], words = twFor_(it.label);
+  if(!inOut()) words = ['Clean','Dirty'].concat(words);
+  var w = words[wi], parts = twParts_(it.comment), k = -1;
+  parts.forEach(function(p,pi){ if(p.toLowerCase()===w.toLowerCase()) k = pi; });
+  if(k>=0) parts.splice(k,1); else parts.push(parts.length ? w.toLowerCase() : w);
+  it.comment = parts.join(', ');
+  if(parts.length) it.comment = it.comment.charAt(0).toUpperCase() + it.comment.slice(1);
+  save(); refreshItem(ri,ii, !!it.comment);
+}
+var TI = {
+  door:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="14.5" cy="12.5" r=".8"/>',
+  sofa:'<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/><path d="M5 18v2M19 18v2"/>',
+  pot:'<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20"/><path d="M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/>',
+  bed:'<path d="M3 19V6"/><path d="M3 15h18v4"/><path d="M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/>',
+  bath:'<path d="M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/><path d="M7 20l-1 2M17 20l1 2"/>',
+  car:'<path d="M5 16l1.5-5a2 2 0 0 1 2-1.5h7a2 2 0 0 1 2 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/><path d="M6 20v1.5M18 20v1.5"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  tree:'<path d="M12 21v-6"/><path d="M12 3a6 6 0 0 0-6 6c0 3 2.5 6 6 6s6-3 6-6a6 6 0 0 0-6-6z"/><path d="M8 21h8"/>',
+  box:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2M15 8l2 2"/>',
+  note:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>',
+  pen:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
+  flag:'<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>'
+};
+function tiOf_(name){
+  var n = String(name||'').toLowerCase();
+  if(/entrance|passage|hall/.test(n)) return 'door';
+  if(/living|dining|lounge|family|study/.test(n)) return 'sofa';
+  if(/kitchen|scullery|laundry/.test(n)) return 'pot';
+  if(/bed/.test(n)) return 'bed';
+  if(/bath|toilet|shower|en.?suite/.test(n)) return 'bath';
+  if(/garage|parking|carport/.test(n)) return 'car';
+  if(/safety|general/.test(n)) return 'shield';
+  if(/exterior|garden|outside|pool|patio|balcony/.test(n)) return 'tree';
+  return 'box';
+}
+function tSvg_(k){ return '<svg viewBox="0 0 24 24">'+TI[k]+'</svg>'; }
+var gridOn_ = false;
+function gridRender_(){
+  var host = document.getElementById('rgHost'); if(!host || !cur) return;
+  var L = stepList(), rooms = '', other = '', left = 0;
+  L.forEach(function(s,i){
+    if(s.k==='room'){
+      var st = roomState_(cur.rooms[s.ri]), full = st.total>0 && st.set>=st.total;
+      if(!full) left++;
+      rooms += '<button type="button" class="tile'+(i===stepIx?' cur':'')+'" onclick="gridPick('+i+')">'+
+        (st.fl?'<span class="tfl"></span>':'')+'<span class="tdot'+(full?' g':(st.set?' a':''))+'"></span>'+
+        '<span class="ti">'+tSvg_(tiOf_(s.name))+'</span><span class="tn">'+esc(s.name)+'</span><span class="tc">'+st.set+' of '+st.total+'</span></button>';
+    } else {
+      var k = {ren:'note', hand:'key', notes:'note', next:'cal', sign:'pen', finish:'flag'}[s.k] || 'box';
+      other += '<button type="button" class="tile sec'+(i===stepIx?' cur':'')+'" onclick="gridPick('+i+')"><span class="ti">'+tSvg_(k)+'</span><span class="tn">'+esc(s.name)+'</span></button>';
+    }
+  });
+  rooms += '<button type="button" class="tile add" onclick="arOpen()"><span class="ti">'+tSvg_('plus')+'</span><span class="tn">Add a room</span></button>';
+  host.innerHTML = '<div class="rg">'+rooms+'</div><div class="rg-lab">Then</div><div class="rg">'+other+'</div>';
+  document.getElementById('rgSub').textContent = left ? left+' of '+cur.rooms.length+' rooms still to do. Tap a room to start.' : 'Every room is done. Tap Handover or Finish next.';
+}
+function gridOpen(){ if(!cur) return; gridOn_ = true; document.getElementById('s-inspect').classList.add('gridon'); document.body.classList.add('gridon'); gridRender_(); window.scrollTo(0,0); }
+function gridPick(i){ gridOn_ = false; document.getElementById('s-inspect').classList.remove('gridon'); document.body.classList.remove('gridon'); goStep(i); }
+(function(){
+  var sc = stepChips;
+  stepChips = function(c){ sc(c); var L = stepList(), s = L[stepIx], n = document.getElementById('gbNow');
+    if(n && s){ n.textContent = s.k==='room' ? (function(){ var t = roomState_(cur.rooms[s.ri]); return s.name+'  '+t.set+' of '+t.total; })() : s.name; }
+    if(gridOn_) gridRender_(); };
+  var oi = openInspect;
+  openInspect = function(){ oi(); gridOpen(); };
+  var bn = barNext;
+  barNext = function(){ if(gridOn_){ gridOn_ = false; document.getElementById('s-inspect').classList.remove('gridon'); document.body.classList.remove('gridon'); } bn(); };
+  var ar = addRoomDone_;
+  addRoomDone_ = function(a,b){ var r = ar(a,b); if(gridOn_) gridRender_(); return r; };
+})();
 </script>
 
 </body>
