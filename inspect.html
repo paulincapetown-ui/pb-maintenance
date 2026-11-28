@@ -127,6 +127,7 @@
   #phView img{max-width:100%;max-height:calc(100% - 36px);object-fit:contain;border-radius:6px;background:#000}
   #phView .cap{color:#cfd6e4;font-size:12.5px;margin-top:9px;text-align:center}
   .room-h .rh-r{display:flex;align-items:center;gap:10px;flex-shrink:0;margin-left:10px}
+  .room-h .rnbs{display:flex;gap:6px}
   .room-h .rnb{border:1px solid var(--line);background:#fff;color:var(--blue);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer}
   #rnSheet{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(10,12,24,.55);z-index:61;display:none;align-items:flex-start;justify-content:center;padding:9vh 14px 14px;overflow:auto}
   #rnSheet.on{display:flex}
@@ -408,7 +409,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.0</b> &middot; 28.11.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.2</b> &middot; 28.11.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -1353,7 +1354,7 @@ function renderRooms(){
   var host = document.getElementById('roomsHost'); host.innerHTML='';
   cur.rooms.forEach(function(room, ri){
     var div = document.createElement('div'); div.className='room'; div.id='room'+ri;
-    div.innerHTML = '<div class="room-h"><span class="rh-l"><span class="rstep">Room '+(ri+1)+' of '+cur.rooms.length+'</span><span class="rn">'+esc(room.name)+'</span></span><span class="rh-r"><button type="button" class="rnb" onclick="event.stopPropagation();rnOpen('+ri+')">Rename</button><span class="rc" id="rc'+ri+'"></span></span></div>'+
+    div.innerHTML = '<div class="room-h"><span class="rh-l"><span class="rstep">Room '+(ri+1)+' of '+cur.rooms.length+'</span><span class="rn">'+esc(room.name)+'</span></span><span class="rh-r"><span class="rnbs"><button type="button" class="rnb" onclick="event.stopPropagation();rnOpen('+ri+')">Rename</button><button type="button" class="rnb" onclick="event.stopPropagation();roomDel('+ri+')">Remove</button></span><span class="rc" id="rc'+ri+'"></span></span></div>'+
       '<div class="room-body" id="rb'+ri+'">'+roomBody(ri)+'</div>';
     host.appendChild(div);
   });
@@ -1773,6 +1774,38 @@ function rnSave(){
   cur.rooms[ri].name=name; save();
   var el=document.querySelector('#room'+ri+' .rn'); if(el) el.textContent=name; stepApply();
   rnClose(); toast('Title saved: '+name);
+}
+
+/* v2.2 (28.11.2026, Paul): remove a room that does not apply. Asks first. The room leaves the room
+   list, the steps, the tiles and the report. Its photos on this phone are deleted; anything already
+   filed in SharePoint stays there. Videos still waiting to upload are taken off the queue. */
+function roomDel(ri){
+  if(!cur||!cur.rooms[ri]) return;
+  if(cur.rooms.length<2){ toast('An inspection needs at least one room. Rename this one instead.'); return; }
+  var r=cur.rooms[ri], n=0, ph=0, sent=0, vids=[];
+  r.items.forEach(function(it){
+    if(it.status || it.act || String(it.comment||'').trim()) n++;
+    ph+=(it.photos||[]).length;
+    (it.videos||[]).forEach(function(v){ vids.push(v); if(v.st==='sent') sent++; });
+  });
+  var msg='Remove '+r.name+' from this inspection?\n\nIt comes off the room list and the report.';
+  if(n||ph||vids.length) msg+='\nWhat is recorded in it goes too ('+n+' item'+(n===1?'':'s')+' rated or noted, '+ph+' photo'+(ph===1?'':'s')+(vids.length?', '+vids.length+' video'+(vids.length===1?'':'s'):'')+').';
+  if(ph||sent) msg+='\nAnything already filed in SharePoint stays there.';
+  msg+='\n\nThis cannot be undone.';
+  if(!confirm(msg)) return;
+  r.items.forEach(function(it){ (it.photos||[]).forEach(function(p){ phDelOne(p); }); });
+  var drop=vids.filter(function(v){ return !v.dup && v.st!=='sent'; }).map(function(v){ return v.f; });
+  if(drop.length) qAll().then(function(items){ items.forEach(function(x){
+    if(x.vid && drop.indexOf(x.fname)>=0) qDel(x.qid).then(function(){ return vqDel(x.vid); }).then(function(){ spUi(); }).catch(function(){});
+  }); }).catch(function(){});
+  try{ phTarget=null; vidTarget=null; }catch(e){}
+  cur.rooms.splice(ri,1);
+  save();
+  stepIx=Math.min(ri, cur.rooms.length-1);
+  renderRooms(); updProg();
+  if(gridOn_) gridRender_();
+  window.scrollTo(0,0);
+  toast(r.name+' removed');
 }
 
 /* NOTE FOR THE NEXT INSPECTION (Paul, 11.11.2026). A box on every inspection that is never printed. It
