@@ -409,7 +409,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.2</b> &middot; 28.11.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.3</b> &middot; 29.11.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -779,10 +779,23 @@ function spInit(){
     spUi(); spPump();
   }).catch(function(e){ var el=document.getElementById('spState'); if(el) el.textContent='Sign-in problem: '+e.message; });
 }
-function spConnect(){ if(!msalApp) return; msalApp.loginRedirect({scopes:['Files.ReadWrite.All'],loginHint:(pbSessEmail_()||'paul@propertybureau.co.za')}); }
+/* v2.3 (29.11.2026): the page only leaves for Microsoft when the agent taps Connect Microsoft, and the
+   inspection is written to the phone first. */
+var spNeedAuth=false;
+function spConnect(){ if(!msalApp) return; try{ save(); }catch(e){} try{ flushSave(); }catch(e){}
+  setTimeout(function(){ msalApp.loginRedirect({scopes:['Files.ReadWrite.All'],loginHint:(pbSessEmail_()||'paul@propertybureau.co.za')}); }, 600); }
+/* v2.3: a lapsed sign-in no longer redirects by itself (that took Toafeeq out of the app mid-inspection
+   on 29.11.2026). It stops the upload, keeps everything queued, and shows Connect Microsoft. Network
+   errors just fail this pass; the next pass retries. */
 function spToken(){
-  return msalApp.acquireTokenSilent({scopes:['Files.ReadWrite.All'],account:msAccount}).then(function(r){return r.accessToken;})
-    .catch(function(){ msalApp.acquireTokenRedirect({scopes:['Files.ReadWrite.All']}); throw new Error('auth'); });
+  return msalApp.acquireTokenSilent({scopes:['Files.ReadWrite.All'],account:msAccount}).then(function(r){ spNeedAuth=false; return r.accessToken; })
+    .catch(function(e){
+      var code=String((e&&(e.errorCode||e.message))||'');
+      var need=(typeof msal!=='undefined' && msal.InteractionRequiredAuthError && e instanceof msal.InteractionRequiredAuthError) ||
+        /interaction_required|login_required|consent_required|no_account|no_tokens_found|token_renewal|monitor_window_timeout|invalid_grant/i.test(code);
+      if(need){ spNeedAuth=true; msAccount=null; setTimeout(function(){ try{ spUi(); spRepUi(); }catch(x){} }, 0); }
+      throw new Error('auth');
+    });
 }
 function idb(){ return new Promise(function(res,rej){ var r=indexedDB.open('pbInspQ',3);
   r.onupgradeneeded=function(){ var db=r.result;
@@ -902,7 +915,7 @@ function spUi(){
     var q=items.length, btn=document.getElementById('spBtn');
     if(btn && spDrop()) btn.textContent='Connect Microsoft ('+(pbSessEmail_()||'your work account')+')';
     var bn=document.getElementById('spBanner');
-    if(bn){ if(!msAccount && q){ bn.textContent=q+' file'+(q>1?'s':'')+' waiting on this phone and NOT yet with the office. Scroll down to SharePoint photo archive and tap Connect Microsoft.'; bn.style.display='block'; } else bn.style.display='none'; }
+    if(bn){ if(!msAccount && q){ bn.textContent=(spNeedAuth? 'Your Microsoft sign-in has ended. ' : '')+q+' file'+(q>1?'s':'')+' waiting on this phone and NOT yet with the office. When you have finished, scroll down to SharePoint photo archive and tap Connect Microsoft.'; bn.style.display='block'; } else bn.style.display='none'; }
     if(!msAccount){ el.textContent = q? spQW(items)+' waiting — connect Microsoft to archive them.' : 'Not connected — photos will queue on this phone until you connect.'; if(btn) btn.style.display='inline-block'; }
     else { el.textContent = q? 'Uploading — '+spQW(items)+' in the queue…'+spVidNote : 'Connected as '+(msAccount.username||'')+' — photo archive active.'; if(btn) btn.style.display='none'; }
   });
@@ -986,7 +999,9 @@ function spRepUi(){
    before the old whole report fallback, and that fallback only runs when its one canvas fits on a phone. */
 var pbRepPdf={insp:null,state:'',msg:''};
 function pbRepPdfSay(state,msg){
+  var wasB=(pbRepPdf.state==='building');
   pbRepPdf={insp:(cur?cur.id:null),state:state||'',msg:msg||''};
+  if(wasB!==(pbRepPdf.state==='building')){ try{ renderDupBox(); }catch(e){} }   /* v2.3 */
   var of=document.getElementById('repOffice'), rb=document.getElementById('repRetryBtn');
   if(rb) rb.style.display=(state==='failed')?'inline-block':'none';
   if(of && state){ of.style.color=(state==='failed')?'var(--red)':'var(--amber)'; of.textContent=msg; }
@@ -2095,6 +2110,11 @@ function renderDupBox(){
   var box=document.getElementById('dupBox'); if(!box) return;
   if(!cur || cur.type!=='Outgoing' || !cur.done){ box.style.display='none'; box.innerHTML=''; return; }
   box.style.display='block';
+  /* v2.3 (29.11.2026): not offered while the report PDF is being built; it comes back by itself */
+  if(pbRepPdf.state==='building' && pbRepPdf.insp===cur.id){
+    box.innerHTML='<h2>Do you need a duplicate outgoing inspection?</h2>'+
+      '<div class="small muted">The button to make the incoming inspection appears here as soon as the report PDF is built. Keep the app open and wait; the phone needs its memory for the PDF.</div>';
+    return; }
   box.innerHTML='<h2>Do you need a duplicate outgoing inspection?</h2>'+
     '<div class="small muted" style="margin-bottom:8px">This makes a full incoming inspection from this one: the meter and prepaid readings, the keys, alarm and bin day, every comment under each heading and every photo. Nothing is made until you press the button. This outgoing inspection is not changed.</div>'+
     '<div id="dupAsk" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="dupOpen()">Yes, make the incoming inspection</button><button class="btn btn-ghost" onclick="document.getElementById(\'dupBox\').style.display=\'none\'">No, not needed</button></div>'+
@@ -2114,6 +2134,8 @@ function dupOpen(){
 }
 function dupCreate(){
   if(!cur) return;
+  if(pbRepPdf.state==='building' && pbRepPdf.insp===cur.id){ toast('Wait until the report PDF is built, then try again.'); return; }
+  if(!document.getElementById('dupTen')) return;
   var src=cur;
   var ten=document.getElementById('dupTen').value.trim(), dt=document.getElementById('dupDate').value;
   var by=document.getElementById('dupBy').value.trim(), tel=document.getElementById('dupTel').value.trim();
