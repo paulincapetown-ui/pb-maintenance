@@ -20,6 +20,16 @@
   .top .mark{width:26px;height:26px;border:2px solid #fff;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
   .top .s{font-size:11.5px;color:#a9b4c6;margin-top:1px}
   .top .t,.top .s{padding-right:92px}
+  /* v2.6.1 (30.11.2026): the inspection type, bold and coloured so it is never missed */
+  .tyb{display:inline-block;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:1px 8px;border-radius:6px;margin-right:2px;background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .tyb.ty-Ingoing{background:var(--green);color:#fff;border-color:var(--green)}
+  .tyb.ty-Outgoing{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+  .tyb.ty-Renewal{background:var(--blue-bg);color:var(--navy)}
+  #s-home #fType{font-size:19px;font-weight:800;border:2.5px solid var(--navy);color:var(--navy);padding:14px}
+  #s-home #fType.ty-Ingoing{border-color:var(--green);background:var(--green-bg)}
+  #s-home #fType.ty-Outgoing{border-color:var(--gold);background:#fbf3dc}
+  .tyhint{font-size:13.5px;font-weight:600;margin-top:6px;color:var(--navy)}
+  .tyfin{border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:15px;background:var(--bg);border:2px solid var(--navy)}
   .top .home{position:absolute;right:14px;top:14px;color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1.5px solid rgba(255,255,255,.55);border-radius:7px;padding:5px 10px}
   .ren-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:420px){.ren-grid{grid-template-columns:1fr}}
@@ -372,10 +382,11 @@
       </div>
       <div class="grp">
         <div class="grp-h"><span class="num">2</span>The inspection</div>
-        <label>Inspection type</label>
-        <select id="fType" onchange="updLastHint();pbTypeRefill()">
+        <label>Inspection type &middot; check this first</label>
+        <select id="fType" onchange="updLastHint();pbTypeRefill();pbTypeLook()">
           <option>Routine</option><option>Renewal</option><option>Ingoing</option><option>Outgoing</option>
         </select>
+        <div class="tyhint" id="fTypeHint"></div>
         <label>Bedrooms</label>
         <div class="tpl-grid">
           <div class="tpl" data-t="1" onclick="pickTpl(this)"><div class="n">1</div><div class="l">BED</div></div>
@@ -409,7 +420,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6</b> &middot; 30.11.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.1</b> &middot; 30.11.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -929,9 +940,9 @@ function spRootFor(item){ return item.root==='REP'? MSCONF.repRootId : MSCONF.ro
 function spDrop(){ return pbRole_()==='candidate'; }
 function spMkDir_(driveId, parentPath, name, tok){
   var url='https://graph.microsoft.com/v1.0/drives/'+driveId+(parentPath?'/root:/'+parentPath+':/children':'/root/children');
-  return fetch(url,{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
+  return spFetch_(url,{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
     body:JSON.stringify({name:name,folder:{},'@microsoft.graph.conflictBehavior':'fail'})
-  }).then(function(r){ if(r.ok||r.status===409) return; throw new Error('dropfolder '+r.status); });
+  },60000).then(function(r){ if(r.ok||r.status===409) return; throw new Error('dropfolder '+r.status); });
 }
 function spDropRoot_(item){ return item.root==='REP'? 'REPORTS' : 'PHOTOS'; }
 function spEnsureFolder(name, tok, rootId){
@@ -942,10 +953,16 @@ function spEnsureFolder(name, tok, rootId){
     var top=(rootId===MSCONF.repRootId)?'REPORTS':'PHOTOS';
     return spMkDir_(MSCONF.dropDriveId,'',top,tok).then(function(){ return spMkDir_(MSCONF.dropDriveId,encodeURIComponent(top),name,tok); }).then(function(){ spFolders[key]=1; });
   }
-  return fetch('https://graph.microsoft.com/v1.0/drives/'+MSCONF.driveId+'/items/'+rootId+'/children',{
+  return spFetch_('https://graph.microsoft.com/v1.0/drives/'+MSCONF.driveId+'/items/'+rootId+'/children',{
     method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
     body:JSON.stringify({name:name,folder:{},'@microsoft.graph.conflictBehavior':'fail'})
-  }).then(function(r){ if(r.ok||r.status===409){ spFolders[key]=1; return; } throw new Error('folder '+r.status); });
+  },60000).then(function(r){ if(r.ok||r.status===409){ spFolders[key]=1; return; } throw new Error('folder '+r.status); });
+}
+/* v2.6.1 (30.11.2026): every archive request has a time limit, so one stuck upload never holds up the queue */
+function spFetch_(url, opt, ms){
+  if(typeof AbortController==='undefined') return fetch(url, opt);
+  var ac=new AbortController(), t=setTimeout(function(){ try{ ac.abort(); }catch(e){} }, ms||60000);
+  return fetch(url, Object.assign({}, opt||{}, {signal:ac.signal})).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
 }
 function spUpload(item, tok){
   if(item.vid) return spUploadVideo(item, tok, spBase_(item));   /* v1.9.12 */
@@ -956,16 +973,16 @@ function spUpload(item, tok){
   if(size<3800000){
     /* 25.09.2026 v1.8.2: report PDFs REPLACE the previous copy (re-finishing must not leave "... 1.pdf" duplicates);
      photos still RENAME on a clash, because an archived photo must never be overwritten (v1.6.4). */
-    return fetch(base+'/content'+(item.root==='REP'?'?@microsoft.graph.conflictBehavior=replace':'?@microsoft.graph.conflictBehavior=rename'),{method:'PUT',headers:{Authorization:'Bearer '+tok,'Content-Type':item.mime||'application/octet-stream'},body:body}).then(function(r){ if(!r.ok) throw new Error('put '+r.status); });
+    return spFetch_(base+'/content'+(item.root==='REP'?'?@microsoft.graph.conflictBehavior=replace':'?@microsoft.graph.conflictBehavior=rename'),{method:'PUT',headers:{Authorization:'Bearer '+tok,'Content-Type':item.mime||'application/octet-stream'},body:body},150000).then(function(r){ if(!r.ok) throw new Error('put '+r.status); });
   }
-  return fetch(base+'/createUploadSession',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({item:{'@microsoft.graph.conflictBehavior':(item.root==='REP'?'replace':'rename')}})})
+  return spFetch_(base+'/createUploadSession',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({item:{'@microsoft.graph.conflictBehavior':(item.root==='REP'?'replace':'rename')}})},60000)
     .then(function(r){ if(!r.ok) throw new Error('session '+r.status); return r.json(); })
     .then(function(s){
       var chunk=6553600, pos=0;
       function next(){
         if(pos>=size) return Promise.resolve();
         var end=Math.min(pos+chunk,size);
-        return fetch(s.uploadUrl,{method:'PUT',headers:{'Content-Range':'bytes '+pos+'-'+(end-1)+'/'+size},body:body.slice(pos,end)})
+        return spFetch_(s.uploadUrl,{method:'PUT',headers:{'Content-Range':'bytes '+pos+'-'+(end-1)+'/'+size},body:body.slice(pos,end)},300000)
           .then(function(r){ if(!(r.ok||r.status===202)) throw new Error('chunk '+r.status); pos=end; return next(); });
       }
       return next();
@@ -1314,6 +1331,9 @@ function spFileReport(notice){
   });
 }
 window.addEventListener('online', function(){ spPump(); });
+/* v2.6.1: the queue tries again by itself, every 60 seconds while anything is waiting and whenever the app comes back on screen */
+setInterval(function(){ try{ if(!spBusy && msAccount && navigator.onLine && document.visibilityState!=='hidden') qAll().then(function(it){ if(it.length) spPump(); }).catch(function(){}); }catch(e){} }, 60000);
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible'){ try{ spPump(); }catch(e){} } });
 
 /* ================= State & storage ================= */
 var cur = null;               // current inspection object
@@ -1445,7 +1465,13 @@ function resume(id){ var x = allSaved()[id]; if(!x){toast('Could not load');retu
   normItems(x); handInit(x); phLoad(x.id).then(function(){ cur=x; openInspect(); }); }
 /* v1.9.10 (29.10.2026): an iPhone keyboard suggestion or autofill can fill the box without an input
    event, so the tenant name also saves on change and blur, and the top bar follows it at once. */
-function topSubSet(){ document.getElementById('topSub').textContent = cur.type+' inspection · '+fmtD(cur.date)+(cur.tenant?' · '+cur.tenant:''); }
+function topSubSet(){ document.getElementById('topSub').innerHTML = '<span class="tyb ty-'+esc(cur.type)+'">'+esc(cur.type)+'</span> inspection · '+esc(fmtD(cur.date)+(cur.tenant?' · '+cur.tenant:'')); }   /* v2.6.1 */
+var PB_TY_HINT={Routine:'Routine: the tenant is staying.', Renewal:'Renewal: the lease is being renewed.',
+  Ingoing:'Ingoing: a new tenant is moving in.', Outgoing:'Outgoing: the tenant is moving out. After the report you can make the incoming inspection from it.'};
+function pbTypeLook(){ var s=document.getElementById('fType'); if(!s) return; var t=s.value; s.className='ty-'+t;
+  var h=document.getElementById('fTypeHint'); if(h) h.textContent=PB_TY_HINT[t]||''; }
+function pbTypeGo(){ var c=document.getElementById('typeCard'); if(!c) return; var d=c.querySelector('details'); if(d) d.open=true;
+  try{ c.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){ c.scrollIntoView(); } }
 function tenSet(v){ if(!cur) return; v=String(v||'').trim(); if(v===(cur.tenant||'')) return; cur.tenant=v; save(); topSubSet(); }
 function openInspect(){
   document.getElementById('topTitle').textContent = (cur.code? cur.code+' — ':'') + (cur.addr||'Inspection');
@@ -1481,7 +1507,7 @@ function renderSaved(){
     if(R.next) ren += '<div class="mt">Next year: '+esc(R.next)+'</div>';
     var div = document.createElement('div'); div.className='saved';
     div.innerHTML = '<div><div class="nm">'+(x.code? x.code+' — ':'')+esc(x.addr||'(no address)')+'</div>'+
-      '<div class="mt">'+x.type+' · '+fmtD(x.date)+' · '+n.set+'/'+n.total+' items · '+n.att+' flagged '+(x.done?'<span class="pill green">Report made</span>'+(x.notifiedAt?' <span class="pill green">Office notice sent</span>':''):'<span class="pill amber">In progress</span>')+'</div>'+ren+'</div>'+
+      '<div class="mt"><span class="tyb ty-'+esc(x.type)+'">'+esc(x.type)+'</span> '+fmtD(x.date)+' · '+n.set+'/'+n.total+' items · '+n.att+' flagged '+(x.done?'<span class="pill green">Report made</span>'+(x.notifiedAt?' <span class="pill green">Office notice sent</span>':''):'<span class="pill amber">In progress</span>')+'</div>'+ren+'</div>'+
       '<div class="btns"><button class="btn btn-ghost btn-sm" onclick="resume(\''+id+'\')">Open</button>'+
       '<button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="delSaved(\''+id+'\')">Delete</button></div>';
     host.appendChild(div);
@@ -2279,15 +2305,17 @@ function pbDupChips_(x){
 }
 function renderDupBox(){
   var box=document.getElementById('dupBox'); if(!box) return;
-  if(!cur || cur.type!=='Outgoing' || !cur.done){ box.style.display='none'; box.innerHTML=''; return; }
+  if(!cur || (cur.type!=='Outgoing' && cur.type!=='Routine') || !cur.done){ box.style.display='none'; box.innerHTML=''; return; }   /* v2.6.1: Routine too */
   box.style.display='block';
+  var rt=cur.type==='Routine', hd=rt? '<h2>Do you need an incoming inspection made from this routine?</h2>' : '<h2>Do you need a duplicate outgoing inspection?</h2>';
   /* v2.3 (29.11.2026): not offered while the report PDF is being built; it comes back by itself */
   if(pbRepPdf.state==='building' && pbRepPdf.insp===cur.id){
-    box.innerHTML='<h2>Do you need a duplicate outgoing inspection?</h2>'+
+    box.innerHTML=hd+
       '<div class="small muted">The button to make the incoming inspection appears here as soon as the report PDF is built. Keep the app open and wait; the phone needs its memory for the PDF.</div>';
     return; }
-  box.innerHTML='<h2>Do you need a duplicate outgoing inspection?</h2>'+
-    '<div class="small muted" style="margin-bottom:8px">This makes a full incoming inspection from this one: the meter and prepaid readings, the keys, alarm and bin day, every comment under each heading and every photo. Nothing is made until you press the button. This outgoing inspection is not changed.</div>'+
+  box.innerHTML=hd+
+    (rt? '<div class="small muted" style="margin-bottom:8px">This makes a full incoming inspection from this routine: every rating, every comment under each heading and every photo. A routine does not record the keys, so fill those in on the incoming inspection. Nothing is made until you press the button. This routine inspection is not changed.</div>'
+    : '<div class="small muted" style="margin-bottom:8px">This makes a full incoming inspection from this one: the meter and prepaid readings, the keys, alarm and bin day, every comment under each heading and every photo. Nothing is made until you press the button. This outgoing inspection is not changed.</div>')+
     '<div id="dupAsk" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="dupOpen()">Yes, make the incoming inspection</button><button class="btn btn-ghost" onclick="document.getElementById(\'dupBox\').style.display=\'none\'">No, not needed</button></div>'+
     '<div id="dupForm" style="display:none">'+
       '<label>Incoming tenant</label><input type="text" id="dupTen" value="" placeholder="Name of the tenant moving in" list="dlTen">'+pbDupChips_(cur)+
@@ -2445,6 +2473,7 @@ function renFill(){
 function renRemind(){ nextRemind(); }
 function applyPrefill(){
   if(PRE.type){ var sel=document.getElementById('fType'); for(var i=0;i<sel.options.length;i++){ if(sel.options[i].text.toLowerCase()===PRE.type.toLowerCase()) sel.selectedIndex=i; } }
+  try{ pbTypeLook(); }catch(e){}   /* v2.6.1 */
   if(PRE.code){ var sp=pbSplitCode(PRE.code);
     if(sp.code){ document.getElementById('fCode').value=sp.code;
       if(sp.rest){ PRE.full=String(PRE.code).replace(/^[\s\u2713\u2714*.\-]+/,'').trim(); if(!document.getElementById('fAddr').value) document.getElementById('fAddr').value=sp.rest; } }
@@ -2546,6 +2575,11 @@ function finFill(){
   var host=document.getElementById('finBody'); if(!host||!cur) return;
   var n=counts(cur), left=[], h='';
   cur.rooms.forEach(function(r,i){ var s=roomState_(r); if(s.set<s.total) left.push(i); });
+  /* v2.6.1: say the type plainly before the report is made */
+  var ty=String(cur.type||'');
+  h+='<div class="tyfin"><span class="tyb ty-'+esc(ty)+'">'+esc(ty)+'</span> <b>This is '+(/^[IO]/.test(ty)?'an ':'a ')+esc(ty)+' inspection.</b>'+
+    (ty==='Routine'?'<div class="small" style="margin-top:4px">Tenant moving out? Change it to Outgoing before you make the report.</div>':'')+
+    (ty!=='Renewal'?'<div style="margin-top:8px"><button type="button" class="finj" onclick="pbTypeGo()">Change the type</button></div>':'')+'</div>';
   var row=function(c,t,s,extra){ return '<div class="fin-row"><span class="fdot'+(c?' '+c:'')+'"></span><div class="fin-m"><div class="fin-t">'+t+'</div>'+(s?'<div class="fin-s">'+s+'</div>':'')+(extra||'')+'</div></div>'; };
   var jump=function(i,lab){ return '<button type="button" class="finj" onclick="goStep('+i+')">'+esc(lab)+'</button>'; };
   h+=row(left.length?'a':'g', n.set+' of '+n.total+' items rated',
@@ -2589,6 +2623,7 @@ function homeForm_(){
   nc.style.display=open?'block':'none';
   nb.style.display=open?'none':'block';
   if(cl) cl.style.display=has?'block':'none';
+  try{ pbTypeLook(); }catch(e){}   /* v2.6.1 */
 }
 /* Inspected by: the name last used on this phone by this sign in, else the name on the session */
 function byPrefill_(){
