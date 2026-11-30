@@ -409,7 +409,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.5</b> &middot; 30.11.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6</b> &middot; 30.11.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -640,7 +640,7 @@ function pbSignInBanner_(msg){
 if(!GAS_TOKEN){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ pbSignInBanner_('Sign in to the platform first so the app can load property and tenant details.'); }); else pbSignInBanner_('Sign in to the platform first so the app can load property and tenant details.'); }
 try{ ['getProperties','getTenants','getTenancies','getRenewals'].forEach(function(a){ localStorage.removeItem('pbRegCache_'+a); }); }catch(e){}
 function pbSessEmail_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); return (s&&s.email)||''; }catch(e){ return ''; } }
-var PROPS=[], TENMAP={}, TENCY={}, TENLIST=[];
+var PROPS=[], TENMAP={}, TENCY={}, TENLIST=[], INSPS=[];
 /* v1.9.0: every read is kept on the phone, so with no signal the code, address and tenant look-ups still work */
 function regApi(action){
   return fetch(GAS_URL+'?token='+GAS_TOKEN+'&action='+action).then(function(r){return r.json();}).then(function(j){
@@ -655,6 +655,9 @@ function regApi(action){
 }
 function loadRegistry(){
   var settle=function(p){return p.catch(function(){return {};});};
+  /* v2.6: the inspection schedule, read on its own so a slow or refused answer never holds up the property list */
+  settle(regApi('getInspections')).then(function(r){ if(!r || !r.inspections) return; INSPS=r.inspections;
+    var f=document.getElementById('dupForm'); if(f && f.style.display==='none') try{ renderDupBox(); }catch(e){} });
   Promise.all([settle(regApi('getProperties')),settle(regApi('getTenants')),settle(regApi('getTenancies'))]).then(function(res){
     var np=res[0].properties||[];
     if(!np.length && PROPS.length){ pbRegState='ok'; return; }   /* v2.4: a failed reload keeps the list already on the phone */
@@ -2236,14 +2239,42 @@ function sumCount(){
   var n=t? t.split(/[.!?]+/).filter(function(s){ return s.trim()!==''; }).length : 0;
   el.textContent='Sentences: '+n+(n===3?'':' (aim for three)');
 }
+/* v2.6 (30.11.2026, Paul): 303 Northview had no new tenancy on the register, but the office had scheduled the
+   incoming inspection with the new tenants' names. When the register has no newer tenant, the duplicate now
+   takes the name from the inspection schedule: an open inspection for this file code (not Completed, not done),
+   due between 31 days ago and 60 days ahead, whose tenant is not the outgoing tenant. Nearest due date wins. */
+var pbDupSched='';
+function pbSchedTen_(code, outName){
+  code=String(code||'').toUpperCase(); if(!code || !INSPS.length) return null;
+  var out=String(outName||'').trim().toLowerCase();
+  var now=new Date(); now.setHours(0,0,0,0); var T=now.getTime(), D=86400000, best=null, bd=1e15;
+  INSPS.forEach(function(i){
+    if(String(i.clientCode||'').trim().toUpperCase()!==code) return;
+    if(String(i.status||'').trim().toLowerCase()==='done' || String(i.inspectionStatus||'').trim().toLowerCase()==='completed') return;
+    var t=String(i.tenant||'').trim(), tl=t.toLowerCase(); if(!t) return;
+    if(out && (tl===out || tl.indexOf(out)>=0 || out.indexOf(tl)>=0)) return;
+    var d=pbTs_(i.dueDate); if(!d || d<T-31*D || d>T+60*D) return;
+    var k=Math.abs(d-T); if(k<bd){ bd=k; best=i; } });
+  if(!best) return null;
+  var dd=new Date(pbTs_(best.dueDate));
+  return { tenant:String(best.tenant).trim(), due:dd.toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}) };
+}
 /* v2.4: tenants on the platform for this property who are newer than the outgoing tenant */
 function pbDupChips_(x){
+  pbDupSched='';
   var code=String(x.code||'').toUpperCase(), p=code? PROPS.find(function(q){ return (q.clientCode||'').toUpperCase()===code; }) : null;
   if(!p) return '';
   var l=pbTensAt(p), out=String(x.tenant||'').trim().toLowerCase(), ix=-1;
   l.forEach(function(r,i){ if(ix<0 && String(r.t.name).trim().toLowerCase()===out) ix=i; });
   var c= ix>=0 ? l.slice(0,ix) : l.filter(function(r){ return String(r.t.name).trim().toLowerCase()!==out; });
-  if(!c.length) return '<div class="small muted" style="margin-top:4px">The incoming tenant is not on the platform for '+esc(code)+' yet. Type the name.</div>';
+  pbDupSched='';
+  if(!c.length){
+    var s=pbSchedTen_(code, x.tenant);   /* v2.6 */
+    if(s){ pbDupSched=s.tenant; PBTC=[s.tenant];
+      return '<div class="small" style="margin-top:4px"><div class="muted">From the inspection schedule for '+esc(code)+(s.due?' (due '+esc(s.due)+')':'')+'. Check the name, or tap to put it back:</div>'+
+        '<button type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:13px;margin:4px 6px 0 0" onclick="document.getElementById(\'dupTen\').value=PBTC[0];">'+esc(s.tenant)+'</button></div>'; }
+    return '<div class="small muted" style="margin-top:4px">The incoming tenant is not on the platform for '+esc(code)+' yet. Type the name.</div>';
+  }
   return '<div class="small" style="margin-top:4px"><div class="muted">On the platform for '+esc(code)+'. Tap to use:</div>'+pbTenChipsHtml_(c,'dupTen')+'</div>';
 }
 function renderDupBox(){
@@ -2270,7 +2301,8 @@ function dupOpen(){
   document.getElementById('dupAsk').style.display='none';
   document.getElementById('dupForm').style.display='block';
   document.getElementById('dupDate').value=new Date().toISOString().slice(0,10);
-  document.getElementById('dupTen').focus();
+  var dt=document.getElementById('dupTen'); if(pbDupSched && !dt.value.trim()) dt.value=pbDupSched;   /* v2.6 */
+  dt.focus();
 }
 function dupCreate(){
   if(!cur) return;
