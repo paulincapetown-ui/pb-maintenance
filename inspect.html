@@ -409,7 +409,7 @@
     </div>
     <div class="card" id="savedCard" style="display:none">
       <h2>Saved inspections</h2>
-      <div class="small muted" id="savedIntro" style="margin-bottom:4px">Latest first, stored on this phone. Tap Open to carry on or print again. Renewal terms also show on the Hub Renewals page.</div>
+      <div class="small muted" id="savedIntro" style="margin-bottom:4px">Latest first, stored on this phone. Tap View report to see, print or share a finished report (nothing is filed again and the office is not told again). Tap Open or Edit to carry on. Renewal terms also show on the Hub Renewals page.</div>
       <div id="savedList"></div>
     </div>
     <div class="card" id="spCard">
@@ -420,7 +420,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.3</b> &middot; 30.11.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.4</b> &middot; 30.11.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -1085,11 +1085,12 @@ function spRepUi(){
     var of=document.getElementById('repOffice'), cb=document.getElementById('repConnBtn');
     if(cb && spDrop()) cb.textContent='Connect Microsoft ('+(pbSessEmail_()||'your work account')+')';
     var mine=cur? items.filter(function(x){ return x.root==='REP' && x.folder===spFolderName(); }).length : 0;
-    if(cb) cb.style.display = msAccount ? 'none' : 'inline-block';
+    if(cb) cb.style.display = (msAccount || (pbViewOnly && !q)) ? 'none' : 'inline-block';
     var rp=(cur && pbRepPdf.insp===cur.id && pbRepPdf.state && !mine)? pbRepPdf : null;
     var rb=document.getElementById('repRetryBtn'); if(rb) rb.style.display=(rp && rp.state==='failed')?'inline-block':'none';
     if(of){
-      if(rp){ of.style.color=(rp.state==='failed')?'var(--red)':'var(--amber)'; of.textContent=rp.msg; }
+      if(pbViewOnly && !rp && !mine){ of.style.color='var(--navy)'; of.textContent='Viewing the finished report. Nothing is filed again and the office is not told again. Tap Print or Share / Save PDF.'; }   /* v2.6.4 */
+      else if(rp){ of.style.color=(rp.state==='failed')?'var(--red)':'var(--amber)'; of.textContent=rp.msg; }
       else if(!msAccount){ of.style.color='var(--amber)'; of.textContent='Office NOT told yet. This app is not connected to Microsoft, so the report and photos are waiting safely on this phone. Tap Connect Microsoft below; the office is told automatically once the report is filed.'; }
       else if(mine){ of.style.color='var(--amber)'; of.textContent='Filing the report to SharePoint. The office is told automatically once it is there. Keep the app open.'; }
       else if(cur && cur.notifiedAt){ of.style.color='var(--green)'; of.textContent='Report filed in SharePoint. Office notice queued (arrives about 5 minutes later).'; }
@@ -1500,10 +1501,10 @@ function show(s){
   document.body.setAttribute('data-scr', s); topH_();
   window.scrollTo(0,0);
 }
-function goHome(){ save(); flushSave(); cur=null; PHC={}; PHR={}; homeOpen_=false; renderSaved(); updLastHint(); show('home');
+function goHome(){ pbViewOnly=false; save(); flushSave(); cur=null; PHC={}; PHR={}; homeOpen_=false; renderSaved(); updLastHint(); show('home');
   document.getElementById('topTitle').textContent='Inspections';
   document.getElementById('topSub').textContent='The Property Bureau — on-site inspection tool'; }
-function backToInspect(){ show('inspect'); stepApply(); }
+function backToInspect(){ pbViewOnly=false; show('inspect'); stepApply(); }
 
 /* ================= New inspection ================= */
 var pickedTpl = 2;
@@ -1539,6 +1540,20 @@ function startInspection(){
   if(cur.ren) renCalc();
   save(); openInspect();
 }
+/* v2.6.4 (30.11.2026): View report on a finished inspection. Paul opened a saved report to print it and
+   landed on Pick a room; the only way to the report was Make the report, which files the PDF again and
+   sends the office a second notice. This shows the same report with Print and Share, and files nothing. */
+var pbViewOnly=false;
+function viewReport(id){ var x = allSaved()[id]; if(!x){toast('Could not load');return;}
+  normItems(x); handInit(x); phLoad(x.id).then(function(){
+    cur=x; openInspect();
+    var c=cur, list=[];
+    c.rooms.forEach(function(r){ r.items.forEach(function(i){ list=list.concat(i.photos||[]); }); });
+    var Mx=c.mph||{}; ['elec','pre','water','keys'].forEach(function(m){ list=list.concat(Mx[m]||[]); });
+    if(repBusy) return;
+    repBusy=true; toast('Opening the report...');
+    phRepPrep(list, function(){ repBusy=false; if(cur===c) makeReportNow(true); });
+  }); }
 function resume(id){ var x = allSaved()[id]; if(!x){toast('Could not load');return;}
   normItems(x); handInit(x); phLoad(x.id).then(function(){ cur=x; openInspect(); }); }
 /* v1.9.10 (29.10.2026): an iPhone keyboard suggestion or autofill can fill the box without an input
@@ -1591,7 +1606,7 @@ function renderSaved(){
     var div = document.createElement('div'); div.className='saved';
     div.innerHTML = '<div><div class="nm">'+(x.code? x.code+' — ':'')+esc(x.addr||'(no address)')+'</div>'+
       '<div class="mt"><span class="tyb ty-'+esc(x.type)+'">'+esc(x.type)+'</span> '+fmtD(x.date)+' · '+n.set+'/'+n.total+' items · '+n.att+' flagged '+(x.done?'<span class="pill green">Report made</span>'+(x.notifiedAt?' <span class="pill green">Office notice sent</span>':''):'<span class="pill amber">In progress</span>')+'</div>'+ren+'</div>'+
-      '<div class="btns"><button class="btn btn-ghost btn-sm" onclick="resume(\''+id+'\')">Open</button>'+
+      '<div class="btns">'+(x.done?'<button class="btn btn-primary btn-sm" onclick="viewReport(\''+id+'\')">View report</button>':'')+'<button class="btn btn-ghost btn-sm" onclick="resume(\''+id+'\')">'+(x.done?'Edit':'Open')+'</button>'+
       '<button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="delSaved(\''+id+'\')">Delete</button></div>';
     host.appendChild(div);
   });
@@ -2231,10 +2246,11 @@ function makeReport(){
   phRepPrep(list, function(){ repBusy=false; if(cur===c) makeReportNow(); });
 }
 var repBusy=false;
-function makeReportNow(){
+function makeReportNow(viewOnly){
   pbLastPdf=null; pbShareWait=false; pbShareMsg_(''); pbShareBtn_('Share / Save PDF');   /* v2.6.2 */
+  pbViewOnly=!!viewOnly;   /* v2.6.4 */
   var n = counts(cur);
-  cur.done = true; save(); flushSave();
+  if(!viewOnly){ cur.done = true; save(); flushSave(); }
   ['sig','sigBy'].forEach(function(k){ if(cur[k]) padLock(k,true); });
   var io = inOut();
   var h = '<div class="rep-head"><div class="t">'+esc(cur.type)+' Inspection Report <span style="display:inline-block;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;vertical-align:middle;margin-left:8px;background:#2D297D;color:#fff">'+cur.tpl+(cur.tpl>=4?'+':'')+' BED</span></div>'+
@@ -2335,6 +2351,7 @@ function makeReportNow(){
   h += '<div class="small muted" style="margin-top:6px">Ratings: Good, acceptable with no issue. Fair, wear and tear noted. Poor, damage or a defect. Report generated on site with PB Inspections. E&amp;OE.</div></div>';
   document.getElementById('reportHost').innerHTML = h;
   renderDupBox();
+  if(viewOnly){ show('report'); spRepUi(); return; }   /* v2.6.4: view only, nothing filed, office not told */
   show('report'); spRepUi(); spFileReport(pbNoticeBody()); pbSaveRenewal();
 }
 
