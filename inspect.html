@@ -409,7 +409,7 @@
     </div>
     <div class="card" id="savedCard" style="display:none">
       <h2>Saved inspections</h2>
-      <div class="small muted" style="margin-bottom:4px">Latest first, stored on this phone. Tap Open to carry on or print again. Renewal terms also show on the Hub Renewals page.</div>
+      <div class="small muted" id="savedIntro" style="margin-bottom:4px">Latest first, stored on this phone. Tap Open to carry on or print again. Renewal terms also show on the Hub Renewals page.</div>
       <div id="savedList"></div>
     </div>
     <div class="card" id="spCard">
@@ -420,7 +420,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.1</b> &middot; 30.11.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.2</b> &middot; 30.11.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -538,10 +538,13 @@
 
   <!-- ============ REPORT ============ -->
   <section class="screen" id="s-report">
-    <div class="noprint" style="margin-bottom:12px;display:flex;gap:8px">
-      <button class="btn btn-ghost btn-sm" onclick="backToInspect()">← Edit inspection</button>
-      <button class="btn btn-green btn-sm" style="flex:1" onclick="window.print()">Print / Save as PDF</button>
+    <div class="noprint" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="goHome()">Home</button>
+      <button class="btn btn-ghost btn-sm" style="flex:1" onclick="backToInspect()">← Edit inspection</button>
+      <button class="btn btn-ghost btn-sm" id="repPrintBtn" style="display:none" onclick="window.print()">Print</button>
+      <button class="btn btn-green btn-sm" id="repShareBtn" style="flex:1 1 100%" onclick="pbSharePdf()">Share / Save PDF</button>
     </div>
+    <div class="noprint small" id="repShareMsg" style="margin:0 0 10px;font-weight:600;display:none"></div>
     <div class="noprint small" id="repArch" style="margin:0 0 10px;font-weight:600"></div>
     <div class="noprint small" id="repOffice" style="margin:0 0 10px;font-weight:600"></div>
     <button class="noprint btn btn-primary btn-sm" id="repRetryBtn" onclick="spFileReport(pbNoticeBody())" style="display:none;margin:0 0 12px">Try the report PDF again</button>
@@ -550,7 +553,7 @@
     <div class="noprint card" id="dupBox" style="display:none"></div>
     <div class="rep-wrap" id="reportHost"></div>
     <div class="noprint small muted" style="margin-top:12px;line-height:1.7">
-      <b>On iPhone:</b> tap "Print / Save as PDF" → in the print preview <b>pinch outward on the page</b> → tap Share → Mail to the landlord, or Save to Files.
+      <b>On a phone:</b> tap "Share / Save PDF". The phone makes the PDF, then opens Share: choose Mail, WhatsApp, Save to Files or Print. If it says the PDF is ready, tap the button once more.
     </div>
   </section>
 
@@ -1304,6 +1307,72 @@ function pbBuildReportPdfNow(el,pass){
     }).catch(function(){ restore(); return fallback(); });
   }catch(e){ restore(); return fallback(); }
 }
+/* ===== v2.6.2 (30.11.2026): Share / Save PDF =====
+   window.print() does nothing in iPhone in-app browsers (a link opened inside WhatsApp, Mail and so on).
+   The button now makes the same PDF that goes to SharePoint and hands it to the phone's Share sheet:
+   Mail, WhatsApp, Save to Files or Print. On a PC it downloads the PDF, and Print stays beside it.
+   A phone allows Share only straight after a tap, so if building the PDF took a while it asks for one more tap. */
+var pbLastPdf=null, pbShareBusy=false, pbShareWait=false;
+function pbTouch_(){ try{ return window.matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } }
+function pbShareMsg_(txt,col){ var m=document.getElementById('repShareMsg'); if(!m) return; m.style.display=txt?'block':'none'; m.style.color=col||'var(--navy)'; m.innerHTML=txt||''; }
+function pbShareBtn_(txt){ var b=document.getElementById('repShareBtn'); if(b) b.textContent=txt; }
+function pbPdfName_(){ return spSan(String(cur.date||'').split('-').reverse().join('.')+'_'+cur.type+'_Inspection_Report_'+(cur.code||cur.addr))+'.pdf'; }
+function pbShareReady_(){
+  if(!pbShareWait) return; pbShareWait=false;
+  pbShareMsg_('The PDF is ready. Tap Share / Save PDF again to send, save or print it.','var(--green)');
+}
+function pbSharePdf(){
+  if(!cur) return;
+  if(pbShareBusy){ toast('The PDF is still being made. Keep the app open.'); return; }
+  if(pbLastPdf && pbLastPdf.id===cur.id && pbLastPdf.blob){ pbShareNow_(pbLastPdf.blob, pbLastPdf.fname); return; }
+  if(pbRepPdf.state==='building' && pbRepPdf.insp===cur.id){
+    pbShareWait=true; pbShareMsg_('The PDF is being made for SharePoint now. This button is ready the moment it finishes. Keep the app open.','var(--amber)'); return; }
+  var el=document.getElementById('reportHost'), fname=pbPdfName_(), id=cur.id, prev=pbRepPdf;
+  pbShareBusy=true; pbShareBtn_('Making the PDF...'); pbShareMsg_('Making the PDF. Keep the app open.','var(--amber)');
+  pbBuildReportPdf(el).then(function(blob){
+    return blob.slice(0,5).text().then(function(head){
+      if(head!=='%PDF-'||blob.size<2000) throw new Error('bad pdf');
+      return blob;
+    });
+  }).then(function(blob){
+    pbShareBusy=false; pbRepPdf=prev; try{ renderDupBox(); spRepUi(); }catch(e){}
+    pbShareBtn_('Share / Save PDF');
+    if(!cur || cur.id!==id) return;
+    pbLastPdf={id:id, fname:fname, blob:blob};
+    pbShareNow_(blob, fname);
+  }).catch(function(e){
+    pbShareBusy=false; pbRepPdf=prev; try{ renderDupBox(); spRepUi(); }catch(x){}
+    pbShareBtn_('Share / Save PDF');
+    pbShareMsg_('Could not make the PDF on this phone ('+esc(String((e&&e.message)||'unknown').slice(0,60))+'). The same report is in SharePoint: MASTER docs, Inspection reports, '+esc(spFolderName())+'.','var(--red)');
+  });
+}
+function pbShareNow_(blob,fname){
+  var file=null; try{ file=new File([blob], fname, {type:'application/pdf'}); }catch(e){}
+  var can=false; try{ can=!!(file && navigator.canShare && navigator.share && navigator.canShare({files:[file]})); }catch(e){}
+  if(can && pbTouch_()){
+    navigator.share({files:[file], title:fname}).then(function(){ pbShareMsg_(''); }).catch(function(e){
+      var n=e&&e.name;
+      if(n==='AbortError'){ pbShareMsg_(''); return; }
+      if(n==='NotAllowedError'){ pbShareMsg_('The PDF is ready. Tap Share / Save PDF again to send, save or print it.','var(--green)'); return; }
+      pbShareFallback_(blob,fname);
+    });
+    return;
+  }
+  if(!pbTouch_()){
+    pbDownload_(blob,fname);
+    pbShareMsg_('Saved to your Downloads: '+esc(fname),'var(--green)'); return;
+  }
+  pbShareFallback_(blob,fname);
+}
+function pbDownload_(blob,fname){
+  var u=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=u; a.download=fname; a.style.display='none'; document.body.appendChild(a); a.click();
+  setTimeout(function(){ try{ URL.revokeObjectURL(u); a.remove(); }catch(e){} }, 60000);
+}
+function pbShareFallback_(blob,fname){
+  var u=URL.createObjectURL(blob);
+  pbShareMsg_('This browser cannot share files. <a href="'+u+'" target="_blank" rel="noopener" style="color:var(--indigo);text-decoration:underline">Open the PDF here</a>, or open the same report in the SharePoint or OneDrive app: MASTER docs, Inspection reports, '+esc(spFolderName())+', '+esc(fname)+'.','var(--amber)');
+}
 function spFileReport(notice){
   if(!cur) return;
   if(pbRepPdf.state==='building' && pbRepPdf.insp===cur.id) return;
@@ -1313,6 +1382,7 @@ function spFileReport(notice){
     return blob.slice(0,5).text().then(function(head){
       if(head!=='%PDF-'||blob.size<2000) throw new Error('bad pdf');
       var fname=spSan(String(cur.date||'').split('-').reverse().join('.')+'_'+cur.type+'_Inspection_Report_'+(cur.code||cur.addr))+'.pdf';
+      pbLastPdf={id:cur.id, fname:fname, blob:blob}; pbShareReady_();   /* v2.6.2 */
       var folder=spFolderName();
       return blob.arrayBuffer().then(function(buf){
         /* v1.8.4: a re-finish replaces the unsent copy, so the office gets one report and one notice */
@@ -1498,7 +1568,12 @@ function renderSaved(){
   homeForm_();
   var all = allSaved(), ids = Object.keys(all).sort(function(a,b){ var da=String(all[a].date||''), db=String(all[b].date||''); return da<db?1:da>db?-1:(a<b?1:-1); });
   var card = document.getElementById('savedCard'), host = document.getElementById('savedList');
-  if(!ids.length){ card.style.display='none'; return; }
+  var intro = document.getElementById('savedIntro');
+  /* v2.6.2: say plainly when this browser holds no inspections, instead of showing nothing */
+  if(!ids.length){ card.style.display='block'; if(intro) intro.style.display='none';
+    host.innerHTML='<div class="small" style="line-height:1.6;color:var(--navy)"><b>No saved inspections in this browser.</b><br>Inspections are kept only in the browser they were made in. If you did inspections on this phone and they are not here, open the app the same way you did then: the home screen icon, Safari, or the same link in WhatsApp or email. Finished reports and photos are always in SharePoint.</div>';
+    return; }
+  if(intro) intro.style.display='';
   card.style.display='block'; host.innerHTML='';
   var more=ids.length-5; if(!savedAll && more>0) ids=ids.slice(0,5);
   ids.forEach(function(id){
@@ -2149,6 +2224,7 @@ function makeReport(){
 }
 var repBusy=false;
 function makeReportNow(){
+  pbLastPdf=null; pbShareWait=false; pbShareMsg_(''); pbShareBtn_('Share / Save PDF');   /* v2.6.2 */
   var n = counts(cur);
   cur.done = true; save(); flushSave();
   ['sig','sigBy'].forEach(function(k){ if(cur[k]) padLock(k,true); });
@@ -2639,6 +2715,7 @@ function byPrefill_(){
 
 /* ================= Init ================= */
 document.getElementById('fDate').value = new Date().toISOString().slice(0,10);
+try{ if(!pbTouch_()) document.getElementById('repPrintBtn').style.display=''; }catch(e){}   /* v2.6.2 */
 applyPrefill(); byPrefill_(); topH_(); inspBoot(); loadRegistry(); sigInit(); spInit();
 /* v1.9.0: offline. sw.js keeps this page and its four libraries on the phone so the app opens with no signal */
 if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){} }
