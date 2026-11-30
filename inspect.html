@@ -373,7 +373,7 @@
       <div class="grp">
         <div class="grp-h"><span class="num">2</span>The inspection</div>
         <label>Inspection type</label>
-        <select id="fType" onchange="updLastHint()">
+        <select id="fType" onchange="updLastHint();pbTypeRefill()">
           <option>Routine</option><option>Renewal</option><option>Ingoing</option><option>Outgoing</option>
         </select>
         <label>Bedrooms</label>
@@ -409,7 +409,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.4</b> &middot; 30.11.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.5</b> &middot; 30.11.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -731,11 +731,42 @@ function pbRegRetry(){
 window.addEventListener('online', pbRegRetry);
 document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') pbRegRetry(); });
 function hint(p){ var el=document.getElementById('lkHint'); el.style.color='var(--green)'; el.removeAttribute('data-miss'); el.textContent = p? ('✓ '+(p.clientCode||'')+' — '+(p.address||'')) : ''; pbTenChips(p); }
+/* v2.5 (30.11.2026): the tenant by inspection type, so back to back outgoing and incoming inspections each
+   show who the inspector is meeting. Outgoing = the lease ending nearest today (ended up to 60 days ago or
+   ending in the next 60), Ingoing = the lease starting nearest today (started up to 31 days ago or starting
+   later). No dated lease: the v2.4 choice, unless that lease has clearly ended (Ingoing) or not begun (Outgoing). */
+function pbTenFor(p, type){
+  if(!p) return null;
+  var now=new Date(); now.setHours(0,0,0,0); var T=now.getTime(), D=86400000;
+  var l=pbTensAt(p), best=null, bd=1e15;
+  if(type==='Outgoing'){
+    l.forEach(function(r){ var e=pbTs_(r.y.leaseEnd), st=pbTs_(r.y.leaseStart); if(!e || (st && st>T)) return;
+      if(e<T-60*D || e>T+60*D) return; var d=Math.abs(e-T); if(d<bd){ bd=d; best=r.t; } });
+    if(best) return best;
+  } else if(type==='Ingoing'){
+    l.forEach(function(r){ var st=pbTs_(r.y.leaseStart); if(!st || st<T-31*D) return;
+      var d=Math.abs(st-T); if(d<bd){ bd=d; best=r.t; } });
+    if(best) return best;
+  } else return pbTenOf(p);
+  var tn=pbTenOf(p); if(!tn) return null;
+  var y=null; l.forEach(function(r){ if(!y && r.t===tn) y=r.y; });
+  if(y){ if(type==='Ingoing' && pbTs_(y.leaseEnd) && pbTs_(y.leaseEnd)<T) return null;
+         if(type==='Outgoing' && pbTs_(y.leaseStart) && pbTs_(y.leaseStart)>T) return null; }
+  return tn;
+}
+/* type changed: fill again, unless the inspector typed or tapped a name */
+function pbTypeRefill(){
+  var fT=document.getElementById('fTen'); if(!fT || (fT.value.trim() && fT.value!==pbAutoTen)) return;
+  var fc=document.getElementById('fCode').value, q=(pbSplitCode(fc).code||fc.trim()).toUpperCase(); if(!q) return;
+  var p=PROPS.find(function(x){ return (x.clientCode||'').toUpperCase()===q; }); if(!p) return;
+  var tn=pbTenFor(p, document.getElementById('fType').value);
+  if(tn&&tn.name){ fT.value=tn.name; pbAutoTen=tn.name; } else { fT.value=''; pbAutoTen=''; }
+}
 function fillFrom(p, skip){
   if(!p) return;
   if(skip!=='code') document.getElementById('fCode').value=p.clientCode||'';
   if(skip!=='addr') document.getElementById('fAddr').value=p.address||'';
-  if(skip!=='ten'){ var tn=pbTenOf(p), fT=document.getElementById('fTen');
+  if(skip!=='ten'){ var tn=pbTenFor(p, document.getElementById('fType').value), fT=document.getElementById('fTen');   /* v2.5 */
     if(tn&&tn.name){ fT.value=tn.name; pbAutoTen=tn.name; }
     else if(pbAutoTen && fT.value===pbAutoTen){ fT.value=''; pbAutoTen=''; } }
   hint(p);
