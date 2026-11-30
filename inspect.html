@@ -420,7 +420,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.2</b> &middot; 30.11.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.3</b> &middot; 30.11.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -541,8 +541,8 @@
     <div class="noprint" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-ghost btn-sm" onclick="goHome()">Home</button>
       <button class="btn btn-ghost btn-sm" style="flex:1" onclick="backToInspect()">← Edit inspection</button>
-      <button class="btn btn-ghost btn-sm" id="repPrintBtn" style="display:none" onclick="window.print()">Print</button>
-      <button class="btn btn-green btn-sm" id="repShareBtn" style="flex:1 1 100%" onclick="pbSharePdf()">Share / Save PDF</button>
+      <button class="btn btn-ghost btn-sm" id="repPrintBtn" onclick="pbPrint()">Print</button>
+      <button class="btn btn-green btn-sm" id="repShareBtn" style="flex:1 1 100%" onclick="pbShareTap_()">Share / Save PDF</button>
     </div>
     <div class="noprint small" id="repShareMsg" style="margin:0 0 10px;font-weight:600;display:none"></div>
     <div class="noprint small" id="repArch" style="margin:0 0 10px;font-weight:600"></div>
@@ -553,7 +553,7 @@
     <div class="noprint card" id="dupBox" style="display:none"></div>
     <div class="rep-wrap" id="reportHost"></div>
     <div class="noprint small muted" style="margin-top:12px;line-height:1.7">
-      <b>On a phone:</b> tap "Share / Save PDF". The phone makes the PDF, then opens Share: choose Mail, WhatsApp, Save to Files or Print. If it says the PDF is ready, tap the button once more.
+      <b>On a phone:</b> tap "Print" to print the report: the phone makes the PDF and opens the iPhone menu, where you tap Print and choose the printer. Tap "Share / Save PDF" to send it by Mail or WhatsApp or save it to Files. If it says the PDF is ready, tap the button once more.
     </div>
   </section>
 
@@ -1312,14 +1312,21 @@ function pbBuildReportPdfNow(el,pass){
    The button now makes the same PDF that goes to SharePoint and hands it to the phone's Share sheet:
    Mail, WhatsApp, Save to Files or Print. On a PC it downloads the PDF, and Print stays beside it.
    A phone allows Share only straight after a tap, so if building the PDF took a while it asks for one more tap. */
-var pbLastPdf=null, pbShareBusy=false, pbShareWait=false;
+var pbLastPdf=null, pbShareBusy=false, pbShareWait=false, pbPrintMode=false;
+/* v2.6.3 (30.11.2026): Print on the phone too. iPhone browsers opened from WhatsApp or Mail ignore window.print(),
+   so on a phone Print makes the same PDF and opens the iPhone menu, which has Print on it. On a PC it prints the page. */
+function pbPrint(){
+  if(!pbTouch_()){ window.print(); return; }
+  pbPrintMode=true; pbSharePdf();
+}
+function pbShareTap_(){ pbPrintMode=false; pbSharePdf(); }
 function pbTouch_(){ try{ return window.matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } }
 function pbShareMsg_(txt,col){ var m=document.getElementById('repShareMsg'); if(!m) return; m.style.display=txt?'block':'none'; m.style.color=col||'var(--navy)'; m.innerHTML=txt||''; }
 function pbShareBtn_(txt){ var b=document.getElementById('repShareBtn'); if(b) b.textContent=txt; }
 function pbPdfName_(){ return spSan(String(cur.date||'').split('-').reverse().join('.')+'_'+cur.type+'_Inspection_Report_'+(cur.code||cur.addr))+'.pdf'; }
 function pbShareReady_(){
   if(!pbShareWait) return; pbShareWait=false;
-  pbShareMsg_('The PDF is ready. Tap Share / Save PDF again to send, save or print it.','var(--green)');
+  pbShareMsg_(pbPrintMode?'The PDF is ready. Tap Print again.':'The PDF is ready. Tap Share / Save PDF again to send, save or print it.','var(--green)');
 }
 function pbSharePdf(){
   if(!cur) return;
@@ -1350,10 +1357,11 @@ function pbShareNow_(blob,fname){
   var file=null; try{ file=new File([blob], fname, {type:'application/pdf'}); }catch(e){}
   var can=false; try{ can=!!(file && navigator.canShare && navigator.share && navigator.canShare({files:[file]})); }catch(e){}
   if(can && pbTouch_()){
+    if(pbPrintMode) pbShareMsg_('In the menu that opens, scroll down and tap Print, then choose the printer.','var(--navy)'); else pbShareMsg_('');
     navigator.share({files:[file], title:fname}).then(function(){ pbShareMsg_(''); }).catch(function(e){
       var n=e&&e.name;
       if(n==='AbortError'){ pbShareMsg_(''); return; }
-      if(n==='NotAllowedError'){ pbShareMsg_('The PDF is ready. Tap Share / Save PDF again to send, save or print it.','var(--green)'); return; }
+      if(n==='NotAllowedError'){ pbShareMsg_(pbPrintMode?'The PDF is ready. Tap Print again.':'The PDF is ready. Tap Share / Save PDF again to send, save or print it.','var(--green)'); return; }
       pbShareFallback_(blob,fname);
     });
     return;
@@ -1371,7 +1379,7 @@ function pbDownload_(blob,fname){
 }
 function pbShareFallback_(blob,fname){
   var u=URL.createObjectURL(blob);
-  pbShareMsg_('This browser cannot share files. <a href="'+u+'" target="_blank" rel="noopener" style="color:var(--indigo);text-decoration:underline">Open the PDF here</a>, or open the same report in the SharePoint or OneDrive app: MASTER docs, Inspection reports, '+esc(spFolderName())+', '+esc(fname)+'.','var(--amber)');
+  pbShareMsg_('This browser cannot open the iPhone menu. <a href="'+u+'" target="_blank" rel="noopener" style="color:var(--indigo);text-decoration:underline">Open the PDF here</a> and print or share it from there, or open the same report in the SharePoint or OneDrive app: MASTER docs, Inspection reports, '+esc(spFolderName())+', '+esc(fname)+'.','var(--amber)');
 }
 function spFileReport(notice){
   if(!cur) return;
@@ -2715,7 +2723,6 @@ function byPrefill_(){
 
 /* ================= Init ================= */
 document.getElementById('fDate').value = new Date().toISOString().slice(0,10);
-try{ if(!pbTouch_()) document.getElementById('repPrintBtn').style.display=''; }catch(e){}   /* v2.6.2 */
 applyPrefill(); byPrefill_(); topH_(); inspBoot(); loadRegistry(); sigInit(); spInit();
 /* v1.9.0: offline. sw.js keeps this page and its four libraries on the phone so the app opens with no signal */
 if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){} }
