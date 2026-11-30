@@ -365,7 +365,7 @@
       <div class="grp">
         <div class="grp-h"><span class="num">1</span>The property</div>
         <label>File code</label><input type="text" id="fCode" placeholder="L058" autocapitalize="characters" list="dlCode" oninput="lkCode()">
-        <label>Property address</label><input type="text" id="fAddr" placeholder="14 Milner Rd, Woodstock" list="dlAddr" oninput="lkAddr()">
+        <label>Property address</label><input type="text" id="fAddr" placeholder="14 Milner Rd, Woodstock" list="dlAddr" oninput="lkAddr()" onchange="lkAddr(1)">
         <label>Tenant</label><input type="text" id="fTen" placeholder="K. Botha" list="dlTen" oninput="lkTen()">
         <div class="small" id="lkHint" style="color:var(--green);margin-top:6px"></div>
         <datalist id="dlCode"></datalist><datalist id="dlAddr"></datalist><datalist id="dlTen"></datalist>
@@ -409,7 +409,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.3</b> &middot; 29.11.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.4</b> &middot; 30.11.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -656,7 +656,9 @@ function regApi(action){
 function loadRegistry(){
   var settle=function(p){return p.catch(function(){return {};});};
   Promise.all([settle(regApi('getProperties')),settle(regApi('getTenants')),settle(regApi('getTenancies'))]).then(function(res){
-    PROPS=res[0].properties||[];
+    var np=res[0].properties||[];
+    if(!np.length && PROPS.length){ pbRegState='ok'; return; }   /* v2.4: a failed reload keeps the list already on the phone */
+    PROPS=np; TENMAP={}; TENCY={}; TENLIST=[];
     pbRegState=PROPS.length? 'ok' : 'none';   /* v1.9.12 */
     (res[1].tenants||[]).forEach(function(t){TENMAP[t.tenantId]=t;});
     (res[2].tenancies||[]).forEach(function(t){TENCY[t.tenancyCode]=t;});
@@ -664,7 +666,7 @@ function loadRegistry(){
     PROPS.forEach(function(p){
       if(p.clientCode) hc+='<option value="'+esc(p.clientCode)+'">'+esc(p.address||'')+'</option>';
       if(p.address) ha+='<option value="'+esc(p.address)+'">'+esc(p.clientCode||'')+'</option>';
-      var tcy=TENCY[p.currentTenancyCode], tn=tcy?TENMAP[tcy.tenantId]:null;
+      var tn=pbTenOf(p);
       if(tn&&tn.name){ ht+='<option value="'+esc(tn.name)+'">'+esc(p.clientCode||'')+' — '+esc(p.address||'')+'</option>'; TENLIST.push({name:tn.name,p:p}); }
     });
     document.getElementById('dlCode').innerHTML=hc;
@@ -678,12 +680,64 @@ function loadRegistry(){
     }
   });
 }
-function hint(p){ var el=document.getElementById('lkHint'); el.style.color='var(--green)'; el.removeAttribute('data-miss'); el.textContent = p? ('✓ '+(p.clientCode||'')+' — '+(p.address||'')) : ''; }
+/* v2.4 (30.11.2026, Paul): tenant details did not come up for some file codes. The app only followed the
+   property's current tenancy link. Now it also uses the tenant on the property row and the tenancy history,
+   and lists every tenant on file for the property so the outgoing or incoming tenant can be tapped in. */
+var pbAutoTen='', pbRegAt=0, PBTC=[];
+function pbTs_(v){ var d=Date.parse(v); return isNaN(d)?0:d; }
+function pbTensAt(p){
+  if(!p||!p.propertyId) return [];
+  var rows=[], seen={};
+  Object.keys(TENCY).forEach(function(k){ var y=TENCY[k]; if(!y||String(y.propertyId)!==String(p.propertyId)) return;
+    var t=TENMAP[y.tenantId]; if(!t||!String(t.name||'').trim()) return; rows.push({y:y,t:t}); });
+  rows.sort(function(a,b){ return (pbTs_(b.y.leaseStart)||pbTs_(b.y.createdAt)) - (pbTs_(a.y.leaseStart)||pbTs_(a.y.createdAt)); });
+  return rows.filter(function(r){ var k=String(r.t.name).trim().toLowerCase(); if(seen[k]) return false; seen[k]=1; return true; });
+}
+function pbTenOf(p){
+  if(!p) return null;
+  var tcy=TENCY[p.currentTenancyCode], tn=tcy?TENMAP[tcy.tenantId]:null;
+  if(tn&&tn.name) return tn;
+  tn=p.currentTenantId?TENMAP[p.currentTenantId]:null;
+  if(tn&&tn.name) return tn;
+  var l=pbTensAt(p), c=l.filter(function(r){ return String(r.y.current).toUpperCase()==='TRUE'; });
+  return c.length? c[0].t : (l.length? l[0].t : null);
+}
+function pbLeaseTxt_(y){
+  function f(v){ var d=new Date(v); return isNaN(d)?'':d.toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}); }
+  var a=f(y.leaseStart), b=f(y.leaseEnd);
+  return a&&b? (a+' to '+b) : a? ('from '+a) : b? ('to '+b) : '';
+}
+/* chips: tap a name to put it in the box with id `target` */
+function pbTenChipsHtml_(rows, target){
+  PBTC=rows.map(function(r){ return r.t.name; });
+  return rows.map(function(r,i){ var l=pbLeaseTxt_(r.y);
+    return '<button type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:13px;margin:4px 6px 0 0" onclick="var e=document.getElementById(\''+target+'\');e.value=PBTC['+i+'];pbAutoTen=\'\';">'+esc(r.t.name)+(l?' <span class="muted">('+esc(l)+')</span>':'')+'</button>'; }).join('');
+}
+function pbTenChips(p){
+  var h=document.getElementById('lkHint'); if(!h) return;
+  var box=document.getElementById('lkTens');
+  if(!box){ box=document.createElement('div'); box.id='lkTens'; box.className='small'; box.style.marginTop='4px'; h.parentNode.insertBefore(box,h.nextSibling); }
+  if(!p){ box.innerHTML=''; return; }
+  var l=pbTensAt(p);
+  if(!l.length && !pbTenOf(p)){ box.innerHTML='<span class="muted">No tenant is on the platform for this property. Type the name, and ask the office to add the tenant on the Hub.</span>'; return; }
+  if(l.length<2){ box.innerHTML=''; return; }
+  box.innerHTML='<div class="muted">Tenants on file for this property. Tap one to use it:</div>'+pbTenChipsHtml_(l,'fTen');
+}
+/* the list did not arrive (no signal, or a slow start): try again, at most every 15 seconds */
+function pbRegRetry(){
+  if(!GAS_TOKEN || PROPS.length || Date.now()-pbRegAt<15000) return;
+  pbRegAt=Date.now(); pbRegState='loading'; try{ loadRegistry(); }catch(e){}
+}
+window.addEventListener('online', pbRegRetry);
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') pbRegRetry(); });
+function hint(p){ var el=document.getElementById('lkHint'); el.style.color='var(--green)'; el.removeAttribute('data-miss'); el.textContent = p? ('✓ '+(p.clientCode||'')+' — '+(p.address||'')) : ''; pbTenChips(p); }
 function fillFrom(p, skip){
   if(!p) return;
   if(skip!=='code') document.getElementById('fCode').value=p.clientCode||'';
   if(skip!=='addr') document.getElementById('fAddr').value=p.address||'';
-  if(skip!=='ten'){ var tcy=TENCY[p.currentTenancyCode], tn=tcy?TENMAP[tcy.tenantId]:null; if(tn&&tn.name) document.getElementById('fTen').value=tn.name; }
+  if(skip!=='ten'){ var tn=pbTenOf(p), fT=document.getElementById('fTen');
+    if(tn&&tn.name){ fT.value=tn.name; pbAutoTen=tn.name; }
+    else if(pbAutoTen && fT.value===pbAutoTen){ fT.value=''; pbAutoTen=''; } }
   hint(p);
 }
 /* 25.09.2026: staff often type "L395 - 24 AINTREE AVENUE, OTTERY" or "✓ L401 ..." into a code box.
@@ -697,7 +751,12 @@ function pbSplitCode(s){
   return {code:(m[1].toUpperCase()+n), rest:m[3].trim()};
 }
 function lkCode(){ var q=(pbSplitCode(document.getElementById('fCode').value).code||document.getElementById('fCode').value.trim().toUpperCase()); var p=PROPS.find(function(x){return (x.clientCode||'').toUpperCase()===q;}); if(p) fillFrom(p,'code'); else lkMiss_(q); updLastHint(); }
-function lkAddr(){ var q=document.getElementById('fAddr').value.trim().toLowerCase(); if(q.length<4) return; var p=PROPS.find(function(x){return (x.address||'').toLowerCase()===q;}); if(p) fillFrom(p,'addr'); }
+function lkAddr(full){ var q=document.getElementById('fAddr').value.trim().toLowerCase(); if(q.length<4) return; var p=PROPS.find(function(x){return (x.address||'').toLowerCase()===q;});
+  if(!p && q.length>=5){ var tk=q.split(/[^a-z0-9]+/).filter(Boolean);   /* v2.4 */
+    if(tk.length>=2){ var hits=PROPS.filter(function(x){ var w=String(x.address||'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+      return tk.every(function(t){ return w.some(function(ww){ return ww.indexOf(t)===0; }); }); });
+      if(hits.length===1) p=hits[0]; } }
+  if(p) fillFrom(p, full? '' : 'addr'); updLastHint(); }
 function lkTen(){ var q=document.getElementById('fTen').value.trim().toLowerCase(); if(q.length<3) return; var m=TENLIST.find(function(x){return x.name.toLowerCase()===q;}); if(m) fillFrom(m.p,'ten'); }
 
 /* ================= Add-a-room ================= */
@@ -1062,7 +1121,7 @@ function pbBuildReportPdfLegacy(el){
   var tall=Math.max(el.scrollHeight, Math.round(el.getBoundingClientRect().height));
   if(RW*tall>16000000){ restore(); return Promise.reject(new Error('report too long for one canvas')); }
   pbRepPdfSay('building','Building the report PDF the simple way. Keep the app open.');
-  return pbWithin(H2C(el,{scale:1,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:RW,width:RW}),120000,'simple build timed out').then(function(canvas){
+  return pbWithin(H2C(el,{scale:1,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:RW,width:RW,ignoreElements:pbPhSkip(el,null)}),120000,'simple build timed out').then(function(canvas){
     restore();
     var t=pbTrimCanvas(canvas); if(t!==canvas) pbFreeCanvas(canvas);
     var b=pbCanvasToPdfBlob(t,JS); pbFreeCanvas(t); return b;
@@ -1104,6 +1163,42 @@ function pbPageBreaks(el,total,pageCss){
   }
   return out;
 }
+/* v2.4 (30.11.2026): html2canvas copies the whole page for each PDF page and, on iPhone, waits for every
+   image in the copy to load. Each report photo now sits in a fixed size holder while the PDF is built, so a
+   photo can be left out of a page copy without moving anything, and only the photos on that page are
+   copied. Photos on the other screens are never copied. */
+function pbPhWrap(el){
+  var imgs=[].slice.call(el.querySelectorAll('img')), out=[];
+  var top=el.getBoundingClientRect().top;
+  imgs.forEach(function(im){
+    var b=im.getBoundingClientRect(); if(!b.width||!b.height) return;
+    var cs=window.getComputedStyle(im);
+    var sp=document.createElement('span'); sp.className='pbph';
+    sp.style.cssText='display:'+(cs.display==='block'?'block':'inline-block')+';width:'+b.width+'px;height:'+b.height+'px;flex:none;vertical-align:top;margin:'+cs.margin;
+    var old=im.getAttribute('style');
+    im.parentNode.insertBefore(sp,im); sp.appendChild(im);
+    im.style.width='100%'; im.style.height='100%'; im.style.maxWidth='none'; im.style.boxSizing='border-box'; im.style.margin='0';
+    out.push({im:im,sp:sp,old:old});
+  });
+  out.forEach(function(x){ var b=x.sp.getBoundingClientRect(); x.t=b.top-top; x.b=b.bottom-top; });
+  return out;
+}
+function pbPhUnwrap(list){
+  (list||[]).forEach(function(x){ try{
+    if(x.old===null) x.im.removeAttribute('style'); else x.im.setAttribute('style',x.old);
+    if(x.sp.parentNode){ x.sp.parentNode.insertBefore(x.im,x.sp); x.sp.parentNode.removeChild(x.sp); }
+  }catch(e){} });
+}
+function pbPhSkip(el,list,from,to){
+  var keep=[];
+  (list||[]).forEach(function(x){ if(x.b>from-40 && x.t<to+40) keep.push(x.im); });
+  return function(node){
+    if(!node || node.tagName!=='IMG') return false;
+    if(!el.contains(node)) return true;
+    if(!list) return false;
+    return keep.indexOf(node)<0;
+  };
+}
 function pbBuildReportPdf(el){
   pbRepPdfSay('building','Getting the photos ready for the report PDF. Keep the app open.');
   return pbImagesReady(el).then(function(){ return pbBuildReportPdfNow(el,0); });
@@ -1117,10 +1212,12 @@ function pbBuildReportPdfNow(el,pass){
   var pxPerMm=RW/cwMm, pageCss=Math.floor(chMm*pxPerMm);   /* ≈1143 CSS px per page */
   var pW=el.style.width,pMax=el.style.maxWidth,pMin=el.style.minWidth;
   var sx=window.pageXOffset||0, sy=window.pageYOffset||0;
-  function restore(){ el.style.width=pW; el.style.maxWidth=pMax; el.style.minWidth=pMin; window.scrollTo(sx,sy); }
+  var phs=null;
+  function restore(){ pbPhUnwrap(phs); phs=null; el.style.width=pW; el.style.maxWidth=pMax; el.style.minWidth=pMin; window.scrollTo(sx,sy); }
   try{
     el.style.width=RW+'px'; el.style.maxWidth=RW+'px'; el.style.minWidth=RW+'px';
     window.scrollTo(0,0);
+    phs=pbPhWrap(el);   /* v2.4 */
     var r=el.getBoundingClientRect();
     var total=Math.max(el.scrollHeight, Math.round(r.height));
     if(!total||total<10) throw new Error('no height');
@@ -1134,8 +1231,9 @@ function pbBuildReportPdfNow(el,pass){
         pbRepPdfSay('building',(pass>0?'Building the report PDF again at a lower quality, page ':'Building the report PDF, page ')+(i+1)+' of '+pages.length+'. Keep the app open.');
         var h=Math.min((i+1<pages.length? pages[i+1] : total)-off, total-off);
         /* windowHeight = full report height, so html2canvas never clips a slice to the phone's viewport */
-        return pbWithin(H2C(el,{scale:SC,backgroundColor:'#ffffff',useCORS:true,logging:false,
-                       windowWidth:RW,windowHeight:total,width:RW,height:h,x:0,y:off}),60000,'page '+(i+1)+' timed out').then(function(canvas){
+        return new Promise(function(r){ setTimeout(r,80); }).then(function(){   /* v2.4: let the phone free the last page */
+          return pbWithin(H2C(el,{scale:SC,backgroundColor:'#ffffff',useCORS:true,logging:false,ignoreElements:pbPhSkip(el,phs,off,off+h),
+                       windowWidth:RW,windowHeight:total,width:RW,height:h,x:0,y:off}),60000,'page '+(i+1)+' timed out'); }).then(function(canvas){
           var c=(off+h>=total)? pbTrimCanvas(canvas) : canvas;
           if(c!==canvas) pbFreeCanvas(canvas);
           if(c.width<10||c.height<10){ pbFreeCanvas(c); return; }
@@ -1886,6 +1984,7 @@ function lkMiss_(q){
   var raw=document.getElementById('fCode').value.replace(/\s+/g,'').toUpperCase();
   if(!/^[LHFCG]\d{3}$/.test(raw)){ if(el.getAttribute('data-miss')){ el.textContent=''; el.removeAttribute('data-miss'); } return; }
   el.setAttribute('data-miss','1'); el.style.color='#374151';
+  if(!PROPS.length) pbRegRetry();   /* v2.4 */
   el.textContent = PROPS.length
     ? 'No property with file code '+q+' is on the platform list, so nothing can fill in. Type the address and tenant by hand, and ask the office to add '+q+' on the Hub.'
     : (pbRegState==='loading' ? 'The property list is still loading.'
@@ -2106,6 +2205,16 @@ function sumCount(){
   var n=t? t.split(/[.!?]+/).filter(function(s){ return s.trim()!==''; }).length : 0;
   el.textContent='Sentences: '+n+(n===3?'':' (aim for three)');
 }
+/* v2.4: tenants on the platform for this property who are newer than the outgoing tenant */
+function pbDupChips_(x){
+  var code=String(x.code||'').toUpperCase(), p=code? PROPS.find(function(q){ return (q.clientCode||'').toUpperCase()===code; }) : null;
+  if(!p) return '';
+  var l=pbTensAt(p), out=String(x.tenant||'').trim().toLowerCase(), ix=-1;
+  l.forEach(function(r,i){ if(ix<0 && String(r.t.name).trim().toLowerCase()===out) ix=i; });
+  var c= ix>=0 ? l.slice(0,ix) : l.filter(function(r){ return String(r.t.name).trim().toLowerCase()!==out; });
+  if(!c.length) return '<div class="small muted" style="margin-top:4px">The incoming tenant is not on the platform for '+esc(code)+' yet. Type the name.</div>';
+  return '<div class="small" style="margin-top:4px"><div class="muted">On the platform for '+esc(code)+'. Tap to use:</div>'+pbTenChipsHtml_(c,'dupTen')+'</div>';
+}
 function renderDupBox(){
   var box=document.getElementById('dupBox'); if(!box) return;
   if(!cur || cur.type!=='Outgoing' || !cur.done){ box.style.display='none'; box.innerHTML=''; return; }
@@ -2119,7 +2228,7 @@ function renderDupBox(){
     '<div class="small muted" style="margin-bottom:8px">This makes a full incoming inspection from this one: the meter and prepaid readings, the keys, alarm and bin day, every comment under each heading and every photo. Nothing is made until you press the button. This outgoing inspection is not changed.</div>'+
     '<div id="dupAsk" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="dupOpen()">Yes, make the incoming inspection</button><button class="btn btn-ghost" onclick="document.getElementById(\'dupBox\').style.display=\'none\'">No, not needed</button></div>'+
     '<div id="dupForm" style="display:none">'+
-      '<label>Incoming tenant</label><input type="text" id="dupTen" value="" placeholder="Name of the tenant moving in">'+
+      '<label>Incoming tenant</label><input type="text" id="dupTen" value="" placeholder="Name of the tenant moving in" list="dlTen">'+pbDupChips_(cur)+
       '<label>Incoming inspection date</label><input type="date" id="dupDate">'+
       '<label>Agent name</label><input type="text" id="dupBy" value="'+esc(cur.by)+'">'+
       '<label>Agent contact (cell and email)</label><input type="text" id="dupTel" value="'+esc(cur.agentTel||'')+'">'+
