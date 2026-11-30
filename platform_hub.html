@@ -210,7 +210,8 @@
     <a class="nav-item" id="nav-listings" onclick="showListings()">Active Listings</a>
     <a class="nav-item" href="./dashboard.html">Jobs</a>
     <a class="nav-item" href="./reviews.html">Reviews</a>
-    <a class="nav-item" id="nav-insp" onclick="showInspections()">Inspections</a>
+    <a class="nav-item" id="nav-insp" onclick="showInspections()">Inspection schedule</a>
+    <a class="nav-item" href="./inspect.html">Inspection App</a>
     <a class="nav-item" id="nav-ren" onclick="showRenewals()">Renewals</a>
     <a class="nav-item" id="nav-staff" onclick="showStaffAccess()" style="display:none">Staff access</a>
     <div class="nav-group-label">Registries</div>
@@ -1573,7 +1574,7 @@ function showInspections(){
   const cards = openI.length ? '<div class="table-wrap"><table><thead><tr><th>Code</th><th>Tenant</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>'+
     openI.map(i=>`<tr><td><span class="code">${esc(i.clientCode)}</span></td><td>${esc(i.tenant)||'—'}</td><td>${fmtD(i.dueDate)}</td><td>${stat(i)}</td><td>${btns(i)}</td></tr>`).join('')+'</tbody></table></div>'
     : '<div class="empty">'+(cand?'No inspections for you at the moment.':'No upcoming inspections logged yet. Add the inspections coming up.')+'</div>';
-  main.innerHTML=`<div class="page-title">Inspections</div><div class="page-sub">${cand?'Inspections for you. '+openI.length+' open.':'Inspections coming up. '+openI.length+' open · shown in Paul\'s 1pm digest.'}</div>${cand?'':'<button class="btn btn-primary" onclick="showInspectionForm()">+ Add inspection</button> '}<a class="btn btn-primary" href="./inspect.html" style="text-decoration:none">Start an inspection</a><div style="margin-top:14px">${cards}</div>`;
+  main.innerHTML=`<div class="page-title">Inspection schedule</div><div class="page-sub">${cand?'Inspections for you. '+openI.length+' open.':'Inspections coming up. '+openI.length+' open · shown in Paul\'s 1pm digest.'}</div>${cand?'':'<button class="btn btn-primary" onclick="showInspectionForm()">+ Add inspection</button> '}<a class="btn btn-primary" href="./inspect.html" style="text-decoration:none">Start an inspection</a><div style="margin-top:14px">${cards}</div>`;
 }
 // Paul and the office: send one inspection to a candidate with the tenant's name and phone (the registry holds no phones).
 function pbGuessTenantPhone(code, tname){
