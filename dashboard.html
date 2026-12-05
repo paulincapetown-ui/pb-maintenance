@@ -180,6 +180,40 @@
     .modal,.detail-pane{border-radius:14px}
     .detail-pane{border-radius:14px 0 0 14px}
 
+    /* Look release c, 05.12.2026 (Version 2 mockup): jobs as cards, overdue first, traffic light on the left edge and in words (rule 7). A Table button keeps the old list for the office PC. */
+    .jchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 24px 4px}
+    .jchip{border:1px solid #d6d9e6;background:#fff;color:#2a2f52;border-radius:999px;padding:6px 13px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    .jchip b{color:#8a8fae;font-weight:700}
+    .jchip.on{background:#2D297D;border-color:#2D297D;color:#fff}
+    .jchip.on b{color:#d9d7f0}
+    .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+    .dot.r{background:#C62828}.dot.a{background:#C2610C}.dot.g{background:#1E7A46}.dot.x{background:#6b7090}
+    .jview{margin-left:auto;display:inline-flex;background:#e6e8f1;border-radius:999px;padding:3px}
+    .jview button{border:none;background:none;font:inherit;font-size:12px;font-weight:700;color:#5a5f80;padding:5px 12px;border-radius:999px;cursor:pointer}
+    .jview button.on{background:#fff;color:#182048;box-shadow:0 1px 3px rgba(24,32,72,.15)}
+    .jgrid{display:none;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;padding:10px 24px 24px}
+    body.jv-cards.jobs-ready .jgrid{display:grid}
+    body.jv-cards.jobs-ready .table-wrap{display:none}
+    .jgrid .empty-state{grid-column:1/-1;background:#fff;border-radius:16px}
+    .jcard{background:#fff;border-radius:16px;padding:16px 18px 16px 22px;box-shadow:0 2px 12px rgba(24,32,72,.07);position:relative;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:transform .1s,box-shadow .1s}
+    .jcard:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(24,32,72,.12)}
+    .jcard.sel{outline:2px solid #2D297D}
+    .jcard:before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:#6b7090}
+    .jcard.r:before{background:#C62828}.jcard.a:before{background:#C2610C}.jcard.g:before{background:#1E7A46}
+    .ctop{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+    .jid{font-family:monospace;font-size:11.5px;color:#8a8fae}
+    .jt{font-weight:700;color:#182048;font-size:14.5px;margin:2px 0;line-height:1.35}
+    .lt{flex-shrink:0;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+    .lt.r{background:#fdecec;color:#C62828}.lt.a{background:#fff1e0;color:#C2610C}.lt.g{background:#e5f4ea;color:#1E7A46}.lt.x{background:#eef0f5;color:#6b7090}
+    .where{font-size:13px;color:#3a3f62;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .code{font-family:monospace;font-size:11.5px;font-weight:700;background:#e9e8f6;color:#2D297D;border-radius:6px;padding:2px 7px}
+    .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:0}
+    .kv dt{color:#8a8fae;font-weight:600}
+    .kv dd{margin:0;color:#22284d}
+    .kv .late{color:#C62828;font-weight:700}
+    .jrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+    @media(max-width:600px){.jgrid{grid-template-columns:1fr;padding:8px 12px 20px}.jchips{padding:12px 12px 4px}}
+
   </style>
 </head>
 <body>
@@ -295,6 +329,10 @@
   <span class="job-count" id="visible-count"></span>
 </div>
 
+<!-- Look release c, 05.12.2026: status chips, Cards / Table switch and the card grid -->
+<div class="jchips" id="jobs-chips"></div>
+<div class="jgrid" id="jobs-cards"></div>
+
 <!-- ── Table ── -->
 <div class="table-wrap">
   <table>
@@ -310,7 +348,7 @@
       </tr>
     </thead>
     <tbody id="jobs-tbody">
-      <tr><td colspan="7" style="text-align:center;padding:40px;color:#888">⏳ Loading jobs…</td></tr>
+      <tr><td colspan="7" style="text-align:center;padding:40px;color:#888">Loading jobs…</td></tr>
     </tbody>
   </table>
 </div>
@@ -849,7 +887,7 @@ function showToast(msg){ const t=document.getElementById('toast'); t.textContent
 async function loadJobs(){
   const tbody = document.getElementById('jobs-tbody');
   if(!pbFreshSid_()){ pbSignInAgain_(); return; }
-  if(!jobsLoadedOnce) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:#888">⏳ Loading jobs…</td></tr>';
+  if(!jobsLoadedOnce) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:#888">Loading jobs…</td></tr>';
   // Apps Script GETs fail intermittently (cold start / quota). Retry once
   // after a short pause before surfacing an error to staff.
   let data = null, lastErr = null;
@@ -943,6 +981,7 @@ function renderTable(){
   const tbody = document.getElementById('jobs-tbody');
   if(!filteredJobs.length){
     tbody.innerHTML='<tr><td colspan="7"><div class="empty-state"><div>No jobs match the current filters</div></div></td></tr>';
+    renderCards([]);
     return;
   }
   const sorted = [...filteredJobs].sort((a,b)=>{
@@ -963,6 +1002,46 @@ function renderTable(){
       <td>${eta}</td>
       <td>${statusBadge(j)}</td>
     </tr>`;
+  }).join('');
+  renderCards(sorted);
+}
+
+// Cards (look release c, 05.12.2026): same jobs, same order and same filters as the table.
+const PB_JOB_CHIPS = [['','All'],['Overdue','Overdue'],['Logged','Logged'],['Awaiting Parts','Awaiting parts'],['In Progress','In progress'],['Complete','Complete']];
+function pbJobTone_(j){ if(isOverdue(j)) return 'r'; return {Logged:'a','Awaiting Parts':'a','In Progress':'g',Complete:'x'}[j.status]||'a'; }
+function pbJobsView_(v){
+  v = v==='table' ? 'table' : 'cards';
+  try{ localStorage.setItem('pb_jobs_view', v); }catch(e){}
+  document.body.classList.toggle('jv-cards', v==='cards');
+  document.querySelectorAll('.jview button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+}
+function pbCardSend_(jobId, kind){
+  const j = allJobs.find(x=>x.id===jobId); if(!j) return;
+  const keep = currentJob; currentJob = j;
+  if(kind==='email') openEmailModal('contractor'); else openWaModal('contractor');
+  currentJob = keep;
+}
+function renderCards(list){
+  const status = document.getElementById('filter-status').value;
+  const n = v => v==='' ? allJobs.length : v==='Overdue' ? allJobs.filter(isOverdue).length : allJobs.filter(j=>j.status===v).length;
+  const tone = {'Overdue':'r','Logged':'a','Awaiting Parts':'a','In Progress':'g','Complete':'x'};
+  const view = document.body.classList.contains('jv-cards') ? 'cards' : 'table';
+  document.getElementById('jobs-chips').innerHTML = PB_JOB_CHIPS.map(([v,l])=>
+    `<button class="jchip${status===v?' on':''}" onclick="setStatusFilter('${escJs(v)}')">${tone[v]?'<i class="dot '+tone[v]+'"></i>':''}${l} <b>${n(v)}</b></button>`).join('')
+    + `<span class="jview"><button data-v="cards" class="${view==='cards'?'on':''}" onclick="pbJobsView_('cards')">Cards</button><button data-v="table" class="${view==='table'?'on':''}" onclick="pbJobsView_('table')">Table</button></span>`;
+  const box = document.getElementById('jobs-cards');
+  document.body.classList.add('jobs-ready');
+  if(!list.length){ box.innerHTML = '<div class="empty-state">No jobs match the current filters</div>'; return; }
+  box.innerHTML = list.map(j=>{
+    const c = pbJobTone_(j), over = c==='r', id = escJs(j.id||'');
+    const due = j.estCompletionDate ? (over ? '<span class="late">'+fmtDate(j.estCompletionDate)+'</span>' : fmtDate(j.estCompletionDate)) : 'Not set';
+    const sel = currentJob && currentJob.id===j.id ? ' sel' : '';
+    return `<div class="jcard ${c}${sel}" onclick="openDetail('${id}')">
+      <div class="ctop"><div><div class="jid">${esc(j.id||'')} · logged ${fmtDate(j.dateLogged)}</div><div class="jt">${esc(j.issueDescription||'No description')}</div></div><span class="lt ${c}">${over?'Overdue':esc(j.status||'Logged')}</span></div>
+      <div class="where">${j.clientCode?'<span class="code">'+esc(j.clientCode)+'</span>':''}${esc(j.property||'No property')}</div>
+      <dl class="kv"><dt>Contractor</dt><dd>${esc(j.contractorName||'Not assigned')}</dd><dt>Due</dt><dd>${due}</dd>${over?'<dt>Status</dt><dd>'+esc(j.status||'Logged')+'</dd>':''}</dl>
+      <div class="jrow"><button class="btn btn-sm btn-edit" onclick="event.stopPropagation();openDetail('${id}')">Open</button>${j.contractorEmail?`<button class="btn btn-sm btn-blue" title="Email the contractor" onclick="event.stopPropagation();pbCardSend_('${id}','email')">Email</button>`:''}${j.contractorPhone?`<button class="btn btn-sm btn-green" title="WhatsApp the contractor" onclick="event.stopPropagation();pbCardSend_('${id}','wa')">WhatsApp</button>`:''}</div>
+    </div>`;
   }).join('');
 }
 
@@ -1392,6 +1471,7 @@ let lastLoad = Date.now();
 
 async function refreshJobs(){ lastLoad = Date.now(); await loadJobs(); }
 
+pbJobsView_((function(){ try{ return localStorage.getItem('pb_jobs_view'); }catch(e){ return ''; } })()||'cards');
 refreshJobs();
 let pollTimer = setInterval(refreshJobs, POLL_MS);
 
@@ -1403,6 +1483,6 @@ document.addEventListener('visibilitychange', function() {
   }
 });
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 05.12.2026v</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 05.12.2026w</div>
 </body>
 </html>
