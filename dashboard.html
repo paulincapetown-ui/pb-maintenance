@@ -203,23 +203,6 @@
       <div class="l-err" id="ls1-err"></div>
     </div>
 
-    <!-- Step 2a: First-time — set password -->
-    <div id="ls2a" style="display:none">
-      <div class="l-welcome" id="ls2a-name"></div>
-      <div class="l-sub">First time logging in — create a password to continue.</div>
-      <div class="l-field">
-        <label>Create Password</label>
-        <input type="password" id="l-p1" placeholder="At least 8 characters" autocomplete="new-password"/>
-      </div>
-      <div class="l-field">
-        <label>Confirm Password</label>
-        <input type="password" id="l-p2" autocomplete="new-password"/>
-      </div>
-      <button class="l-btn" id="ls2a-btn" onclick="loginSetPassword()">Set Password &amp; Sign In</button>
-      <div class="l-err" id="ls2a-err"></div>
-      <button class="l-back" onclick="resetLogin()">← Use a different email</button>
-    </div>
-
     <!-- Step 2b: Returning user — enter password -->
     <div id="ls2b" style="display:none">
       <div class="l-welcome" id="ls2b-name"></div>
@@ -439,7 +422,59 @@ const GAS_URL   = 'https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5j
 function pbSid_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); if(s && s.sid && (!s.expiry || Date.now() < s.expiry)) return s.sid; }catch(e){} return ''; }
 var GAS_TOKEN = pbSid_();
 function pbRole_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); return String((s&&s.role)||'').toLowerCase(); }catch(e){ return ''; } }
-(function(){ var of=window.fetch; window.fetch=function(u,o){ var pr=of.apply(this,arguments);
+/* PB-RK-START (05.12.2026 batch 2 release 1, B3 rest): the session never goes in a web address. Reads carry a short read key fetched by ticket. The same block sits in dashboard.html, form.html, reviews.html and platform_hub.html: change all four together. */
+function pbRkTicket_(){ var a=new Uint8Array(24); crypto.getRandomValues(a); return Array.prototype.map.call(a,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
+var PB_RK_PUBLIC=['checkEmail','login','setPassword','logout','forgotPassword','resetPassword','collect','readKey'];
+var pbRkAsk_={};
+function pbRkWrap_(of){
+  function store(k,v){ try{ if(v==null) sessionStorage.removeItem(k); else sessionStorage.setItem(k,v); }catch(e){} }
+  function load(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+  function json(o){ return new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}}); }
+  async function ask(sid){ var ticket=pbRkTicket_();
+    try{ await of(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'readKey',session:sid,ticket:ticket})}); }catch(e){ return null; }
+    for(var i=0;i<12;i++){ await wait(i?600:250);
+      try{ var r=await of(GAS_URL+'?action=collect&ticket='+ticket,{redirect:'follow'}); var j=await r.json();
+        if(j && j.authRequired) return {auth:true};
+        if(j && j.success && /^[0-9a-f]{64}$/.test(j.rk||'')) return {k:j.rk, secs:Number(j.rkSecs)||900};
+        if(j && !j.pending) return null; }catch(e){} }
+    return null; }
+  async function key(sid, fresh){ var tag=sid.slice(-12), now=Date.now();
+    if(!fresh){ try{ var c=JSON.parse(load('pb_rk')||'null'); if(c && c.t===tag && c.exp>now && c.k) return {k:c.k}; }catch(e){} }
+    if(!pbRkAsk_[tag]) pbRkAsk_[tag]=ask(sid).then(function(a){ delete pbRkAsk_[tag]; return a; }, function(){ delete pbRkAsk_[tag]; return null; });
+    var a=await pbRkAsk_[tag];
+    if(a && a.k) store('pb_rk',JSON.stringify({t:tag,k:a.k,exp:Date.now()+Math.max(60,a.secs-60)*1000}));
+    return a; }
+  return async function(u,o){
+    if(typeof URL!=='undefined' && u instanceof URL) u=u.href;
+    if(typeof u!=='string' || u.indexOf(GAS_URL+'?')!==0 || (o && o.method && String(o.method).toUpperCase()!=='GET')) return of(u,o);
+    var q=u.slice(GAS_URL.length+1).split('&'), keep=[], sid='', action='getJobs';
+    q.forEach(function(x){ var n=x.split('=')[0], v=x.slice(n.length+1), d=''; try{ d=decodeURIComponent(v); }catch(e){ d=v; }
+      if(n==='session'||n==='token'){ if(!sid) sid=d; } else { if(n==='action') action=d; keep.push(x); } });
+    if(!sid || PB_RK_PUBLIC.indexOf(action)>-1 || Number(load('pb_rk_old')||0)>Date.now()) return of(u,o);
+    for(var round=0; round<2; round++){
+      var a=await key(sid, round>0);
+      if(a && a.auth) return json({error:'Unauthorized',authRequired:true});
+      if(!a || !a.k){ store('pb_rk_old',String(Date.now()+600000)); return of(u,o); }
+      var r=await of(GAS_URL+'?'+keep.concat('rk='+a.k).join('&'),o);
+      if(round===0){ try{ var j=await r.clone().json(); if(j && j.rkLapsed){ store('pb_rk',null); continue; } }catch(e){} }
+      return r; }
+    return of(u,o); };
+}
+/* N12: sign out posts the session (never in a web address) and waits for the answer before the page moves on. Never throws. */
+async function pbSignOut_(sid){
+  try{
+    if(!sid) return;
+    var t=pbRkTicket_();
+    try{ await fetch(GAS_URL,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({action:'logout',session:sid,ticket:t})}); }catch(e){ return; }
+    for(var i=0;i<8;i++){
+      await new Promise(function(r){ setTimeout(r,i?500:200); });
+      try{ var r=await fetch(GAS_URL+'?action=collect&ticket='+t,{redirect:'follow',pbQuiet:true}); var j=await r.json(); if(j && !j.pending) return; }catch(e){}
+    }
+  }catch(e){}
+}
+/* PB-RK-END */
+(function(){ var of=pbRkWrap_(window.fetch.bind(window)); window.fetch=function(u,o){ var pr=of.apply(this,arguments);
   try{ if(String(u).indexOf('script.google.com/macros')>-1 && !(o&&(o.mode==='no-cors'||o.pbQuiet))){
     pr.then(function(r){ try{ r.clone().json().then(function(j){ if(j&&j.authRequired) pbAuthExpired_(); }).catch(function(){}); }catch(e){} }).catch(function(){}); } }catch(e){}
   return pr; }; })();
@@ -581,13 +616,15 @@ function saveSession(email, displayName, role, sid) {
     expiry: Date.now() + durationMs
   }));
 }
-function doLogout() {
-  try{ if(GAS_TOKEN) fetch(GAS_URL + '?action=logout&session=' + encodeURIComponent(GAS_TOKEN)); }catch(e){}
+async function doLogout() {
+  try{ await pbSignOut_(GAS_TOKEN || pbSid_()); }catch(e){}   // N12: waits for the answer
   localStorage.removeItem('pb_session');
+  try{ sessionStorage.removeItem('pb_rk'); sessionStorage.removeItem('pb_rk_old'); }catch(e){}
   location.reload();
 }
 
 let pbResetToken = new URLSearchParams(location.search).get('reset') || '';   // 02.11.2026: emailed reset link
+if (pbResetToken) { try { const q0 = new URLSearchParams(location.search); q0.delete('reset'); const r0 = q0.toString(); history.replaceState(null, '', location.pathname + (r0 ? '?' + r0 : '')); } catch(e){} }   // N13
 (function initLogin() {
   if (pbResetToken) {
     document.getElementById('login-overlay').style.display = 'flex';
@@ -608,7 +645,7 @@ let pbResetToken = new URLSearchParams(location.search).get('reset') || '';   //
 function showMainContent(sess) {
   // If the hub bounced us here to sign in, go back once signed in (whitelisted target only)
   const nx = new URLSearchParams(location.search).get('next');
-  if (nx === 'platform_hub.html' || nx === 'inspect.html') { location.href = './' + nx; return; }
+  if (['platform_hub.html', 'inspect.html', 'form.html', 'reviews.html'].indexOf(nx) > -1) { location.href = './' + nx; return; }
 
   if(window.__pbPrevUser && window.__pbPrevUser!==String((sess&&sess.email)||'').toLowerCase()){ window.__pbPrevUser=''; location.reload(); return; }
   window.__pbPrevUser='';
@@ -645,7 +682,7 @@ async function loginStep1() {
   }
   btn.textContent = 'Checking…'; btn.disabled = true;
   try {
-    const res  = await fetch(GAS_URL + '?action=checkEmail&email=' + encodeURIComponent(email) + '&token=' + GAS_TOKEN, { redirect: 'follow' });
+    const res  = await fetch(GAS_URL + '?action=checkEmail&email=' + encodeURIComponent(email), { redirect: 'follow' });
     const data = await res.json();
     btn.textContent = 'Continue →'; btn.disabled = false;
     if (!data.exists) {
@@ -659,42 +696,13 @@ async function loginStep1() {
     loginEmail       = email;
     loginDisplayName = data.displayName || email;
     document.getElementById('ls1').style.display = 'none';
-    if (!data.hasPassword) {
-      document.getElementById('ls2a-name').textContent = 'Welcome, ' + loginDisplayName + '!';
-      document.getElementById('ls2a').style.display = 'block';
-      setTimeout(() => document.getElementById('l-p1').focus(), 80);
-    } else {
-      document.getElementById('ls2b-name').textContent = 'Welcome back, ' + loginDisplayName + '!';
-      document.getElementById('ls2b').style.display = 'block';
-      setTimeout(() => document.getElementById('l-p3').focus(), 80);
-    }
+    document.getElementById('ls2b-name').textContent = (data.hasPassword ? 'Welcome back, ' : 'Welcome, ') + loginDisplayName + '!';
+    { const sb2 = document.querySelector('#ls2b .l-sub'); if (sb2) sb2.textContent = data.hasPassword ? 'Enter your password to continue.' : 'First time here? Tap the link below and we will email you a link to set your password.'; }
+    document.getElementById('ls2b').style.display = 'block';
+    setTimeout(() => document.getElementById('l-p3').focus(), 80);
   } catch(e) {
     btn.textContent = 'Continue →'; btn.disabled = false;
     err.textContent = pbConnErr('checking your email', e); err.style.display = 'block';
-  }
-}
-
-async function loginSetPassword() {
-  const pass1 = document.getElementById('l-p1').value;
-  const pass2 = document.getElementById('l-p2').value;
-  const err   = document.getElementById('ls2a-err');
-  const btn   = document.getElementById('ls2a-btn');
-  err.style.display = 'none';
-  if (pass1.length < 8) { err.textContent = 'Password must be at least 8 characters.'; err.style.display = 'block'; return; }
-  if (pass1 !== pass2)  { err.textContent = 'Passwords do not match.'; err.style.display = 'block'; return; }
-  btn.textContent = 'Setting password…'; btn.disabled = true;
-  try {
-    const res  = await fetch(GAS_URL + '?action=setPassword&email=' + encodeURIComponent(loginEmail) + '&password=' + encodeURIComponent(pass1) + '&token=' + GAS_TOKEN, { redirect: 'follow' });
-    const data = await res.json();
-    btn.textContent = 'Set Password & Sign In'; btn.disabled = false;
-    if (!data.success) {
-      err.textContent = data.error || 'Failed to set password. Please try again.'; err.style.display = 'block'; return;
-    }
-    saveSession(loginEmail, loginDisplayName, data.role || 'staff', data.session);
-    showMainContent(getSession()); refreshJobs();   // 03.10.2026: jobs load needs the new session
-  } catch(e) {
-    btn.textContent = 'Set Password & Sign In'; btn.disabled = false;
-    err.textContent = pbConnErr('setting your password', e); err.style.display = 'block';
   }
 }
 
@@ -725,7 +733,7 @@ async function loginWithPassword() {
   if (!pass) { err.textContent = 'Please enter your password.'; err.style.display = 'block'; return; }
   btn.textContent = 'Signing in…'; btn.disabled = true;
   try {
-    const data = await pbSignIn_({ action: 'login', email: loginEmail, password: pass }, GAS_URL + '?action=login&email=' + encodeURIComponent(loginEmail) + '&password=' + encodeURIComponent(pass) + '&token=' + GAS_TOKEN);
+    const data = await pbSignIn_({ action: 'login', email: loginEmail, password: pass }, GAS_URL + '?action=login&email=' + encodeURIComponent(loginEmail) + '&password=' + encodeURIComponent(pass));
     btn.textContent = 'Sign In'; btn.disabled = false;
     if (!data.success) {
       err.textContent = ((data.locked || data.refresh || data.noAnswer) ? data.error : 'Incorrect password. Please try again.'); err.style.display = 'block'; return;
@@ -797,7 +805,6 @@ function resetLogin() {
   document.getElementById('ls2c').style.display = 'none';
   document.getElementById('ls2d').style.display = 'none';
   loginEmail = ''; loginDisplayName = '';
-  document.getElementById('ls2a').style.display = 'none';
   document.getElementById('ls2b').style.display = 'none';
   document.getElementById('ls1').style.display  = 'block';
   document.getElementById('ls1-err').style.display = 'none';
@@ -808,7 +815,6 @@ document.addEventListener('keydown', function(e) {
   if (e.key !== 'Enter') return;
   if (document.getElementById('login-overlay').style.display === 'none') return;
   if (document.getElementById('ls1').style.display  !== 'none') { loginStep1(); return; }
-  if (document.getElementById('ls2a').style.display !== 'none') { loginSetPassword(); return; }
   if (document.getElementById('ls2b').style.display !== 'none') { loginWithPassword(); return; }
   if (document.getElementById('ls2d').style.display !== 'none') { loginResetPassword(); return; }
 });
@@ -1397,6 +1403,6 @@ document.addEventListener('visibilitychange', function() {
   }
 });
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 05.12.2026t</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 05.12.2026v</div>
 </body>
 </html>

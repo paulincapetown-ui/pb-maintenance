@@ -285,7 +285,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 05.12.2026u · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 05.12.2026v · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -296,7 +296,59 @@ const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5j
 function pbSid_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); if(s && s.sid && (!s.expiry || Date.now() < s.expiry)) return s.sid; }catch(e){} return ''; }
 var GAS_TOKEN = pbSid_();
 function pbRole_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); return String((s&&s.role)||'').toLowerCase(); }catch(e){ return ''; } }
-(function(){ var of=window.fetch; window.fetch=function(u,o){ var pr=of.apply(this,arguments);
+/* PB-RK-START (05.12.2026 batch 2 release 1, B3 rest): the session never goes in a web address. Reads carry a short read key fetched by ticket. The same block sits in dashboard.html, form.html, reviews.html and platform_hub.html: change all four together. */
+function pbRkTicket_(){ var a=new Uint8Array(24); crypto.getRandomValues(a); return Array.prototype.map.call(a,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
+var PB_RK_PUBLIC=['checkEmail','login','setPassword','logout','forgotPassword','resetPassword','collect','readKey'];
+var pbRkAsk_={};
+function pbRkWrap_(of){
+  function store(k,v){ try{ if(v==null) sessionStorage.removeItem(k); else sessionStorage.setItem(k,v); }catch(e){} }
+  function load(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+  function json(o){ return new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}}); }
+  async function ask(sid){ var ticket=pbRkTicket_();
+    try{ await of(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'readKey',session:sid,ticket:ticket})}); }catch(e){ return null; }
+    for(var i=0;i<12;i++){ await wait(i?600:250);
+      try{ var r=await of(GAS_URL+'?action=collect&ticket='+ticket,{redirect:'follow'}); var j=await r.json();
+        if(j && j.authRequired) return {auth:true};
+        if(j && j.success && /^[0-9a-f]{64}$/.test(j.rk||'')) return {k:j.rk, secs:Number(j.rkSecs)||900};
+        if(j && !j.pending) return null; }catch(e){} }
+    return null; }
+  async function key(sid, fresh){ var tag=sid.slice(-12), now=Date.now();
+    if(!fresh){ try{ var c=JSON.parse(load('pb_rk')||'null'); if(c && c.t===tag && c.exp>now && c.k) return {k:c.k}; }catch(e){} }
+    if(!pbRkAsk_[tag]) pbRkAsk_[tag]=ask(sid).then(function(a){ delete pbRkAsk_[tag]; return a; }, function(){ delete pbRkAsk_[tag]; return null; });
+    var a=await pbRkAsk_[tag];
+    if(a && a.k) store('pb_rk',JSON.stringify({t:tag,k:a.k,exp:Date.now()+Math.max(60,a.secs-60)*1000}));
+    return a; }
+  return async function(u,o){
+    if(typeof URL!=='undefined' && u instanceof URL) u=u.href;
+    if(typeof u!=='string' || u.indexOf(GAS_URL+'?')!==0 || (o && o.method && String(o.method).toUpperCase()!=='GET')) return of(u,o);
+    var q=u.slice(GAS_URL.length+1).split('&'), keep=[], sid='', action='getJobs';
+    q.forEach(function(x){ var n=x.split('=')[0], v=x.slice(n.length+1), d=''; try{ d=decodeURIComponent(v); }catch(e){ d=v; }
+      if(n==='session'||n==='token'){ if(!sid) sid=d; } else { if(n==='action') action=d; keep.push(x); } });
+    if(!sid || PB_RK_PUBLIC.indexOf(action)>-1 || Number(load('pb_rk_old')||0)>Date.now()) return of(u,o);
+    for(var round=0; round<2; round++){
+      var a=await key(sid, round>0);
+      if(a && a.auth) return json({error:'Unauthorized',authRequired:true});
+      if(!a || !a.k){ store('pb_rk_old',String(Date.now()+600000)); return of(u,o); }
+      var r=await of(GAS_URL+'?'+keep.concat('rk='+a.k).join('&'),o);
+      if(round===0){ try{ var j=await r.clone().json(); if(j && j.rkLapsed){ store('pb_rk',null); continue; } }catch(e){} }
+      return r; }
+    return of(u,o); };
+}
+/* N12: sign out posts the session (never in a web address) and waits for the answer before the page moves on. Never throws. */
+async function pbSignOut_(sid){
+  try{
+    if(!sid) return;
+    var t=pbRkTicket_();
+    try{ await fetch(GAS_URL,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({action:'logout',session:sid,ticket:t})}); }catch(e){ return; }
+    for(var i=0;i<8;i++){
+      await new Promise(function(r){ setTimeout(r,i?500:200); });
+      try{ var r=await fetch(GAS_URL+'?action=collect&ticket='+t,{redirect:'follow',pbQuiet:true}); var j=await r.json(); if(j && !j.pending) return; }catch(e){}
+    }
+  }catch(e){}
+}
+/* PB-RK-END */
+(function(){ var of=pbRkWrap_(window.fetch.bind(window)); window.fetch=function(u,o){ var pr=of.apply(this,arguments);
   try{ if(String(u).indexOf('script.google.com/macros')>-1 && !(o&&(o.mode==='no-cors'||o.pbQuiet))){
     pr.then(function(r){ try{ r.clone().json().then(function(j){ if(j&&j.authRequired) pbAuthExpired_(); }).catch(function(){}); }catch(e){} }).catch(function(){}); } }catch(e){}
   return pr; }; })();
@@ -403,9 +455,10 @@ function checkSession(){
 const session = checkSession();
 if(!session){ location.href = './dashboard.html?next=platform_hub.html'; }
 // 02.11.2026: Sign out on the Hub, same as Jobs. keepalive so the server call survives leaving the page.
-function doLogout(){
-  try{ if(GAS_TOKEN) fetch(GAS_URL+'?action=logout&session='+encodeURIComponent(GAS_TOKEN),{keepalive:true}); }catch(e){}
+async function doLogout(){
+  try{ await pbSignOut_(GAS_TOKEN || pbSid_()); }catch(e){}   // N12: waits for the answer
   localStorage.removeItem('pb_session');
+  try{ sessionStorage.removeItem('pb_rk'); sessionStorage.removeItem('pb_rk_old'); }catch(e){}
   location.href='./dashboard.html?next=platform_hub.html';
 }
 
