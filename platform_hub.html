@@ -220,7 +220,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 28.11.2026 · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 05.12.2026 · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -446,7 +446,9 @@ async function pbFormSave_(o){
   return true;
 }
 function setNav(id){ document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); var el=document.getElementById(id); if(el) el.classList.add('active'); }
-function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+/* 05.12.2026 (B7): for text that goes inside a quoted argument of an onclick handler. A name such as O'Brien stays one argument. */
+function escJs(s){ return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ')); }
 function fmtD(s){ if(!s) return '—'; const d=new Date(s); return isNaN(d)?esc(s):d.toLocaleDateString('en-ZA',{day:'2-digit',month:'short',year:'numeric'}); }
 function fmtDT(s){ if(!s) return ''; const d=new Date(s); return isNaN(d)?esc(s):d.toLocaleString('en-ZA',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }
 function isAdmin(){ return String((session&&session.role)||'').toLowerCase()==='admin'; }
@@ -533,7 +535,7 @@ function showList(filter){
     <div class="table-wrap"><table>
       <thead><tr><th>Code</th><th>Address</th><th>Portfolio</th><th>Agent</th><th>Tenancy</th></tr></thead>
       <tbody>${rows.map(p=>`
-        <tr class="clickable${propEnded(p)?' ended-row':''}" onclick="openProfile('${p.clientCode}')">
+        <tr class="clickable${propEnded(p)?' ended-row':''}" onclick="openProfile('${escJs(p.clientCode)}')">
           <td><span class="code">${esc(p.clientCode)}</span>${propEnded(p)?' <span class="tag ended">Ended</span>':''}</td>
           <td>${esc(p.address)||'<span class="muted">—</span>'}</td>
           <td><span class="tag portfolio">${esc(p.portfolio)} ${esc(p.portfolioLabel)}</span></td>
@@ -587,9 +589,9 @@ function openProfile(code){
       <div><div class="pp-code">${esc(prop.clientCode)}</div><div class="pp-addr">${esc(prop.address)}</div></div>
       <div class="pp-tags">${propEnded(prop)?'<span class="tag ended">ENDED</span>':''}<span class="tag portfolio">PORTFOLIO · ${esc(prop.portfolio)} ${esc(prop.portfolioLabel)}</span>${agentTag}</div>
     </div>
-    <div style="margin-top:12px"><button class="btn btn-ghost btn-sm" onclick="showUAForm('${esc(prop.clientCode)}')">+ Flag urgent action for this property</button>
-      ${isCandidate()?'':`<button class="btn btn-ghost btn-sm" id="btn-edit" onclick="showEditPanel('${esc(prop.clientCode)}')">Edit details</button>`}
-      ${isCandidate()?'':propEnded(prop)?`<button class="btn btn-ghost btn-sm" id="btn-reinstate" onclick="reinstateProperty('${esc(prop.clientCode)}')">Reinstate as current</button>`:`<button class="btn btn-ghost btn-sm" id="btn-end" onclick="showEndPanel('${esc(prop.clientCode)}')">Mark as ended</button>`}</div>
+    <div style="margin-top:12px"><button class="btn btn-ghost btn-sm" onclick="showUAForm('${escJs(prop.clientCode)}')">+ Flag urgent action for this property</button>
+      ${isCandidate()?'':`<button class="btn btn-ghost btn-sm" id="btn-edit" onclick="showEditPanel('${escJs(prop.clientCode)}')">Edit details</button>`}
+      ${isCandidate()?'':propEnded(prop)?`<button class="btn btn-ghost btn-sm" id="btn-reinstate" onclick="reinstateProperty('${escJs(prop.clientCode)}')">Reinstate as current</button>`:`<button class="btn btn-ghost btn-sm" id="btn-end" onclick="showEndPanel('${escJs(prop.clientCode)}')">Mark as ended</button>`}</div>
     ${propEnded(prop)?`<div class="note" style="font-style:normal">${esc(String(prop.notes).split('\n')[0])}</div>`:''}
     <div id="end-panel"></div></div>
     <div class="grid">
@@ -724,7 +726,7 @@ function showEditPanel(code){
     <label>Address</label><input id="ed-addr" type="text" value="${v(prop.address)}">
     <div class="row2"><div><label>Owner name</label><input id="ed-own" type="text" value="${v(own&&own.name)}"></div><div><label>Owner email</label><input id="ed-own-em" type="email" value="${v(own&&own.email)}"></div></div>
     <div class="row2"><div><label>Tenant name</label><input id="ed-ten" type="text" value="${v(ten&&ten.name)}"></div><div><label>Tenant email</label><input id="ed-ten-em" type="email" value="${v(ten&&ten.email)}"></div></div>
-    <div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-primary btn-sm" id="ed-save" onclick="saveEdit('${esc(prop.clientCode)}')">Save changes</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById('end-panel').innerHTML=''">Cancel</button></div></div>`;
+    <div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-primary btn-sm" id="ed-save" onclick="saveEdit('${escJs(prop.clientCode)}')">Save changes</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById('end-panel').innerHTML=''">Cancel</button></div></div>`;
   const c=document.getElementById('ed-code');
   c.addEventListener('input',()=>{ document.getElementById('ed-code-msg').textContent=pbEditCodeProblem_(prop, c.value)||''; });
 }
@@ -801,7 +803,7 @@ function showEndPanel(code){
   const el=document.getElementById('end-panel'); if(!el) return;
   el.innerHTML=`<div class="end-panel"><b>Mark ${esc(code)} as ended</b><div class="muted" style="font-size:12px;margin-top:2px">The property stays on the platform for its history, but drops off the current list.</div>
     <label>Reason (optional)</label><input id="end-reason" type="text" placeholder="e.g. owner sold, mandate cancelled">
-    <div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-primary btn-sm" id="end-confirm" onclick="confirmEnded('${esc(code)}')">Confirm ended</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById('end-panel').innerHTML=''">Cancel</button></div></div>`;
+    <div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-primary btn-sm" id="end-confirm" onclick="confirmEnded('${escJs(code)}')">Confirm ended</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById('end-panel').innerHTML=''">Cancel</button></div></div>`;
 }
 async function confirmEnded(code){
   const p=PROPS.find(x=>String(x.clientCode||'').toUpperCase()===String(code).toUpperCase()); if(!p) return;
@@ -834,7 +836,7 @@ function pbAccessPanel(prop){
       <label style="margin:0">Agent</label><select id="pp-agent" style="width:auto">${opts}</select>
       ${box('pp-tenant',pbTruthy(prop.tenantVisible),'Show tenant details')}
       ${box('pp-owner',pbTruthy(prop.ownerVisible),'Show owner details')}
-      <button class="btn btn-primary btn-sm" id="pp-save" onclick="saveAccess('${esc(prop.propertyId)}','${esc(prop.clientCode)}')">Save</button></div>
+      <button class="btn btn-primary btn-sm" id="pp-save" onclick="saveAccess('${escJs(prop.propertyId)}','${escJs(prop.clientCode)}')">Save</button></div>
     <div class="note">${isG?'This is a trust property. It is never shown to a candidate, whatever is set here.':'A candidate sees only the properties assigned to him. Tenant details let him contact the tenant to arrange an inspection. Owner details stay hidden unless ticked, because the office writes to the owners.'}</div></div>`;
 }
 async function saveAccess(pid, code){
@@ -855,7 +857,7 @@ function showStaffAccess(){
   setNav('nav-staff');
   const label=r=>r==='admin'?'Admin':(r==='candidate'?'Candidate (own properties only)':'Staff (full access)');
   const rows=STAFF.map(u=>{ const fixed=u.role==='admin';
-    const em=esc(u.email);
+    const em=escJs(u.email);
     const roleCell=fixed?'Admin':`<select style="width:auto" onchange="pbSetRole('${em}',this.value)"><option value="staff"${u.role==='staff'?' selected':''}>${label('staff')}</option><option value="candidate"${u.role==='candidate'?' selected':''}>${label('candidate')}</option></select>`;
     const onCell=fixed?'On':`<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" style="width:auto" ${u.active?'checked':''} onchange="pbSetActive('${em}',this.checked)"> ${u.active?'On':'Off'}</label>`;
     return `<tr><td>${esc(u.displayName)}</td><td>${em}</td><td>${roleCell}</td><td>${onCell}</td></tr>`; }).join('');
@@ -916,7 +918,7 @@ function repliesFor(actionId){
 function uaCard(a){
   const prop = PROPS.find(p=>(p.clientCode||'').toUpperCase()===String(a.clientCode||'').toUpperCase());
   const addr = prop?prop.address:'';
-  const id = esc(a.actionId);
+  const id = escJs(a.actionId);
   const thread = repliesFor(a.actionId);
   const threadHtml = thread.length ? `<div class="ua-thread">${thread.map(r=>{
       const me = String(r.authorRole||'').toLowerCase()==='admin';
@@ -986,7 +988,7 @@ function showUAForm(prefillCode, edit){
       <textarea id="f-issue" placeholder="What's the problem and what does Paul need to take up with them?">${esc(e.issue||'')}</textarea>
       ${uaLeadFields(e)}
       <div class="actions">
-        <button class="btn btn-primary" id="f-save" onclick="submitUA('${edit?esc(e.actionId):''}')">${edit?'Save changes':'Post urgent action'}</button>
+        <button class="btn btn-primary" id="f-save" onclick="submitUA('${edit?escJs(e.actionId):''}')">${edit?'Save changes':'Post urgent action'}</button>
         <button class="btn btn-ghost" onclick="showUrgent()">Cancel</button>
       </div>
     </div>`;
@@ -1164,7 +1166,9 @@ function pbDayNum(ymd){ var p=ymd.split('-'); return Math.round(Date.UTC(+p[0],+
 function pbFromDayNum(n){ var d=new Date(n*86400000); return d.getUTCFullYear()+'-'+pbPad2(d.getUTCMonth()+1)+'-'+pbPad2(d.getUTCDate()); }
 function pbDow(ymd){ return new Date(pbDayNum(ymd)*86400000).getUTCDay(); }
 function pbAddDays(ymd,n){ return pbFromDayNum(pbDayNum(ymd)+n); }
-function pbIsWorkDay(ymd){ var w=pbDow(ymd); return w!==0&&w!==6; }
+/* 05.12.2026 (A6): South African public holidays, with the Monday after one that falls on a Sunday. Add each new year here, in both copies. */
+var PB_LEAD_HOLIDAYS = ['2026-01-01','2026-03-21','2026-04-03','2026-04-06','2026-04-27','2026-05-01','2026-06-16','2026-08-10','2026-09-24','2026-12-16','2026-12-25','2026-12-26','2027-01-01','2027-03-22','2027-03-26','2027-03-29','2027-04-27','2027-05-01','2027-06-16','2027-08-09','2027-09-24','2027-12-16','2027-12-25','2027-12-27'];
+function pbIsWorkDay(ymd){ var w=pbDow(ymd); return w!==0&&w!==6&&PB_LEAD_HOLIDAYS.indexOf(ymd)<0; }
 function pbAddWorkDays(ymd,n){ var d=ymd; while(n>0){ d=pbAddDays(d,1); if(pbIsWorkDay(d)) n--; } return d; }
 function pbDmy(ymd){ var p=ymd.split('-'); return p[2]+'.'+p[1]+'.'+p[0]; }
 function pbDayWord(ymd,today){
@@ -1175,7 +1179,7 @@ function pbDayWord(ymd,today){
 }
 function pbStageFromOutcome(o){ return o==='Won'?'Won':(o==='Lost'||o==='No response')?'Lost':'Contacted'; }
 function pbOutcomeFromStage(s){ return s==='Won'?'Won':(s==='Lost'||s==='Not going ahead')?'Lost':'Open'; }
-/* The date a step is due when nobody types one. Working days skip weekends only. */
+/* The date a step is due when nobody types one. Working days skip weekends and South African public holidays. */
 function pbLeadDefaultDue(stage,today,hhmm,visitAt,parkedUntil){
   if(stage==='New enquiry'){ if(hhmm>='16:00'||!pbIsWorkDay(today)) return pbAddWorkDays(today,1); return today; }
   if(stage==='Contacted') return pbAddWorkDays(today,1);
@@ -1206,7 +1210,7 @@ function pbLeadState(l,today,hhmm){
   if(stage==='Meeting set'){
     var vd=pbYmd(l.visitAt)||due, vt=pbHm(l.visitAt); s.due=vd;
     if(!vd){ s.needsDate=true; s.line='Visit, no date set'; return s; }
-    if(vd<today||(vd===today&&hhmm>='17:00')){
+    if(vd<today){   /* 05.12.2026 (A6): a visit is checked the day after, never at 17:00 on the day */
       s.overdue=true; s.visitUnmarked=true; s.daysLate=pbDayNum(today)-pbDayNum(vd);
       s.line='Visit '+pbDayWord(vd,today)+(vt?' '+vt:'')+' not marked done. Contact the owner and set a new date';
       return s;
@@ -1302,7 +1306,7 @@ function renderLeads(){
 }
 function leadBtn_(id,text,call,primary){ return `<button class="btn ${primary?'btn-primary':'btn-ghost'} btn-sm" onclick="${call}">${text}</button>`; }
 function leadButtons(l,s){
-  const id=esc(l.leadId), mv=(st)=>`leadMove('${id}','${st}')`, pn=(st)=>`leadOpenPanel('${id}','${st}')`;
+  const id=escJs(l.leadId), mv=(st)=>`leadMove('${id}','${st}')`, pn=(st)=>`leadOpenPanel('${id}','${st}')`;
   let b='';
   if(s.closed) b=leadBtn_(id,'Reopen',pn('Contacted'));
   else if(s.stage==='New enquiry') b=leadBtn_(id,'Contacted',mv('Contacted'),true);
@@ -1314,6 +1318,8 @@ function leadButtons(l,s){
   else if(s.stage==='Chased twice') b=leadBtn_(id,'Close',pn('Lost'),true);
   else if(s.stage==='Parked'&&s.backFromParked) b=leadBtn_(id,'Decide next step',pn('Contacted'),true);
   if(!s.closed) b+=leadBtn_(id,'Change',pn(''));
+  /* 05.12.2026 (A6): quiet an overdue lead for today. It comes back tomorrow. */
+  if(!s.closed&&s.overdue&&pbYmd(l.seenOn||'')!==pbSastNow().today) b+=leadBtn_(id,'Seen, remind me tomorrow',`leadSeen('${id}')`);
   return b;
 }
 /* History of a lead (version 33): one line per step from emailSummary, label in bold. */
@@ -1338,7 +1344,7 @@ function leadCard(r){
       <div>
         <div class="ua-call">${title}</div>
         <div class="ua-meta">${meta}</div>
-        <div class="lead-line">${esc(s.line)}${late}</div>
+        <div class="lead-line">${esc(s.line)}${late}${pbYmd(l.seenOn||'')===pbSastNow().today?' <span style="color:#2D297D">Seen today</span>':''}</div>
         ${l.label&&l.summary?`<div class="ua-issue" style="margin-top:6px">${esc(l.summary)}</div>`:''}
         ${leadHist(l)}
         <div class="ua-foot">Logged ${fmtD(l.dateLogged)}${l.loggedBy?' by '+esc(l.loggedBy):''}${notes?' · '+esc(notes):''}</div>
@@ -1362,7 +1368,7 @@ function leadPanel(l,s){
         <input type="text" id="lp-other" placeholder="Say why, in a few words" style="margin-top:8px"></div>
       <div id="lp-next"><label>Next step date (leave empty for the usual date)</label><input type="date" id="lp-due" value=""></div>
       <div class="err" id="lp-err" style="font-size:12px;color:var(--red);margin-top:8px"></div>
-      <div class="lead-btns"><button class="btn btn-primary btn-sm" onclick="leadPanelSave('${id}')">Save</button><button class="btn btn-ghost btn-sm" onclick="leadClosePanel()">Cancel</button></div>
+      <div class="lead-btns"><button class="btn btn-primary btn-sm" onclick="leadPanelSave('${escJs(l.leadId)}')">Save</button><button class="btn btn-ghost btn-sm" onclick="leadClosePanel()">Cancel</button></div>
     </div>`;
 }
 function leadPanelSync(){
@@ -1403,6 +1409,7 @@ function leadPanelSave(id){
   saveLead(id,d);
 }
 function leadMove(id,stage){ saveLead(id,{stage:stage}); }
+function leadSeen(id){ saveLead(id,{seenOn:pbSastNow().today}); }
 function leadSkipVisit(id){
   const l=(LEADS||[]).find(x=>x.leadId===id); if(!l) return;
   const t=pbSastNow(), tag='Visit skipped '+pbDmy(t.today);
@@ -1524,7 +1531,7 @@ function showRenewals(){
   setNav('nav-ren');
   const openR = REN.filter(r=>(r.status||'').toLowerCase()!=='done').sort((a,b)=>String(a.leaseEnd).localeCompare(String(b.leaseEnd)));
   const cards = openR.length ? '<div class="table-wrap"><table><thead><tr><th>Code</th><th>Tenant</th><th>Lease end</th><th>Rent</th><th>Status</th><th></th></tr></thead><tbody>'+
-    openR.map(r=>`<tr><td><span class="code">${esc(r.clientCode)}</span></td><td>${esc(r.tenant)||'—'}</td><td>${fmtD(r.leaseEnd)}</td><td>${esc(r.rentCurrent)||'—'}${r.rentProposed?(' → '+esc(r.rentProposed)):''}</td><td>${esc(r.renewalStatus)||'—'}</td><td><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${encodeURIComponent(r.clientCode||'')}&tenant=${encodeURIComponent(r.tenant||'')}&rent=${encodeURIComponent(r.rentCurrent||'')}&newrent=${encodeURIComponent(r.rentProposed||'')}&rid=${encodeURIComponent(r.renewalId||'')}">Inspect</a> <button class="btn btn-ghost btn-sm" onclick="editRenewal('${esc(r.renewalId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markRenewalDone('${esc(r.renewalId)}')">Done</button></td></tr>`).join('')+'</tbody></table></div>'
+    openR.map(r=>`<tr><td><span class="code">${esc(r.clientCode)}</span></td><td>${esc(r.tenant)||'—'}</td><td>${fmtD(r.leaseEnd)}</td><td>${esc(r.rentCurrent)||'—'}${r.rentProposed?(' → '+esc(r.rentProposed)):''}</td><td>${esc(r.renewalStatus)||'—'}</td><td><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${encodeURIComponent(r.clientCode||'')}&tenant=${encodeURIComponent(r.tenant||'')}&rent=${encodeURIComponent(r.rentCurrent||'')}&newrent=${encodeURIComponent(r.rentProposed||'')}&rid=${encodeURIComponent(r.renewalId||'')}">Inspect</a> <button class="btn btn-ghost btn-sm" onclick="editRenewal('${escJs(r.renewalId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markRenewalDone('${escJs(r.renewalId)}')">Done</button></td></tr>`).join('')+'</tbody></table></div>'
     : '<div class="empty">No upcoming renewals logged yet. Add the leases coming up for renewal.</div>';
   main.innerHTML=`<div class="page-title">Renewals</div><div class="page-sub">Leases coming up for renewal. ${openR.length} open · shown in Paul's 1pm digest.</div><button class="btn btn-primary" onclick="showRenewalForm()">+ Add renewal</button><div style="margin-top:14px">${cards}</div>`;
 }
@@ -1538,7 +1545,7 @@ function showRenewalForm(prefill, edit){
     <div class="row"><div><label>Current rent</label><input id="r-rentc" type="text" placeholder="R" value="${esc(e.rentCurrent||'')}"></div><div><label>Proposed rent</label><input id="r-rentp" type="text" placeholder="R (optional)" value="${esc(e.rentProposed||'')}"></div></div>
     <label>Renewal status</label><select id="r-status"><option${sel(e.renewalStatus,'Pending')}>Pending</option><option${sel(e.renewalStatus,'Under negotiation')}>Under negotiation</option><option${sel(e.renewalStatus,'Renewed')}>Renewed</option><option${sel(e.renewalStatus,'Vacating')}>Vacating</option></select>
     <label>Notes</label><textarea id="r-notes">${esc(e.notes||'')}</textarea>
-    <div class="actions"><button class="btn btn-primary" id="r-save" onclick="submitRenewal('${edit?esc(e.renewalId):''}')">Save renewal</button><button class="btn btn-ghost" onclick="showRenewals()">Cancel</button></div></div>`;
+    <div class="actions"><button class="btn btn-primary" id="r-save" onclick="submitRenewal('${edit?escJs(e.renewalId):''}')">Save renewal</button><button class="btn btn-ghost" onclick="showRenewals()">Cancel</button></div></div>`;
   pbCodeList(); document.getElementById('r-code').addEventListener('input',renLookup); if(prefill) renLookup();
 }
 function renLookup(){ const p=PROPS.find(x=>(x.clientCode||'').toUpperCase()===pbCodeOf(document.getElementById('r-code').value)); const a=document.getElementById('r-addr'),tn=document.getElementById('r-tenant'); if(!p){a.textContent='';return;} a.textContent='✓ '+p.address; const tcy=TENCY[p.currentTenancyCode],t=tcy?TEN[tcy.tenantId]:null; if(t&&t.name&&!tn.value) tn.value=t.name; }
@@ -1563,11 +1570,11 @@ function showInspections(){
   const openI = INS.filter(i=>(i.status||'').toLowerCase()!=='done').sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));
   const btns=i=>{
     const insp=`<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Routine&code=${encodeURIComponent(i.clientCode||'')}&tenant=${encodeURIComponent(i.tenant||'')}">Inspect</a>`;
-    if(cand) return insp+` <button class="btn btn-ghost btn-sm" onclick="openProfile('${esc(i.clientCode)}')">Details</button>`;
-    let h=insp+` <button class="btn btn-ghost btn-sm" onclick="editInspection('${esc(i.inspectionId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markInspectionDone('${esc(i.inspectionId)}')">Done</button>`;
+    if(cand) return insp+` <button class="btn btn-ghost btn-sm" onclick="openProfile('${escJs(i.clientCode)}')">Details</button>`;
+    let h=insp+` <button class="btn btn-ghost btn-sm" onclick="editInspection('${escJs(i.inspectionId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markInspectionDone('${escJs(i.inspectionId)}')">Done</button>`;
     if(CANDS.length) h+=(i.assignedTo && !i.accessClosedAt)
-      ? ` <button class="btn btn-ghost btn-sm" onclick="recallInspection('${esc(i.inspectionId)}')">Recall</button>`
-      : ` <button class="btn btn-ghost btn-sm" onclick="sendInspectionForm('${esc(i.inspectionId)}')">Send to ${esc(CANDS.length===1?CANDS[0].displayName.split(' ')[0]:'candidate')}</button>`;
+      ? ` <button class="btn btn-ghost btn-sm" onclick="recallInspection('${escJs(i.inspectionId)}')">Recall</button>`
+      : ` <button class="btn btn-ghost btn-sm" onclick="sendInspectionForm('${escJs(i.inspectionId)}')">Send to ${esc(CANDS.length===1?CANDS[0].displayName.split(' ')[0]:'candidate')}</button>`;
     return h;
   };
   const stat=i=>{ let h=esc(i.inspectionStatus)||'—'; if(i.assignedTo) h+=`<div class="muted" style="font-size:11px">${i.accessClosedAt?'Report filed by':'Sent to'} ${esc(nameOf(i.assignedTo))}</div>`; return h; };
@@ -1596,7 +1603,7 @@ function sendInspectionForm(id){
     <div class="row"><div><label>Tenant name</label><input id="s-tn" type="text" value="${esc(tname)}"></div>
     <div><label>Tenant phone</label><input id="s-tp" type="text" value="${esc(i.tenantPhone||pbGuessTenantPhone(i.clientCode,tname))}" placeholder="Not on file. Please add it."></div></div>
     <div class="note">He receives the address, this name and phone, and the due date by email. No owner details. His access closes when he submits the report.</div>
-    <div class="actions"><button class="btn btn-primary" id="s-save" onclick="sendInspection('${esc(id)}')">Send</button><button class="btn btn-ghost" onclick="showInspections()">Cancel</button></div></div>`;
+    <div class="actions"><button class="btn btn-primary" id="s-save" onclick="sendInspection('${escJs(id)}')">Send</button><button class="btn btn-ghost" onclick="showInspections()">Cancel</button></div></div>`;
 }
 async function sendInspection(id){
   const to=document.getElementById('s-to').value, tn=document.getElementById('s-tn').value.trim(), tp=document.getElementById('s-tp').value.trim();
@@ -1622,7 +1629,7 @@ function showInspectionForm(prefill, edit){
     <div class="row"><div><label>Tenant</label><input id="i-tenant" type="text" value="${esc(e.tenant||'')}"></div><div><label>Due date</label><input id="i-due" type="date" value="${esc(String(e.dueDate||'').slice(0,10))}"></div></div>
     <label>Status</label><select id="i-status"><option${sel(e.inspectionStatus,'Scheduled')}>Scheduled</option><option${sel(e.inspectionStatus,'To arrange')}>To arrange</option><option${sel(e.inspectionStatus,'Completed')}>Completed</option></select>
     <label>Notes</label><textarea id="i-notes">${esc(e.notes||'')}</textarea>
-    <div class="actions"><button class="btn btn-primary" id="i-save" onclick="submitInspection('${edit?esc(e.inspectionId):''}')">Save inspection</button><button class="btn btn-ghost" onclick="showInspections()">Cancel</button></div></div>`;
+    <div class="actions"><button class="btn btn-primary" id="i-save" onclick="submitInspection('${edit?escJs(e.inspectionId):''}')">Save inspection</button><button class="btn btn-ghost" onclick="showInspections()">Cancel</button></div></div>`;
   pbCodeList(); document.getElementById('i-code').addEventListener('input',insLookup); if(prefill) insLookup();
 }
 function insLookup(){ const p=PROPS.find(x=>(x.clientCode||'').toUpperCase()===pbCodeOf(document.getElementById('i-code').value)); const a=document.getElementById('i-addr'),tn=document.getElementById('i-tenant'); if(!p){a.textContent='';return;} a.textContent='✓ '+p.address; const tcy=TENCY[p.currentTenancyCode],t=tcy?TEN[tcy.tenantId]:null; if(t&&t.name&&!tn.value) tn.value=t.name; }
@@ -1643,7 +1650,7 @@ function showListings(){
   setNav('nav-listings');
   const openL = AL.filter(x=>(x.status||'').toLowerCase()!=='done');
   const cards = openL.length ? '<div class="table-wrap"><table><thead><tr><th>Property</th><th>Type</th><th>Asking</th><th>Available</th><th>Status</th><th></th></tr></thead><tbody>'+
-    openL.map(x=>`<tr><td>${x.clientCode?('<span class="code">'+esc(x.clientCode)+'</span> '):''}${esc(x.property)||'—'}</td><td>${esc(x.type)||'—'}</td><td>${esc(x.askingPrice)||'—'}</td><td>${x.availableFrom?fmtD(x.availableFrom):'—'}</td><td>${esc(x.listingStatus)||'—'}</td><td><button class="btn btn-ghost btn-sm" onclick="editListing('${esc(x.listingId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markListingDone('${esc(x.listingId)}')">Remove</button></td></tr>`).join('')+'</tbody></table></div>'
+    openL.map(x=>`<tr><td>${x.clientCode?('<span class="code">'+esc(x.clientCode)+'</span> '):''}${esc(x.property)||'—'}</td><td>${esc(x.type)||'—'}</td><td>${esc(x.askingPrice)||'—'}</td><td>${x.availableFrom?fmtD(x.availableFrom):'—'}</td><td>${esc(x.listingStatus)||'—'}</td><td><button class="btn btn-ghost btn-sm" onclick="editListing('${escJs(x.listingId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markListingDone('${escJs(x.listingId)}')">Remove</button></td></tr>`).join('')+'</tbody></table></div>'
     : '<div class="empty">No active listings. Add a property that\'s on the market to let or for sale.</div>';
   main.innerHTML=`<div class="page-title">Active Listings</div><div class="page-sub">Properties currently on the market — to let or for sale. ${openL.length} active.</div><button class="btn btn-primary" onclick="showListingForm()">+ Add listing</button><div style="margin-top:14px">${cards}</div>`;
 }
@@ -1658,7 +1665,7 @@ function showListingForm(prefill, edit){
     <div class="row"><div><label>Available from</label><input id="al-avail" type="date" value="${esc(String(e.availableFrom||'').slice(0,10))}"></div><div><label>Status</label><select id="al-status"><option${sel(e.listingStatus,'Available')}>Available</option><option${sel(e.listingStatus,'Under offer')}>Under offer</option><option${sel(e.listingStatus,'Let')}>Let</option><option${sel(e.listingStatus,'Sold')}>Sold</option></select></div></div>
     <div class="row"><div><label>Agent</label><input id="al-agent" type="text" value="${esc(e.agent||'')}"></div><div></div></div>
     <label>Notes</label><textarea id="al-notes">${esc(e.notes||'')}</textarea>
-    <div class="actions"><button class="btn btn-primary" id="al-save" onclick="submitListing('${edit?esc(e.listingId):''}')">Save listing</button><button class="btn btn-ghost" onclick="showListings()">Cancel</button></div></div>`;
+    <div class="actions"><button class="btn btn-primary" id="al-save" onclick="submitListing('${edit?escJs(e.listingId):''}')">Save listing</button><button class="btn btn-ghost" onclick="showListings()">Cancel</button></div></div>`;
   document.getElementById('al-code').addEventListener('input',alLookup); if(prefill && !edit) alLookup();
 }
 function alLookup(){ const p=PROPS.find(x=>(x.clientCode||'').toUpperCase()===document.getElementById('al-code').value.trim().toUpperCase()); const a=document.getElementById('al-addr'),pr=document.getElementById('al-prop'); if(!p){a.textContent='';return;} a.textContent='✓ '+p.address; if(!pr.value) pr.value=p.address; }
@@ -1678,7 +1685,7 @@ search.addEventListener('input', ()=>{
   const q=search.value.trim().toLowerCase(); if(!q){results.classList.remove('show');return;}
   const list=PROPS.filter(p=>(p.clientCode||'').toLowerCase().includes(q)||(p.address||'').toLowerCase().includes(q)||(p.currentTenancyCode||'').toLowerCase().includes(q)).slice(0,12);
   if(!list.length){results.classList.remove('show');return;}
-  results.innerHTML=list.map(p=>`<div class="res-item" onclick="pick('${p.clientCode}')"><span class="res-code">${esc(p.clientCode)}</span>
+  results.innerHTML=list.map(p=>`<div class="res-item" onclick="pick('${escJs(p.clientCode)}')"><span class="res-code">${esc(p.clientCode)}</span>
     <span class="res-meta">${esc(p.address)}<div class="sub">${esc((LL[String(p.landlordIds||'').split(';')[0].trim()]||{}).name||'')} · ${esc(p.portfolioLabel)}</div></span></div>`).join('');
   results.classList.add('show');
 });

@@ -707,6 +707,8 @@ document.getElementById('clientCode').addEventListener('blur', pbLookupCode);
 /* 28.11.2026 (audit A1): the job is read back before the page says it is logged. A second press checks
    first for the job from the earlier try, so one job is never logged twice. */
 var pbPendingJobId='';
+/* 05.12.2026 (A7): one place that makes a job number. */
+function pbNewJobId_(){ return 'PB-' + new Date().toISOString().split('T')[0].replace(/-/g,'') + '-' + Math.floor(1000 + Math.random() * 9000); }
 document.getElementById('job-form').addEventListener('submit', async function(e) {
   e.preventDefault();
   const btn = document.getElementById('submit-btn');
@@ -731,10 +733,14 @@ document.getElementById('job-form').addEventListener('submit', async function(e)
     if (pbChkAdd_('id', pbPendingJobId)(j.jobs)) { done(pbPendingJobId, 'This job was already saved on the earlier try. If you changed anything since, open it on the dashboard and edit it.'); return; }
   }
   // The Job ID is made before the send so the page and the platform share the same one.
-  const _d  = new Date();
-  const _ds = _d.toISOString().split('T')[0].replace(/-/g,'');
-  const _r  = Math.floor(1000 + Math.random() * 9000);
-  const jobId = pbPendingJobId || ('PB-' + _ds + '-' + _r);
+  // 05.12.2026 (A7): a new number is checked against the jobs list first, so it never lands on a job that already has it.
+  let jobId = pbPendingJobId;
+  if (!jobId) {
+    jobId = pbNewJobId_();
+    let cur = null;
+    try { cur = await pbQuietGet_('getJobs'); } catch(err) { cur = null; }
+    if (cur && Array.isArray(cur.jobs)) { for (let n = 0; n < 5 && pbChkAdd_('id', jobId)(cur.jobs); n++) jobId = pbNewJobId_(); }
+  }
   const sess = getSession();
   const data = { action: 'addJob', id: jobId, loggedBy: sess ? (sess.displayName || sess.email) : '' };
   new FormData(form).forEach((v, k) => { data[k] = v; });
@@ -771,6 +777,6 @@ function toggleExtra(id, btn) {
   btn.textContent = visible ? '+ Add more contacts' : '− Hide extra contacts';
 }
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Log a job · build 28.11.2026</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Log a job · build 05.12.2026</div>
 </body>
 </html>
