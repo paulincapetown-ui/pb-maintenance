@@ -167,6 +167,47 @@
   .btn-primary{background:var(--navy)}
   .table-wrap{border-radius:14px;box-shadow:0 1px 3px rgba(24,32,72,.06),0 6px 18px rgba(24,32,72,.05)}
 
+  /* Look release b, 05.12.2026 (Version 2 mockup): overview tiles, filter chips, status cards, calm sidebar counts. One traffic light set, for statuses only (rule 7). */
+  :root{--red:#C62828;--red-bg:#fdecec;--amber:#C2610C;--amber-bg:#fff1e0;--green:#1E7A46;--green-bg:#e5f4ea;--tl-grey:#6b7090;--tl-grey-bg:#eef0f5;--navy-tint:#e9ebf4;--gold-tint:#f8f1de}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+  .tile{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgba(24,32,72,.07);cursor:pointer;border:1px solid transparent}
+  .tile:hover{border-color:#d9dbea}
+  .tile.on{border-color:var(--indigo)}
+  .tile .tl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .tile .tv{font-size:26px;font-weight:700;color:var(--navy);line-height:1.15}
+  .lights{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .lt{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;display:inline-flex;align-items:center;gap:5px}
+  .lt:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .lt.r{background:var(--red-bg);color:var(--red)}.lt.a{background:var(--amber-bg);color:var(--amber)}.lt.g{background:var(--green-bg);color:var(--green)}.lt.x{background:var(--tl-grey-bg);color:var(--tl-grey)}
+  .lt.x:before{display:none}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--navy);cursor:pointer;display:inline-flex;gap:6px;align-items:center;user-select:none}
+  .chip .n{font-size:11px;color:var(--muted);font-weight:700}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip.on .n{color:#c9cdea}
+  .chip .dot{width:8px;height:8px;border-radius:50%}
+  .ua-card{border:none;border-left:6px solid var(--tl-grey);border-radius:16px;padding:16px 18px;margin-bottom:12px;box-shadow:0 2px 12px rgba(24,32,72,.07)}
+  .ua-card.age-r{border-left-color:var(--red)}.ua-card.age-a{border-left-color:var(--amber)}.ua-card.age-g{border-left-color:var(--green)}
+  .ua-card.ua-done{border-left-color:var(--tl-grey);background:#fff}
+  .ua-call{color:var(--navy);font-weight:700}
+  .ua-st{margin-bottom:6px}
+  .pb-st{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;display:inline-flex;align-items:center;gap:5px}
+  .pb-st:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .pb-st.r{background:var(--red-bg);color:var(--red)}.pb-st.a{background:var(--amber-bg);color:var(--amber)}.pb-st.g{background:var(--green-bg);color:var(--green)}
+  .ua-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:280px}
+  .lead-pill{border-radius:999px}
+  .lead-pill.lead-grey{color:var(--tl-grey);background:var(--tl-grey-bg)}
+  .tracker{display:flex;gap:4px;margin:10px 0 4px;align-items:center;max-width:420px}
+  .tracker span{height:6px;flex:1;border-radius:999px;background:var(--navy-tint)}
+  .tracker span.done{background:var(--indigo)}
+  .tracker span.now{background:var(--navy);box-shadow:0 0 0 2px var(--gold-tint)}
+  .tlabels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-bottom:6px;max-width:420px}
+  .nav-item .badge{border-radius:999px;padding:1px 8px;font-weight:700}
+  .nav-item .badge.calm{background:var(--navy-tint);color:var(--navy)}
+  .nav-item.active .badge:not(.calm){background:#fff;color:var(--red)}
+  .nav-item.active .badge.calm{background:rgba(255,255,255,.22);color:#fff}
+  @media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
   @media(max-width:640px){
     body{font-size:15px}
     /* Top bar: let search drop to its own full-width row */
@@ -201,6 +242,8 @@
     .lead-btns .btn{flex:1;padding:11px 14px;font-size:14px}
     .lead-panel .row2{grid-template-columns:1fr}
     .lead-panel input,.lead-panel select{font-size:15px}
+    .tiles{gap:10px;margin-bottom:16px}.tile{padding:12px 13px}.tile .tv{font-size:22px}
+    .ua-btns{max-width:none;justify-content:flex-start}
     /* Any wide table (Renewals/Inspections/Listings/Properties) scrolls sideways instead of crushing */
     .table-wrap{overflow-x:auto}
     table{min-width:520px}
@@ -227,8 +270,8 @@
     <div class="nav-group-label">Today</div>
     <a class="nav-item" id="nav-urgent" onclick="showUrgent()">Urgent Actions <span class="badge" id="ua-badge" style="display:none">0</span></a>
     <a class="nav-item" id="nav-leads" onclick="showLeads()">Leads <span class="badge" id="lead-badge" style="display:none">0</span></a>
-    <a class="nav-item" href="./dashboard.html">Jobs</a>
-    <a class="nav-item" id="nav-ren" onclick="showRenewals()">Renewals</a>
+    <a class="nav-item" id="nav-jobs" href="./dashboard.html">Jobs <span class="badge" id="job-badge" style="display:none">0</span></a>
+    <a class="nav-item" id="nav-ren" onclick="showRenewals()">Renewals <span class="badge calm" id="ren-badge" style="display:none">0</span></a>
     <div class="nav-group-label">Property</div>
     <a class="nav-item active" id="nav-props" onclick="showList()">Properties</a>
     <a class="nav-item" id="nav-listings" onclick="showListings()">Active Listings</a>
@@ -242,7 +285,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 05.12.2026t · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 05.12.2026u · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -532,14 +575,89 @@ async function loadRest(){
   (t.tenants||[]).forEach(x=>TEN[x.tenantId]=x);
   (ty.tenancies||[]).forEach(x=>TENCY[x.tenancyCode]=x);
   if(j.jobs) JOBS=j.jobs; if(rn.renewals) REN=rn.renewals; if(ins.inspections) INS=ins.inspections; if(al.activeListings) AL=al.activeListings;
+  pbSideB_(); pbTilesRefresh_();
   // If the user is still on Urgent Actions and hasn't started typing a reply,
   // re-render so property addresses fill in now that PROPS has arrived.
   const onUrgent = document.getElementById('nav-urgent') && document.getElementById('nav-urgent').classList.contains('active');
   const typing = Array.from(document.querySelectorAll('.reply-box textarea')).some(t=>t.value.trim());
   if(onUrgent && !typing) showUrgent();
 }
+/* Look release b, 05.12.2026 (Version 2 mockup): overview tiles, filter chips, card status and sidebar counts.
+   Traffic light colours for status only (rule 7). Age of an urgent action: 7 days or more red, 3 to 6 amber, under 3 green. */
+var UA_CHIP='all', LEAD_CHIP='open';
+var PB_TRACK=['New enquiry','Contacted','Meeting set','Site visit done','Position sent','Chased once','Chased twice'];
+function pbTodayN_(){ return pbDayNum(pbSastNow().today); }
+function pbUaAge_(a){ const y=pbYmd(a&&a.dateFlagged); if(!y) return 0; return Math.max(0,pbTodayN_()-pbDayNum(y)); }
+function pbAgeC_(d){ return d>=7?'r':(d>=3?'a':'g'); }
+function pbAgeChip_(d){
+  const c=pbAgeC_(d), w=c==='r'?'Over a week':(c==='a'?'Waiting':'New');
+  return '<span class="pb-st '+c+'">'+w+' · '+(d===0?'opened today':d+(d===1?' day open':' days open'))+'</span>';
+}
+function pbUaLinks_(a,addr){
+  let h=''; const ph=String((a&&a.contactPhone)||'').replace(/[^0-9+]/g,'');
+  if(ph) h+='<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="tel:'+ph+'">Call</a>';
+  if(addr){ const q=/cape town/i.test(addr)?addr:addr+', Cape Town';
+    h+='<a class="btn btn-ghost btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)+'">Map</a>'; }
+  return h;
+}
+function pbUaB_(){
+  const ages=UA.filter(a=>(a.status||'').toLowerCase()!=='done').map(pbUaAge_);
+  return {open:ages.length, r:ages.filter(d=>d>=7).length, a:ages.filter(d=>d>=3&&d<7).length, g:ages.filter(d=>d<3).length};
+}
+function pbJobsB_(){
+  const t=pbSastNow().today;
+  const open=JOBS.filter(j=>String(j.status||'').toLowerCase().indexOf('complete')<0);
+  const isOver=j=>{ const y=pbYmd(j.estCompletionDate); return !!y && y<t; };
+  const rest=open.filter(j=>!isOver(j));
+  const wait=rest.filter(j=>/^(logged|awaiting parts)?$/i.test(String(j.status||'').trim())).length;
+  return {open:open.length, over:open.length-rest.length, wait:wait, ok:rest.length-wait};
+}
+function pbRenB_(){
+  const tn=pbTodayN_(); const open=REN.filter(r=>(r.status||'').toLowerCase()!=='done');
+  let r=0,a=0,g=0;
+  open.forEach(x=>{ if(String(x.renewalStatus||'')==='Renewed'){ g++; return; }
+    const y=pbYmd(x.leaseEnd); if(!y) return; const d=pbDayNum(y)-tn; if(d<0) r++; else if(d<=30) a++; });
+  return {open:open.length, r:r, a:a, g:g};
+}
+function pbLeadB_(){
+  if(!Array.isArray(LEADS)) return null; const t=pbSastNow();
+  const open=LEADS.map(l=>pbLeadState(l,t.today,t.hhmm)).filter(x=>!x.closed);
+  return {open:open.length, r:open.filter(x=>x.overdue).length, a:open.filter(x=>!x.overdue&&x.colour==='yellow').length, g:open.filter(x=>!x.overdue&&x.colour==='green').length};
+}
+function pbLt_(c,n,w){ return n?'<span class="lt '+c+'">'+n+' '+w+'</span>':''; }
+function pbTile_(k,on,label,v,lights,go){
+  const empty=v==='…'?'Loading':(v?'Nothing urgent':'Nothing open');
+  return '<div class="tile'+(on===k?' on':'')+'" onclick="'+go+'"><div class="tl">'+label+'</div><div class="tv">'+v+'</div><div class="lights">'+(lights||'<span class="lt x">'+empty+'</span>')+'</div></div>';
+}
+function pbTilesHtml_(on){
+  const u=pbUaB_(), j=pbJobsB_(), cand=isCandidate();
+  let h=pbTile_('urgent',on,'Urgent actions',u.open,pbLt_('r',u.r,'over a week')+pbLt_('a',u.a,'waiting')+pbLt_('g',u.g,'new'),'showUrgent()');
+  if(!cand){ const l=pbLeadB_();
+    h+=pbTile_('leads',on,'Leads',l?l.open:'…',l?pbLt_('r',l.r,'overdue')+pbLt_('a',l.a,'waiting on the owner')+pbLt_('g',l.g,'our move'):'','showLeads()'); }
+  h+=pbTile_('jobs',on,'Jobs open',j.open,pbLt_('r',j.over,'overdue')+pbLt_('a',j.wait,'waiting')+pbLt_('g',j.ok,'on track'),"location.href='./dashboard.html'");
+  if(!cand){ const r=pbRenB_();
+    h+=pbTile_('ren',on,'Renewals',r.open,pbLt_('r',r.r,'lease ended')+pbLt_('a',r.a,'end within 30 days')+pbLt_('g',r.g,'renewed'),'showRenewals()'); }
+  return h;
+}
+function pbTiles_(on){ pbSideB_(); return '<div class="tiles" id="pb-tiles" data-on="'+on+'">'+pbTilesHtml_(on)+'</div>'; }
+function pbTilesRefresh_(){ const el=document.getElementById('pb-tiles'); if(el) el.innerHTML=pbTilesHtml_(el.getAttribute('data-on')); }
+/* Sidebar counts: navy unless something is overdue. */
+function pbSideB_(){
+  const ub=document.getElementById('ua-badge'); if(ub) ub.classList.toggle('calm', pbUaB_().r===0);
+  const j=pbJobsB_(), jb=document.getElementById('job-badge');
+  if(jb){ if(j.over){ jb.textContent=j.over; jb.style.display='inline-block'; } else jb.style.display='none'; }
+  const rb=document.getElementById('ren-badge');
+  if(rb){ const r=pbRenB_(); if(r.open){ rb.textContent=r.open; rb.style.display='inline-block'; rb.classList.toggle('calm', r.r===0); } else rb.style.display='none'; }
+}
+function pbChip_(on,label,n,dot,call){
+  return '<span class="chip'+(on?' on':'')+'" onclick="'+call+'">'+(dot?'<span class="dot" style="background:var(--'+dot+')"></span>':'')+label+' <span class="n">'+n+'</span></span>';
+}
+function pbLeadTrack_(s){
+  const i=PB_TRACK.indexOf(s.stage); if(s.closed||i<0) return '';
+  return '<div class="tracker">'+PB_TRACK.map((x,k)=>'<span class="'+(k<i?'done':(k===i?'now':''))+'"></span>').join('')+'</div><div class="tlabels"><span>Step '+(i+1)+' of 7</span><span>'+esc(s.stage)+'</span></div>';
+}
 function openCount(){ return UA.filter(a=>(a.status||'').toLowerCase()!=='done').length; }
-function updateBadge(){ var b=document.getElementById('ua-badge'); var n=openCount(); if(n>0){ b.textContent=n; b.style.display='inline-block'; } else b.style.display='none'; }
+function updateBadge(){ var b=document.getElementById('ua-badge'); var n=openCount(); if(n>0){ b.textContent=n; b.style.display='inline-block'; } else b.style.display='none'; pbSideB_(); pbTilesRefresh_(); }
 
 let SHOW_ENDED=false; /* Properties page: ended properties hidden unless asked for (03.10.2026) */
 function propEnded(p){ return /^ENDED\b/i.test(String((p&&p.notes)||'').trim()); }
@@ -766,6 +884,7 @@ async function pbReloadRegistry_(){
   PROPS=b.properties||[]; LL={}; TEN={}; TENCY={};
   (b.landlords||[]).forEach(x=>LL[x.landlordId]=x); (b.tenants||[]).forEach(x=>TEN[x.tenantId]=x); (b.tenancies||[]).forEach(x=>TENCY[x.tenancyCode]=x);
   if(b.jobs) JOBS=b.jobs; if(b.inspections) INS=b.inspections; if(b.renewals) REN=b.renewals; if(b.urgentActions) UA=b.urgentActions; if(b.activeListings) AL=b.activeListings;
+  pbSideB_(); pbTilesRefresh_();
   return true;
 }
 async function saveEdit(code){
@@ -919,19 +1038,24 @@ async function pbSetActive(email, on){
 function showUrgent(){
   setNav('nav-urgent');
   const openA = UA.filter(a=>(a.status||'').toLowerCase()!=='done');
-  const cards = openA.length ? openA.map(uaCard).join('') : '<div class="empty">No urgent actions right now. When staff flag one, it appears here and in Paul\'s 1pm email.</div>';
   const cutoff = Date.now() - 7*24*60*60*1000;
   const doneA = UA.filter(a=>(a.status||'').toLowerCase()==='done')
     .filter(a=>{ const d=new Date(a.completedAt||a.dateFlagged); return isNaN(d)?true:d.getTime()>=cutoff; })
     .sort((x,y)=>String(y.completedAt||y.dateFlagged).localeCompare(String(x.completedAt||x.dateFlagged)));
-  const doneHtml = doneA.length
-    ? `<div class="page-sub" style="margin-top:26px;margin-bottom:10px;font-weight:600;color:var(--ink)">Recently done · last 7 days</div>${doneA.map(uaCardDone).join('')}`
-    : '';
-  main.innerHTML = `
+  const who=a=>String(a.whoToCall||'').trim().toLowerCase();
+  const pick={all:openA, owner:openA.filter(a=>who(a)==='owner'), tenant:openA.filter(a=>who(a)==='tenant'), week:openA.filter(a=>pbUaAge_(a)>=7)};
+  if(UA_CHIP!=='done' && !pick[UA_CHIP]) UA_CHIP='all';
+  const ch=(k,l,n,dot)=>pbChip_(UA_CHIP===k,l,n,dot,"UA_CHIP='"+k+"';showUrgent()");
+  const chips='<div class="chips">'+ch('all','All open',openA.length)+ch('owner','Owners',pick.owner.length)+ch('tenant','Tenants',pick.tenant.length)+ch('week','Over a week',pick.week.length,'red')+ch('done','Done',doneA.length)+'</div>';
+  let cards;
+  if(UA_CHIP==='done') cards = '<div class="page-sub" style="margin-bottom:10px">Done in the last 7 days.</div>'+(doneA.length ? doneA.map(uaCardDone).join('') : '<div class="empty">Nothing marked done in the last 7 days.</div>');
+  else { const list=pick[UA_CHIP];
+    cards = list.length ? list.map(uaCard).join('') : (openA.length ? '<div class="empty">None in this group.</div>' : '<div class="empty">No urgent actions right now. When staff flag one, it appears here and in Paul\'s 1pm email.</div>'); }
+  main.innerHTML = `${pbTiles_('urgent')}
     <div class="page-title">Urgent Actions</div>
     <div class="page-sub">Issues needing Paul to call an owner or tenant. ${openA.length} open · Paul receives these at 1pm. Reply on a card to tell the team what you've done.</div>
     <button class="btn btn-primary" onclick="showUAForm()">+ Log urgent action</button>
-    <div style="margin-top:14px">${cards}</div>${doneHtml}`;
+    <div style="margin-top:14px">${chips}${cards}</div>`;
 }
 function repliesFor(actionId){
   return REPLIES.filter(r=>String(r.actionId)===String(actionId))
@@ -954,14 +1078,16 @@ function uaCard(a){
         <button class="btn btn-primary btn-sm" onclick="addReply('${id}', false)">Reply</button>
         <button class="btn btn-ghost btn-sm" onclick="addReply('${id}', true)">Reply &amp; mark done</button>
       </div></div>`;
-  return `<div class="ua-card"><div class="ua-top">
+  const age=pbUaAge_(a);
+  return `<div class="ua-card age-${pbAgeC_(age)}"><div class="ua-top">
       <div>
+        <div class="ua-st">${pbAgeChip_(age)}</div>
         <div class="ua-call">Call ${esc(a.contactName||a.whoToCall||'contact')}${a.contactPhone?' · '+esc(a.contactPhone):''}</div>
         <div class="ua-meta">${esc(a.whoToCall)}${a.clientCode?' · '+esc(a.clientCode)+(addr?' — '+esc(addr):''):''}</div>
         <div class="ua-issue">${esc(a.issue)}</div>
         <div class="ua-foot">Flagged by ${esc(a.flaggedBy||'staff')}${a.dateFlagged?' · '+esc(String(a.dateFlagged).slice(0,10)):''}</div>
       </div>
-      <div class="ua-btns"><button class="btn btn-ghost btn-sm" onclick="editUA('${id}')">Edit</button>
+      <div class="ua-btns">${pbUaLinks_(a,addr)}<button class="btn btn-ghost btn-sm" onclick="editUA('${id}')">Edit</button>
       <button class="btn btn-ghost btn-sm" onclick="markDone('${id}')">Mark done</button></div>
     </div>${threadHtml}${replyBox}</div>`;
 }
@@ -1266,6 +1392,7 @@ function leadOverdueCount(){
 function updateLeadBadge(){
   const b=document.getElementById('lead-badge'); if(!b) return; const n=leadOverdueCount();
   if(n>0){ b.textContent=n; b.style.display='inline-block'; } else b.style.display='none';
+  pbTilesRefresh_();
 }
 async function pbLoadLeads_(){
   const seq=LEAD_SEQ; const r=await api('getLeads');
@@ -1304,25 +1431,27 @@ function renderLeads(){
   const over=n(r=>r.s.overdue), green=n(r=>!r.s.overdue&&r.s.colour==='green'), yellow=n(r=>!r.s.overdue&&r.s.colour==='yellow');
   const count=(k,v)=>LEADS.filter(r=>r[k]===v).length;
   const bySource=[...new Set(LEADS.map(r=>r.source).filter(Boolean))].map(s=>[s,count('source',s)]).sort((a,b)=>b[1]-a[1]).map(x=>esc(x[0])+' '+x[1]).join(' · ')||'none yet';
-  const strip=`<div class="lead-strip">
-      <span class="lead-pill lead-over">${over} overdue</span>
-      <span class="lead-pill lead-green">${green} our move</span>
-      <span class="lead-pill lead-yellow">${yellow} waiting on the owner</span>
-      <span class="lead-pill lead-grey">${closedAll.length} closed</span></div>`;
-  const cards=open.length ? open.map(leadCard).join('') : '<div class="empty">No open leads. Use "Log a lead", or set "Is this a lead?" on an urgent action.</div>';
-  const closed=closedAll.filter(r=>LEAD_CLOSED_FILTER==='all'||r.s.stage===LEAD_CLOSED_FILTER);
-  const fopt=(v,t)=>'<option value="'+v+'"'+(LEAD_CLOSED_FILTER===v?' selected':'')+'>'+t+'</option>';
-  const closedHtml=!closedAll.length ? '' : (LEAD_SHOW_CLOSED
-    ? `<div class="lead-closed-head"><a class="back" style="margin:0" onclick="LEAD_SHOW_CLOSED=false;renderLeads()">Hide closed</a>
-        <select onchange="LEAD_CLOSED_FILTER=this.value;renderLeads()">${fopt('all','All closed')}${fopt('Won','Won only')}${fopt('Lost','Lost only')}${fopt('Not going ahead','Not going ahead only')}</select></div>
-       ${closed.length?closed.map(leadCard).join(''):'<div class="empty">None in this group.</div>'}`
-    : `<div class="lead-closed-head"><a class="back" style="margin:0" onclick="LEAD_SHOW_CLOSED=true;renderLeads()">Show closed (${closedAll.length})</a></div>`);
+  const pick={open:open, over:open.filter(r=>r.s.overdue), green:open.filter(r=>!r.s.overdue&&r.s.colour==='green'), yellow:open.filter(r=>!r.s.overdue&&r.s.colour==='yellow')};
+  if(LEAD_CHIP!=='closed' && !pick[LEAD_CHIP]) LEAD_CHIP='open';
+  LEAD_SHOW_CLOSED=(LEAD_CHIP==='closed');
+  const ch=(k,l,c,dot)=>pbChip_(LEAD_CHIP===k,l,c,dot,"LEAD_CHIP='"+k+"';renderLeads()");
+  const strip='<div class="chips">'+ch('open','All open',open.length)+ch('over','Overdue',over,'red')+ch('green','Our move',green,'green')+ch('yellow','Waiting on the owner',yellow,'amber')+ch('closed','Closed',closedAll.length)+'</div>';
+  let cards;
+  if(LEAD_SHOW_CLOSED){
+    const closed=closedAll.filter(r=>LEAD_CLOSED_FILTER==='all'||r.s.stage===LEAD_CLOSED_FILTER);
+    const fopt=(v,t)=>'<option value="'+v+'"'+(LEAD_CLOSED_FILTER===v?' selected':'')+'>'+t+'</option>';
+    cards=`<div class="lead-closed-head" style="margin-top:0"><select onchange="LEAD_CLOSED_FILTER=this.value;renderLeads()">${fopt('all','All closed')}${fopt('Won','Won only')}${fopt('Lost','Lost only')}${fopt('Not going ahead','Not going ahead only')}</select></div>
+       ${closed.length?closed.map(leadCard).join(''):'<div class="empty">'+(closedAll.length?'None in this group.':'No closed leads yet.')+'</div>'}`;
+  } else {
+    const list=pick[LEAD_CHIP];
+    cards=list.length ? list.map(leadCard).join('') : (open.length ? '<div class="empty">None in this group.</div>' : '<div class="empty">No open leads. Use "Log a lead", or set "Is this a lead?" on an urgent action.</div>');
+  }
   const note=LEAD_NOTE?`<div class="lead-note">${esc(LEAD_NOTE)}</div>`:''; LEAD_NOTE='';
-  main.innerHTML=`<div class="page-title">Leads</div>
+  main.innerHTML=`${pbTiles_('leads')}<div class="page-title">Leads</div>
     <div class="page-sub">Every enquiry, where it stands and what happens next. Overdue first. ${LEADS.length} logged · won ${count('stage','Won')} · lost ${count('stage','Lost')} · not going ahead ${count('stage','Not going ahead')}.<br>By source: ${bySource}</div>
     <button class="btn btn-primary" onclick="showLeadForm()">+ Log a lead</button>
     <div style="margin-top:14px">${strip}${note}</div>
-    <div id="lead-list">${cards}</div>${closedHtml}`;
+    <div id="lead-list">${cards}</div>`;
   updateLeadBadge(); leadPanelSync();
   if(LEAD_OPEN_ID){ const el=document.getElementById('lead-'+LEAD_OPEN_ID); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); }
 }
@@ -1367,6 +1496,7 @@ function leadCard(r){
         <div class="ua-call">${title}</div>
         <div class="ua-meta">${meta}</div>
         <div class="lead-line">${esc(s.line)}${late}${pbYmd(l.seenOn||'')===pbSastNow().today?' <span style="color:#2D297D">Seen today</span>':''}</div>
+        ${pbLeadTrack_(s)}
         ${l.label&&l.summary?`<div class="ua-issue" style="margin-top:6px">${esc(l.summary)}</div>`:''}
         ${leadHist(l)}
         <div class="ua-foot">Logged ${fmtD(l.dateLogged)}${l.loggedBy?' by '+esc(l.loggedBy):''}${notes?' · '+esc(notes):''}</div>
@@ -1555,7 +1685,7 @@ function showRenewals(){
   const cards = openR.length ? '<div class="table-wrap"><table><thead><tr><th>Code</th><th>Tenant</th><th>Lease end</th><th>Rent</th><th>Status</th><th></th></tr></thead><tbody>'+
     openR.map(r=>`<tr><td><span class="code">${esc(r.clientCode)}</span></td><td>${esc(r.tenant)||'—'}</td><td>${fmtD(r.leaseEnd)}</td><td>${esc(r.rentCurrent)||'—'}${r.rentProposed?(' → '+esc(r.rentProposed)):''}</td><td>${esc(r.renewalStatus)||'—'}</td><td><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${encodeURIComponent(r.clientCode||'')}&tenant=${encodeURIComponent(r.tenant||'')}&rent=${encodeURIComponent(r.rentCurrent||'')}&newrent=${encodeURIComponent(r.rentProposed||'')}&rid=${encodeURIComponent(r.renewalId||'')}">Inspect</a> <button class="btn btn-ghost btn-sm" onclick="editRenewal('${escJs(r.renewalId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markRenewalDone('${escJs(r.renewalId)}')">Done</button></td></tr>`).join('')+'</tbody></table></div>'
     : '<div class="empty">No upcoming renewals logged yet. Add the leases coming up for renewal.</div>';
-  main.innerHTML=`<div class="page-title">Renewals</div><div class="page-sub">Leases coming up for renewal. ${openR.length} open · shown in Paul's 1pm digest.</div><button class="btn btn-primary" onclick="showRenewalForm()">+ Add renewal</button><div style="margin-top:14px">${cards}</div>`;
+  main.innerHTML=`${pbTiles_('ren')}<div class="page-title">Renewals</div><div class="page-sub">Leases coming up for renewal. ${openR.length} open · shown in Paul's 1pm digest.</div><button class="btn btn-primary" onclick="showRenewalForm()">+ Add renewal</button><div style="margin-top:14px">${cards}</div>`;
 }
 function editRenewal(id){ const rec=REN.find(x=>x.renewalId===id); if(rec) showRenewalForm(rec.clientCode, rec); }
 function showRenewalForm(prefill, edit){
