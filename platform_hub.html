@@ -220,7 +220,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 05.12.2026 · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 05.12.2026s · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -937,7 +937,7 @@ function uaCard(a){
         <div class="ua-call">Call ${esc(a.contactName||a.whoToCall||'contact')}${a.contactPhone?' · '+esc(a.contactPhone):''}</div>
         <div class="ua-meta">${esc(a.whoToCall)}${a.clientCode?' · '+esc(a.clientCode)+(addr?' — '+esc(addr):''):''}</div>
         <div class="ua-issue">${esc(a.issue)}</div>
-        <div class="ua-foot">Flagged by ${esc(a.flaggedBy||'staff')}${a.dateFlagged?' · '+String(a.dateFlagged).slice(0,10):''}</div>
+        <div class="ua-foot">Flagged by ${esc(a.flaggedBy||'staff')}${a.dateFlagged?' · '+esc(String(a.dateFlagged).slice(0,10)):''}</div>
       </div>
       <div class="ua-btns"><button class="btn btn-ghost btn-sm" onclick="editUA('${id}')">Edit</button>
       <button class="btn btn-ghost btn-sm" onclick="markDone('${id}')">Mark done</button></div>

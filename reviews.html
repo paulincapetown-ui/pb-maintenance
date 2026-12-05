@@ -473,6 +473,25 @@ async function loginSetPassword() {
   }
 }
 
+/* 05.12.2026 security release (B3): sign in by ticket. The password is posted, never put in a web address.
+   The page makes a random ticket, posts it with the password, then collects the answer once with the ticket. */
+function pbTicket_(){ var a=new Uint8Array(24); crypto.getRandomValues(a); return Array.prototype.map.call(a,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
+async function pbSignIn_(body, oldUrl){
+  var ticket=pbTicket_(), dev=''; try{ dev=localStorage.getItem('pb_device')||''; }catch(e){}
+  body.ticket=ticket; if(dev) body.device=dev;
+  await fetch(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(body)});
+  var data=null;
+  for(var i=0;i<14 && !data;i++){
+    await new Promise(function(r){ setTimeout(r, i?700:300); });
+    var res=await fetch(GAS_URL+'?action=collect&ticket='+ticket,{redirect:'follow',pbQuiet:true});
+    var j=await res.json();
+    if(j && j.authRequired){ var r2=await fetch(oldUrl,{redirect:'follow',pbQuiet:true}); data=await r2.json(); break; }   // an older backend after a rollback: the old route, so nobody is locked out
+    if(j && !j.pending) data=j;
+  }
+  if(!data) data={success:false,noAnswer:true,error:'The sign in service did not answer. Please try again.'};
+  try{ if(data.success && data.device) localStorage.setItem('pb_device',data.device); }catch(e){}
+  return data;
+}
 async function loginWithPassword() {
   var pass = document.getElementById('l-p3').value;
   var err = document.getElementById('ls2b-err');
@@ -481,10 +500,9 @@ async function loginWithPassword() {
   if (!pass) { err.textContent = 'Please enter your password.'; err.style.display = 'block'; return; }
   btn.textContent = 'Signing in…'; btn.disabled = true;
   try {
-    var res = await fetch(GAS_URL + '?action=login&email=' + encodeURIComponent(loginEmail) + '&password=' + encodeURIComponent(pass) + '&token=' + GAS_TOKEN, { redirect: 'follow' });
-    var data = await res.json();
+    var data = await pbSignIn_({ action: 'login', email: loginEmail, password: pass }, GAS_URL + '?action=login&email=' + encodeURIComponent(loginEmail) + '&password=' + encodeURIComponent(pass) + '&token=' + GAS_TOKEN);
     btn.textContent = 'Sign In'; btn.disabled = false;
-    if (!data.success) { err.textContent = 'Incorrect password. Please try again.'; err.style.display = 'block'; return; }
+    if (!data.success) { err.textContent = ((data.locked || data.refresh || data.noAnswer) ? data.error : 'Incorrect password. Please try again.'); err.style.display = 'block'; return; }
     saveSession(loginEmail, data.displayName || loginDisplayName, data.role || 'staff', data.session);
     showMainContent(getSession());
   } catch(e) {
@@ -739,8 +757,9 @@ function loadLog() {
 
 function esc(s) {
   return String(s === null || s === undefined ? '' : s)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
+function escJs(s){ return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ')); }
 
 function renderLog(rows) {
   var wrap = document.getElementById('log-wrap');
@@ -760,9 +779,9 @@ function renderLog(rows) {
       '<td>' + esc(r.askedBy) + '</td>' +
       '<td><span class="pill ' + cls + '">' + esc(out) + '</span></td>' +
       '<td>' + (out === 'Pending'
-        ? '<button class="btn btn-secondary btn-small" onclick="markReceived(\'' + esc(r.reviewId) + '\',this)">Received</button>'
+        ? '<button class="btn btn-secondary btn-small" onclick="markReceived(\'' + escJs(r.reviewId) + '\',this)">Received</button>'
         : '') + '</td>' +
-      '<td><button class="btn btn-remove btn-small" onclick="removeAsk(\'' + esc(r.reviewId) + '\',this)">Remove</button></td>' +
+      '<td><button class="btn btn-remove btn-small" onclick="removeAsk(\'' + escJs(r.reviewId) + '\',this)">Remove</button></td>' +
     '</tr>';
   });
   html += '</table>';
@@ -822,6 +841,6 @@ async function markReceived(reviewId, btn) {
 
 renderMoments();
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Reviews · build 28.11.2026</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Reviews · build 05.12.2026s</div>
 </body>
 </html>
