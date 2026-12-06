@@ -285,7 +285,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 05.12.2026v · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 05.12.2026x · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -446,6 +446,22 @@ function pbSay_(msg, kind, key){
 }
 function pbSayClear_(key){ var el=document.getElementById('pb-say'); if(el && el.dataset.k===key) el.style.display='none'; }
 /* PB-SAVE-CHECK-END */
+/* PB-A8-START (05.12.2026 batch 2 release 2, A8): a save that names the version it was opened from is refused by the server if the record changed since. The answer comes back by ticket. The same block sits in dashboard.html and platform_hub.html: change both together. */
+function pbJobCode_(v){ return String(v==null?'':v).replace(/^'+/,'').trim().toUpperCase(); }
+async function pbTicketAns_(t){
+  if(!t) return null;
+  for(var i=0;i<4;i++){
+    if(i) await pbWait_(700);
+    try{ var r=await fetch(GAS_URL+'?action=collect&ticket='+t,{redirect:'follow',pbQuiet:true}); var j=await r.json(); if(j && !j.pending) return j; }catch(e){}
+  }
+  return null;
+}
+async function pbConflict_(t){ var j=await pbTicketAns_(t); return !!(j && j.conflict); }
+function pbSaveMsgA8_(res, kept, words){
+  if(res && res.why==='conflict') return ((words&&words.not)||'Not saved')+'. Someone else changed this record since you opened it. Refresh the page, check their change, then make yours again.';
+  return pbSaveMsg_(res, kept, words);
+}
+/* PB-A8-END */
 
 function checkSession(){
   try{ const s = JSON.parse(localStorage.getItem('pb_session') || 'null');
@@ -497,6 +513,7 @@ const PB_SAVE_MAP={
   addInspection:['getInspections','inspections','inspectionId'], updateInspection:['getInspections','inspections','inspectionId'],
   addActiveListing:['getActiveListings','activeListings','listingId'], updateActiveListing:['getActiveListings','activeListings','listingId'],
   addLead:['getLeads','leads','leadId'], updateLead:['getLeads','leads','leadId'],
+  addPropertyFull:['getProperties','properties','clientCode'],
   addUser:['getStaffList','staff','email',['displayName']], updateUser:['getStaffList','staff','email']
 };
 const PB_SAVE_ENUM=['status','renewalStatus','inspectionStatus','listingStatus','role','active','assignedTo','assignedAgent'];
@@ -514,8 +531,10 @@ async function postApi(action, data, base){
     const text=(action==='updateUrgentAction'&&base)?{old:base, sent:payload, keys:PB_SAVE_TEXT}:null;
     test=pbChkUpd_(idField, id, base?String(base.updatedAt||''):null, f, text);
   }
-  const res=await pbSaveCheck_(payload, {get:m[0], list:m[1], test:test});
+  if(base && base.updatedAt && action!=='updateUser' && action!=='updateUrgentAction'){ payload.expectUpdatedAt=String(base.updatedAt); payload.ticket=pbRkTicket_(); }   /* A8 */
+  let res=await pbSaveCheck_(payload, {get:m[0], list:m[1], test:test});
   if(res.denied) return {state:'unchecked'};
+  if(payload.ticket && action!=='addPropertyFull' && ['saved','notsaved','unknown'].indexOf(res.state)>-1 && await pbConflict_(payload.ticket)) res={state:'notsaved',why:'conflict'};   /* A8 */
   return res;
 }
 /* Says the result on the message bar. True when the page may carry on as saved. */
@@ -523,8 +542,8 @@ function pbSaveOk_(res, kept, quiet, words){
   words=words||{};
   if(res.state==='saved'){ if(quiet){ pbSayClear_('busy'); pbSayClear_('warn'); pbSayClear_('auth'); } else pbSay_(words.ok||'Saved.','ok'); return true; }
   if(res.state==='unchecked'){ pbSayClear_('busy'); pbSayClear_('ok'); return true; }
-  if(res.state==='unknown'){ pbSay_(pbSaveMsg_(res, undefined, words),'warn'); return true; }
-  pbSay_(pbSaveMsg_(res, kept, words), res.state==='auth'?'auth':'warn'); return false;
+  if(res.state==='unknown'){ pbSay_(pbSaveMsgA8_(res, undefined, words),'warn'); return true; }
+  pbSay_(pbSaveMsgA8_(res, kept, words), res.state==='auth'?'auth':'warn'); return false;
 }
 function pbStamp_(rec, res){ const r=res&&res.row; if(rec&&r){ if(r.updatedAt) rec.updatedAt=r.updatedAt; if(r.createdAt&&!rec.createdAt) rec.createdAt=r.createdAt; } }
 function pbTyping_(){ return Array.from(main.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea')).some(t=>t.value!==t.defaultValue); }
@@ -549,7 +568,7 @@ async function pbToggle_(rec, change, action, data, render, words){
   if(res.state!=='notsaved' && res.state!=='auth'){ pbStamp_(rec,res); pbSaveOk_(res, undefined, false, words); return true; }
   Object.keys(rec).forEach(k=>delete rec[k]); Object.assign(rec, snap);
   const redrawn=pbSameScreen_(before); if(redrawn) render();
-  pbSay_(pbSaveMsg_(res, redrawn?false:undefined, words)+(redrawn?'':' Refresh the page to see where it stands.'), res.state==='auth'?'auth':'warn');
+  pbSay_(pbSaveMsgA8_(res, redrawn?false:undefined, words)+(redrawn?'':' Refresh the page to see where it stands.'), res.state==='auth'?'auth':'warn');
   return false;
 }
 /* Form saves (renewal, inspection, listing): the list on screen changes only once the save is read back. */
@@ -763,8 +782,7 @@ function openProfile(code){
   }
   const owners=String(prop.landlordIds||'').split(';').map(s=>s.trim()).filter(Boolean).map(id=>LL[id]).filter(Boolean);
   const tenant=tcy?TEN[tcy.tenantId]:null;
-  const a=String(prop.address||'').toLowerCase().slice(0,14);
-  const jobs=JOBS.filter(j=>(String(j.clientCode||'').toUpperCase()===(prop.clientCode||'').toUpperCase())||(a&&String(j.property||'').toLowerCase().indexOf(a)>-1));
+  const pc=pbJobCode_(prop.clientCode); const jobs=pc?JOBS.filter(j=>pbJobCode_(j.clientCode)===pc):[];   /* A10 */
   const agentTag=prop.assignedAgent?`<span class="tag agent">AGENT · ${esc(prop.assignedAgent)}</span>`:`<span class="tag agent none">AGENT · Unassigned (handover pool)</span>`;
   const llHtml=owners.length?owners.map((l,i)=>`
     <div class="ent"><div class="nm">${esc(l.name)} <span class="role ${i>0?'co':''}">${i>0?'Co-owner':'Owner'}</span></div>
@@ -844,60 +862,23 @@ async function submitProperty(){
   const prop={propertyId:propertyId, clientCode:code, portfolio:code.charAt(0), portfolioLabel:pf.label||code.charAt(0), address:addr,
     assignedAgent:g('np-agent'), landlordIds:'', currentTenancyCode:'', currentTenantId:'',
     notes:(g('np-notes')?g('np-notes')+'\n':'')+'Added on the Hub by '+who+' on '+pbTodayZA()+'.'};
-  /* 28.11.2026: each part is read back before the next is sent. A second press reuses the parts that
-     already saved, so the owner or tenant is never added twice. */
+  /* D7 (05.12.2026 batch 2 release 2): owner, tenant, tenancy and property go in one save. The server makes all of them or none, and the ticket answer says which. */
   const ownName=g('np-own'), ownEm=g('np-own-em'), tenName=g('np-ten'), tenEm=g('np-ten-em');
-  const memo=(pbPropParts_.code===code)?pbPropParts_:(pbPropParts_={code:code});
-  let unsure=false;
-  const bad=r=>(r.state==='notsaved'||r.state==='auth');
-  const fail=r=>{ if(document.body.contains(b)){ b.textContent='Save property'; b.disabled=false; } pbSay_(pbSaveMsg_(r,true), r.state==='auth'?'auth':'warn'); };
-  const step=async(a,d,base)=>{ const r=await postApi(a,d,base); if(r.state==='unknown') unsure=true; return r; };
-  if(memo.propertyId && !PROPS.some(p=>p.propertyId===memo.propertyId)) prop.propertyId=memo.propertyId;
-  const pid=prop.propertyId; memo.propertyId=pid;
-  if(ownName){
-    const ov=ownName+'|'+ownEm;
-    if(!memo.landlordId){
-      const landlordId=pbNextId(Object.values(LL),'landlordId','LL-');
-      const ll={landlordId:landlordId, name:ownName, email:ownEm, linkedProperties:code};
-      const r=await step('addLandlord',ll); if(bad(r)){ fail(r); return; }
-      pbStamp_(ll,r); LL[landlordId]=ll; memo.landlordId=landlordId; memo.own=ov;
-    } else if(memo.own!==ov){
-      const r=await step('updateLandlord',{landlordId:memo.landlordId, name:ownName, email:ownEm}, LL[memo.landlordId]); if(bad(r)){ fail(r); return; }
-      if(LL[memo.landlordId]){ LL[memo.landlordId].name=ownName; LL[memo.landlordId].email=ownEm; pbStamp_(LL[memo.landlordId],r); }
-      memo.own=ov;
-    }
-    prop.landlordIds=memo.landlordId;
-  }
-  if(tenName){
-    const tv=tenName+'|'+tenEm;
-    if(!memo.tenantId){
-      const tenantId=pbNextId(Object.values(TEN),'tenantId','TN-');
-      const tn={tenantId:tenantId, name:tenName, email:tenEm};
-      const r=await step('addTenant',tn); if(bad(r)){ fail(r); return; }
-      pbStamp_(tn,r); TEN[tenantId]=tn; memo.tenantId=tenantId; memo.ten=tv;
-    } else if(memo.ten!==tv){
-      const r=await step('updateTenant',{tenantId:memo.tenantId, name:tenName, email:tenEm}, TEN[memo.tenantId]); if(bad(r)){ fail(r); return; }
-      if(TEN[memo.tenantId]){ TEN[memo.tenantId].name=tenName; TEN[memo.tenantId].email=tenEm; pbStamp_(TEN[memo.tenantId],r); }
-      memo.ten=tv;
-    }
-    if(!memo.tenancyCode){
-      const tenancyCode=code+'/01';
-      const ty={tenancyCode:tenancyCode, propertyId:pid, tenantId:memo.tenantId, current:'TRUE'};
-      const r=await step('addTenancy',ty); if(bad(r)){ fail(r); return; }
-      pbStamp_(ty,r); TENCY[tenancyCode]=ty; memo.tenancyCode=tenancyCode; memo.typid=pid;
-    } else if(memo.typid!==pid){
-      const r=await step('updateTenancy',{tenancyCode:memo.tenancyCode, propertyId:pid}, TENCY[memo.tenancyCode]); if(bad(r)){ fail(r); return; }
-      if(TENCY[memo.tenancyCode]){ TENCY[memo.tenancyCode].propertyId=pid; pbStamp_(TENCY[memo.tenancyCode],r); }
-      memo.typid=pid;
-    }
-    prop.currentTenancyCode=memo.tenancyCode; prop.currentTenantId=memo.tenantId;
-  }
-  const rp=await step('addProperty',prop); if(bad(rp)){ fail(rp); return; }
-  pbStamp_(prop,rp); if(!PROPS.some(p=>p.propertyId===prop.propertyId)) PROPS.push(prop);
+  const tk=pbRkTicket_(), body={clientCode:code, property:prop, ticket:tk};
+  if(ownName) body.landlord={name:ownName, email:ownEm};
+  if(tenName) body.tenant={name:tenName, email:tenEm};
+  let r=await postApi('addPropertyFull', body);
+  const ans=await pbTicketAns_(tk);
+  if(ans && ans.success===false){ r={state:'notsaved', why:ans.conflict?'conflict':'', err:ans.error}; }
+  else if(ans && ans.success && r.state!=='auth') r=Object.assign({}, r, {state:r.state==='notsaved'?'unknown':'saved'});
+  if(r.state==='notsaved'||r.state==='auth'){ if(document.body.contains(b)){ b.textContent='Save property'; b.disabled=false; } pbSay_(r.err?('Not saved. '+r.err):pbSaveMsgA8_(r,true), r.state==='auth'?'auth':'warn'); return; }
+  if(r.row) Object.assign(prop, r.row);
+  pbStamp_(prop,r); if(!PROPS.some(p=>String(p.clientCode||'').toUpperCase()===code)) PROPS.push(prop);
   pbPropParts_={};
-  if(unsure) pbSay_('Sent, but the page could not check that every part saved. Refresh the page and look at the property before you do it again.','warn'); else pbSay_('Saved.','ok');
+  if(r.state==='unknown'||r.state==='unchecked') pbSay_('Sent, but the page could not check that every part saved. Refresh the page and look at the property before you do it again.','warn'); else pbSay_('Saved.','ok');
   if(document.body.contains(b)) openProfile(code);
 }
+
 /* Edit details (21.10.2026, Paul): the office corrects a property it loaded wrongly.
    Address, agent, owner and tenant use the existing update actions. A new file code goes
    through renamePropertyCode (backend v27), which also renames the tenancy (CODE/NN) and the
@@ -991,7 +972,7 @@ async function saveEdit(code){
       alert('The other details were saved, but the file code was not changed. Ask Paul.'); openProfile(oldCode); return; }
     openProfile(newCode);
   }catch(e){ if(document.body.contains(b)){ b.textContent='Save changes'; b.disabled=false; }
-    if(e&&e.pb) pbSay_(pbSaveMsg_(e.pb,true), e.pb.state==='auth'?'auth':'warn'); else alert('Could not save. Refresh the page and try again.'); }
+    if(e&&e.pb) pbSay_(pbSaveMsgA8_(e.pb,true), e.pb.state==='auth'?'auth':'warn'); else alert('Could not save. Refresh the page and try again.'); }
 }
 function showEndPanel(code){
   const el=document.getElementById('end-panel'); if(!el) return;
@@ -1324,7 +1305,7 @@ async function addReply(id, alsoDone){
     } else {
       if(a){ a.status='Done'; pbStamp_(a,r2); }
       doneOk=true;
-      if(r2.state==='unknown'){ sure=false; pbSay_(pbSaveMsg_(r2),'warn'); }
+      if(r2.state==='unknown'){ sure=false; pbSay_(pbSaveMsgA8_(r2),'warn'); }
       else if(r2.state!=='saved') sure=false;
     }
   }
@@ -1655,7 +1636,7 @@ async function saveLead(id,d){
     updateLeadBadge();
     const redrawn=leadsOnScreen() && !LEAD_OPEN_ID && pbSameScreen_(before);
     if(redrawn) renderLeads();
-    pbSay_(pbSaveMsg_(res, redrawn?false:undefined)+' The change to the lead has to be made again.', res.state==='auth'?'auth':'warn');
+    pbSay_(pbSaveMsgA8_(res, redrawn?false:undefined)+' The change to the lead has to be made again.', res.state==='auth'?'auth':'warn');
     return;
   }
   pbStamp_(l,res); pbSaveOk_(res); leadReconcile_();

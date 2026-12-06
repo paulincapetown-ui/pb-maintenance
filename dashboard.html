@@ -610,6 +610,22 @@ function pbSay_(msg, kind, key){
 }
 function pbSayClear_(key){ var el=document.getElementById('pb-say'); if(el && el.dataset.k===key) el.style.display='none'; }
 /* PB-SAVE-CHECK-END */
+/* PB-A8-START (05.12.2026 batch 2 release 2, A8): a save that names the version it was opened from is refused by the server if the record changed since. The answer comes back by ticket. The same block sits in dashboard.html and platform_hub.html: change both together. */
+function pbJobCode_(v){ return String(v==null?'':v).replace(/^'+/,'').trim().toUpperCase(); }
+async function pbTicketAns_(t){
+  if(!t) return null;
+  for(var i=0;i<4;i++){
+    if(i) await pbWait_(700);
+    try{ var r=await fetch(GAS_URL+'?action=collect&ticket='+t,{redirect:'follow',pbQuiet:true}); var j=await r.json(); if(j && !j.pending) return j; }catch(e){}
+  }
+  return null;
+}
+async function pbConflict_(t){ var j=await pbTicketAns_(t); return !!(j && j.conflict); }
+function pbSaveMsgA8_(res, kept, words){
+  if(res && res.why==='conflict') return ((words&&words.not)||'Not saved')+'. Someone else changed this record since you opened it. Refresh the page, check their change, then make yours again.';
+  return pbSaveMsg_(res, kept, words);
+}
+/* PB-A8-END */
 /* Dashboard only (28.11.2026, audit A2): an ended sign in shows the sign in screen and the list stays. */
 var jobsLoadedOnce=false, pbSubText_=null;
 function pbSignInAgain_(){
@@ -1190,11 +1206,13 @@ async function saveEdit(){
   inputs.forEach(inp=>{ updates[inp.name]=inp.value });
   if(saveBtn){ saveBtn.textContent='Saving\u2026'; saveBtn.disabled=true; }
   const fresh = allJobs.find(j=>j.id===job.id) || job;
-  const res = await pbSaveCheck_(updates, { get:'getJobs', list:'jobs', test:pbChkUpd_('id', job.id, fresh.updatedAt, { status:updates.status }) });
+  const seen = job.updatedAt || fresh.updatedAt; if(seen){ updates.expectUpdatedAt=String(seen); updates.ticket=pbRkTicket_(); }   /* A8 */
+  let res = await pbSaveCheck_(updates, { get:'getJobs', list:'jobs', test:pbChkUpd_('id', job.id, fresh.updatedAt, { status:updates.status }) });
+  if(updates.ticket && ['saved','notsaved','unknown'].indexOf(res.state)>-1 && await pbConflict_(updates.ticket)) res={state:'notsaved',why:'conflict'};   /* A8 */
   if(saveBtn){ saveBtn.textContent='Save Changes'; saveBtn.disabled=false; }
   if(res.state==='auth'){ pbSignInAgain_(); return; }
-  if(res.state==='notsaved'){ pbSay_(pbSaveMsg_(res,true),'warn'); return; }
-  delete updates.action; delete updates.token;
+  if(res.state==='notsaved'){ pbSay_(pbSaveMsgA8_(res,true),'warn'); return; }
+  delete updates.action; delete updates.token; delete updates.expectUpdatedAt; delete updates.ticket;
   Object.assign(job, updates, res.row||{});
   const idx = allJobs.findIndex(j=>j.id===job.id);
   if(idx!==-1) allJobs[idx] = Object.assign({}, job);
@@ -1204,7 +1222,7 @@ async function saveEdit(){
     loadEmailHistory(currentJob.id);
   }
   updateStats(); renderTable();
-  if(res.state==='saved'){ pbSay_(''); showToast('Job updated'); } else pbSay_(pbSaveMsg_(res),'warn');
+  if(res.state==='saved'){ pbSay_(''); showToast('Job updated'); } else pbSay_(pbSaveMsgA8_(res),'warn');
 }
 
 function cancelEdit(){
@@ -1221,7 +1239,7 @@ async function confirmDelete(){
   const res = await pbSaveCheck_({ action:'deleteJob', id:job.id }, { get:'getJobs', list:'jobs', test:pbChkGone_('id', job.id) });
   job.pbDeleting = false;
   if(res.state==='auth'){ pbSay_(''); pbSignInAgain_(); return; }
-  if(res.state==='notsaved'){ pbSay_(pbSaveMsg_(res, undefined, {not:'Not deleted'}),'warn'); return; }
+  if(res.state==='notsaved'){ pbSay_(pbSaveMsgA8_(res, undefined, {not:'Not deleted'}),'warn'); return; }
   if(res.state==='unknown'){ pbSay_('Could not check that the job was deleted. Refresh the page and look before you delete it again.','warn'); return; }
   pbSay_('');
   allJobs = allJobs.filter(j=>j.id!==job.id);
@@ -1358,7 +1376,7 @@ async function pbLogSend_(job, payload, btnId, badgeId, word, closeFn){
   const res = await pbSaveCheck_(payload, before<0 ? null : { get:'getEmails', params:{ jobId: job.id }, list:'emails', test:list=>list.length>before });
   btn.disabled = false;
   if(res.state==='auth'){ pbSay_(''); pbSignInAgain_(); return; }
-  if(res.state==='notsaved'){ pbSay_(pbSaveMsg_(res, true, {not:'Not logged'}),'warn'); return; }
+  if(res.state==='notsaved'){ pbSay_(pbSaveMsgA8_(res, true, {not:'Not logged'}),'warn'); return; }
   btn.style.display='none';
   if(res.state==='saved'){ document.getElementById(badgeId).style.display='block'; pbSay_(''); showToast(word+' logged'); }
   else pbSay_('Could not check that this was logged. Look at the email history on the job before you log it again.','warn');
@@ -1483,6 +1501,6 @@ document.addEventListener('visibilitychange', function() {
   }
 });
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 05.12.2026w</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 05.12.2026x</div>
 </body>
 </html>

@@ -420,7 +420,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.4</b> &middot; 30.11.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.5</b> &middot; 05.12.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -2500,14 +2500,32 @@ function pbSaveRenewal(){
     if(!row && !isRen){ if(el){ el.style.color='var(--muted)'; el.textContent='Note for the next inspection: kept on this phone. This property has no renewal on the platform to hold a copy.'; } return; }
     if(!row){ if(el){ el.style.color='var(--amber)'; el.textContent='Renewal terms: no matching renewal on the platform. Add them on the Hub Renewals page.'; } return; }
     var line='Inspection '+fmtD(cur.date)+': '+(R.pct?String(R.pct).replace(/%/g,'')+'% ':'')+(R.nw?'new rent '+renMoney(R.nw):'')+(R.eff?', from '+fmtD(R.eff):'')+(R.agreed?', agreed with '+R.agreed:'')+' ('+(cur.by||'agent')+', via PB Inspections)';
-    var notes=String(row.notes||''); if((R.nw||R.pct) && notes.indexOf(line)===-1) notes=(notes?notes+'\n':'')+line;
-    if(R.next){ var nl='NEXT RENEWAL: '+String(R.next).replace(/\s*\n\s*/g,' ').trim()+' ('+fmtD(cur.date)+')'; if(notes.indexOf(nl)===-1) notes=(notes?notes+'\n':'')+nl; }
-    if(NN){ var il='NEXT INSPECTION: '+NN+' ('+cur.type+', '+fmtD(cur.date)+')'; if(notes.indexOf(il)===-1) notes=(notes?notes+'\n':'')+il; }
-    var body={ token:GAS_TOKEN, action:'updateRenewal', renewalId:row.renewalId, notes:notes };
+    /* C4 (05.12.2026 batch 2 release 2): only the new lines go, as appendNotes. The server adds each one the row does not already hold, so a note typed on the Hub meanwhile is kept. Then the row is read back. */
+    var notes=String(row.notes||''), add=[];
+    if((R.nw||R.pct) && notes.indexOf(line)===-1) add.push(line);
+    if(R.next){ var nl='NEXT RENEWAL: '+String(R.next).replace(/\s*\n\s*/g,' ').trim()+' ('+fmtD(cur.date)+')'; if(notes.indexOf(nl)===-1) add.push(nl); }
+    if(NN){ var il='NEXT INSPECTION: '+NN+' ('+cur.type+', '+fmtD(cur.date)+')'; if(notes.indexOf(il)===-1) add.push(il); }
+    var body={ token:GAS_TOKEN, action:'updateRenewal', renewalId:row.renewalId };
+    if(add.length) body.appendNotes=add.join('\n');
     if(R.nw){ body.rentProposed=renMoney(R.nw); } if(R.nw||R.pct){ body.renewalStatus='Under negotiation'; }
     try{ fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); }catch(e){}
-    if(el){ el.style.color='var(--muted)'; el.textContent=(isRen? 'Renewal terms sent to the platform (' : 'Note for the next inspection saved to the platform (')+(row.clientCode||'')+').'; }
+    var what=isRen? 'Renewal terms' : 'Note for the next inspection';
+    if(el){ el.style.color='var(--muted)'; el.textContent=what+' sent to the platform ('+(row.clientCode||'')+'). Checking it saved...'; }
+    pbRenCheck_(row.renewalId, add, el, what, row.clientCode||'', 0);
   }).catch(function(){ if(el){ el.style.color='var(--amber)'; el.textContent='Renewal terms: platform not reachable. Add them on the Hub Renewals page.'; } });
+}
+
+/* C4 (05.12.2026): the renewal is read back after the save and the page says plainly whether every new line landed. */
+function pbRenCheck_(rid, add, el, what, code, tries){
+  setTimeout(function(){
+    regApi('getRenewals').then(function(d){
+      var row=((d&&d.renewals)||[]).filter(function(x){return String(x.renewalId)===String(rid);})[0];
+      var notes=row? String(row.notes||'') : '';
+      if(row && add.every(function(l){ return notes.indexOf(l)>-1; })){ if(el){ el.style.color='var(--green)'; el.textContent=what+' saved on the platform ('+code+').'; } return; }
+      if(tries<2) return pbRenCheck_(rid, add, el, what, code, tries+1);
+      if(el){ el.style.color='var(--amber)'; el.textContent=what+': the platform did not confirm the save. Check the renewal on the Hub Renewals page ('+code+').'; }
+    }).catch(function(){ if(tries<2) return pbRenCheck_(rid, add, el, what, code, tries+1); if(el){ el.style.color='var(--amber)'; el.textContent=what+': could not check the platform. Look at the renewal on the Hub Renewals page ('+code+').'; } });
+  }, 2500+tries*2500);
 }
 
 /* ================= v1.7 office notice, v1.8.4 timing (01.10.2026) =================
