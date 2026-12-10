@@ -420,7 +420,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.5</b> &middot; 05.12.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.6</b> &middot; 10.12.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -1324,7 +1324,7 @@ function pbShareTap_(){ pbPrintMode=false; pbSharePdf(); }
 function pbTouch_(){ try{ return window.matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } }
 function pbShareMsg_(txt,col){ var m=document.getElementById('repShareMsg'); if(!m) return; m.style.display=txt?'block':'none'; m.style.color=col||'var(--navy)'; m.innerHTML=txt||''; }
 function pbShareBtn_(txt){ var b=document.getElementById('repShareBtn'); if(b) b.textContent=txt; }
-function pbPdfName_(){ return spSan(String(cur.date||'').split('-').reverse().join('.')+'_'+cur.type+'_Inspection_Report_'+(cur.code||cur.addr))+'.pdf'; }
+function pbPdfName_(){ var p=String(cur.date||'').split('-'), m=['January','February','March','April','May','June','July','August','September','October','November','December'][parseInt(p[1],10)-1]; return spSan(spFolderName()+' - '+cur.type+(m?' - '+m+' '+p[0]:''))+'.pdf'; }
 function pbShareReady_(){
   if(!pbShareWait) return; pbShareWait=false;
   pbShareMsg_(pbPrintMode?'The PDF is ready. Tap Print again.':'The PDF is ready. Tap Share / Save PDF again to send, save or print it.','var(--green)');
@@ -1390,7 +1390,7 @@ function spFileReport(notice){
   pbBuildReportPdf(el).then(function(blob){
     return blob.slice(0,5).text().then(function(head){
       if(head!=='%PDF-'||blob.size<2000) throw new Error('bad pdf');
-      var fname=spSan(String(cur.date||'').split('-').reverse().join('.')+'_'+cur.type+'_Inspection_Report_'+(cur.code||cur.addr))+'.pdf';
+      var fname=pbPdfName_();
       pbLastPdf={id:cur.id, fname:fname, blob:blob}; pbShareReady_();   /* v2.6.2 */
       var folder=spFolderName();
       return blob.arrayBuffer().then(function(buf){
