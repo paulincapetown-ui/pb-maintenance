@@ -512,6 +512,77 @@ async function pbSignOut_(sid){
   }catch(e){}
 }
 /* PB-RK-END */
+/* PB-NET-START (10.12.2026): a request to the platform's Google server that gets no answer is not left to hang.
+   Found 10.12.2026: through Google's Cape Town entry point a third to a half of requests got no reply, so pages hung on Loading.
+   1. Lists (get..., checkEmail, reviewStats): no answer after 5 seconds and a second copy goes out while the first keeps
+      waiting, then more at 10, 15, 20 and 30 seconds. The first answer wins, the rest are stopped. After 45 seconds the page
+      is told it could not connect. Reads change nothing and the read key lasts 15 minutes, so copies are safe.
+   2. collect (sign in answers): the server deletes the answer when it hands it over, so never two at once. A copy with no
+      answer in 8 seconds is stopped and sent again (then 10 and 12 seconds).
+   3. Any other read (sign in, password reset, forgotten password): sent once, stopped after 30 seconds.
+   4. Posts: one try of 25 seconds. Only sign in, read key and sign out are sent again (10, 12, 15 seconds), as they are
+      safe to repeat. A save is never sent twice: its read back decides.
+   The same block sits in dashboard.html, form.html, reviews.html and platform_hub.html: change all four together. */
+(function(){
+  if(window.__pbNet || typeof AbortController==='undefined' || typeof Response==='undefined') return;
+  window.__pbNet=true;
+  var raw=window.fetch.bind(window), slow=0, REPOST=['login','readKey','logout'];
+  var GAPS=[5000,5000,5000,5000,10000], LIMIT=45000;
+  function say(on){ try{
+    if(on){ slow++; if(typeof pbSay_==='function') pbSay_('The platform is slow to answer. Trying again...','busy','pbnet'); }
+    else { slow=Math.max(0,slow-1); if(!slow && typeof pbSayClear_==='function') pbSayClear_('pbnet'); } }catch(e){} }
+  function whole(r){
+    if(r.type==='opaque' || r.type==='opaqueredirect' || !r.status) return r;
+    return r.arrayBuffer().then(function(b){ var empty=(r.status===204||r.status===205||r.status===304);
+      return new Response(empty?null:b, {status:r.status, statusText:r.statusText, headers:r.headers}); });
+  }
+  function late(){ return new TypeError('The platform did not answer in time'); }
+  function copies(u,o){ return new Promise(function(resolve,reject){
+    var acs=[], done=false, live=0, timer=null, shown=false, start=Date.now();
+    function finish(){ done=true; clearTimeout(timer); acs.forEach(function(a){ try{ a.abort(); }catch(e){} }); if(shown){ shown=false; say(false); } }
+    function launch(){
+      if(done) return;
+      var ac=new AbortController(); acs.push(ac); live++;
+      if(acs.length===2){ shown=true; say(true); }
+      raw(u, Object.assign({}, o||{}, {signal:ac.signal})).then(whole).then(function(r){ if(done) return; finish(); resolve(r); },
+        function(e){ live--; if(done || (e && e.name==='AbortError')) return; if(!live){ finish(); reject(e); } });
+      var gap=GAPS[acs.length-1];
+      timer=setTimeout(gap? launch : function(){ if(!done){ finish(); reject(late()); } }, gap || Math.max(1000, LIMIT-(Date.now()-start)));
+    }
+    launch();
+  }); }
+  function once(u,o,ms){
+    var ac=new AbortController(), t=setTimeout(function(){ try{ ac.abort(); }catch(e){} }, ms);
+    return raw(u, Object.assign({}, o||{}, {signal:ac.signal})).then(whole).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
+  }
+  function turns(u,o,waits){
+    var shown=false;
+    function end(){ if(shown){ shown=false; say(false); } }
+    function go(i){
+      return once(u,o,waits[i]).then(function(r){ end(); return r; }, function(e){
+        if(!(e && e.name==='AbortError')){ end(); throw e; }
+        if(i+1>=waits.length){ end(); throw late(); }
+        if(!shown){ shown=true; say(true); }
+        return go(i+1);
+      });
+    }
+    return go(0);
+  }
+  window.fetch=function(u,o){
+    var s=''; try{ s=(typeof u==='string')? u : ((u && u.url) || String(u)); }catch(e){}
+    if(s.indexOf('https://script.google.com/macros/')!==0 || (o && o.signal)) return raw.apply(null, arguments);
+    var act='';
+    if(o && o.method && String(o.method).toUpperCase()!=='GET'){
+      try{ act=(JSON.parse(o.body)||{}).action||''; }catch(e){}
+      return turns(u,o, REPOST.indexOf(act)>-1 ? [10000,12000,15000] : [25000]);
+    }
+    var m=/[?&]action=([A-Za-z]+)/.exec(s); act=m? m[1] : '';
+    if(/^get[A-Z]/.test(act) || act==='checkEmail' || act==='reviewStats') return copies(u,o);
+    if(act==='collect') return turns(u,o,[8000,10000,12000]);
+    return turns(u,o,[30000]);
+  };
+})();
+/* PB-NET-END */
 (function(){ var of=pbRkWrap_(window.fetch.bind(window)); window.fetch=function(u,o){ var pr=of.apply(this,arguments);
   try{ if(String(u).indexOf('script.google.com/macros')>-1 && !(o&&(o.mode==='no-cors'||o.pbQuiet))){
     pr.then(function(r){ try{ r.clone().json().then(function(j){ if(j&&j.authRequired) pbAuthExpired_(); }).catch(function(){}); }catch(e){} }).catch(function(){}); } }catch(e){}
@@ -1501,6 +1572,6 @@ document.addEventListener('visibilitychange', function() {
   }
 });
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 05.12.2026x</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 10.12.2026a</div>
 </body>
 </html>
