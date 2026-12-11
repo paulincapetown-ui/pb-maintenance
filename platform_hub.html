@@ -286,7 +286,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 11.12.2026a · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 11.12.2026b · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -1718,26 +1718,42 @@ function pbLeadsBoot_(){ if(!isCandidate()) pbLoadLeads_().catch(()=>{}); }
 /* == 11.12.2026 Tenants looking ==
    People who phone asking whether we have a rental for them. Internal only: the names and numbers come from
    the server for signed in admin and staff, never from this page's code, and never go on an advert or post.
-   Matching uses only the area, budget and bedrooms they want against active To let listings. */
-let SEEKERS=null, SEEK_CHIP='Looking';
+   Matching uses the areas they named (and every suburb within 5 km) and their budget, against live To let
+   listings and leases ending. Since 11.12.2026 release 2 the server works the matches out (getSeekers) so the
+   Hub and the 1pm Urgent Actions email agree. Bedrooms and must haves are not on listings: the card says check. */
+let SEEKERS=null, SEEK_CHIP='Looking', SEEK_MATCH={}, SEEK_UNPLACED={}, SEEK_NOSUB=[], SEEK_KM=5;
 const SEEK_STATUS=['Looking','Placed','No longer looking'], SEEK_FURN=['','Unfurnished','Furnished','Either'];
-async function pbLoadSeekers_(){ const r=await api('getSeekers'); if(!r||!Array.isArray(r.seekers)) throw new Error('no list'); SEEKERS=r.seekers; pbSeekBadge_(); return true; }
+async function pbLoadSeekers_(){ const r=await api('getSeekers'); if(!r||!Array.isArray(r.seekers)) throw new Error('no list'); SEEKERS=r.seekers;
+  SEEK_MATCH=(r.matches&&typeof r.matches==='object')?r.matches:{}; SEEK_UNPLACED=(r.unplaced&&typeof r.unplaced==='object')?r.unplaced:{};
+  SEEK_NOSUB=Array.isArray(r.listingsNoSuburb)?r.listingsNoSuburb:[]; SEEK_KM=+r.nearKm||5; pbSeekBadge_(); return true; }
 function pbSeekersBoot_(){ if(!isCandidate()) pbLoadSeekers_().catch(()=>{}); }
 function pbSeekNum_(v){ const m=/\d[\d\s,]*(?:\.\d+)?/.exec(String(v==null?'':v)); return m?Math.round(parseFloat(m[0].replace(/[\s,]/g,''))||0):0; }
 function pbRand_(v){ const n=pbSeekNum_(v); return n?'R'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '):''; }
 function pbSeekAreas_(s){ return String((s&&s.areas)||'').split(/[,;\/]|\bor\b|\band\b/i).map(x=>x.trim().toLowerCase()).filter(x=>x.length>2); }
 function pbSeekStatus_(s){ return SEEK_STATUS.indexOf(s.status)>-1?s.status:'Looking'; }
-/* Possible matches for one person: active To let listings in an area they named, at most 10% over budget. */
+/* Possible matches for one person, as the server worked them out: live To let listings and leases where the
+   tenant is vacating, in or within 5 km of an area they named, at most 10% over budget. pbSeekSoon_: leases
+   not yet renewed that end within 90 days, shown on the card only as a heads up. */
 function pbSeekMatch_(s){
   if(!s||pbSeekStatus_(s)!=='Looking') return [];
-  const areas=pbSeekAreas_(s), budget=pbSeekNum_(s.budgetMax);
-  if(!areas.length) return [];
-  return AL.filter(x=>String(x.status||'').toLowerCase()!=='done' && x.type==='To let' && ['Let','Sold'].indexOf(x.listingStatus)<0).map(x=>{
-    const text=String(x.property||'').toLowerCase(), rent=pbSeekNum_(x.askingPrice);
-    if(!areas.some(a=>text.indexOf(a)>-1)) return null;
-    if(budget && rent && rent>budget*1.1) return null;
-    return {l:x, rent:rent, over:(budget&&rent&&rent>budget)?rent-budget:0};
-  }).filter(Boolean);
+  return (SEEK_MATCH[s.seekerId]||[]).filter(m=>m&&(m.kind==='listing'||m.kind==='vacating'));
+}
+function pbSeekSoon_(s){
+  if(!s||pbSeekStatus_(s)!=='Looking') return [];
+  return (SEEK_MATCH[s.seekerId]||[]).filter(m=>m&&m.kind==='ending');
+}
+function pbSeekWhere_(m){
+  const km=String(m.km||0).replace('.',',');
+  if(!m.suburb) return 'matched on "'+m.near+'"';
+  if(!m.km) return m.suburb===m.near?'in '+m.suburb:'in '+m.suburb+', '+m.near;
+  return m.suburb+', '+km+' km from '+m.near;
+}
+function pbSeekLine_(m){
+  const head=(m.code?'<span class="code">'+esc(m.code)+'</span> ':'')+esc(String(m.label||'').replace(/^\s*[A-Z]{1,2}\d{2,4}\s*-?\s*/i,''));
+  const where=' <span style="color:var(--muted)">· '+esc(pbSeekWhere_(m))+'</span>';
+  if(m.kind==='listing') return '<div><b>Possible match:</b> '+head+(m.rent?', '+pbRand_(m.rent):'')+(m.over?' ('+pbRand_(m.over)+' over budget)':'')+where+'</div>';
+  if(m.kind==='vacating') return '<div><b>Tenant leaving:</b> '+head+(m.date?', lease ends '+fmtD(m.date):'')+(m.rent?', rent now '+pbRand_(m.rent):'')+where+'</div>';
+  return '<div style="font-size:12.5px"><b>Lease ending, not yet renewed:</b> '+head+(m.date?', ends '+fmtD(m.date):'')+(m.rent?', rent now '+pbRand_(m.rent):'')+where+'</div>';
 }
 function pbSeekBadge_(){
   const b=document.getElementById('seek-badge'); if(!b) return;
@@ -1746,11 +1762,10 @@ function pbSeekBadge_(){
 }
 async function showSeekers(){
   setNav('nav-seek');
-  if(!Array.isArray(SEEKERS)){
-    main.innerHTML='<div class="loading">Loading tenants looking…</div>';
-    try{ await pbLoadSeekers_(); }
-    catch(e){ main.innerHTML='<div class="loading">Could not load the list just now. <a onclick="showSeekers()" style="color:var(--blue);cursor:pointer;text-decoration:underline">Retry</a>.</div>'; return; }
-  }
+  // Read fresh each time, so a listing added since shows up as a match.
+  if(!Array.isArray(SEEKERS)) main.innerHTML='<div class="loading">Loading tenants looking…</div>';
+  try{ await pbLoadSeekers_(); }
+  catch(e){ if(!Array.isArray(SEEKERS)){ main.innerHTML='<div class="loading">Could not load the list just now. <a onclick="showSeekers()" style="color:var(--blue);cursor:pointer;text-decoration:underline">Retry</a>.</div>'; return; } }
   renderSeekers();
 }
 function pbSeekBeds_(s){
@@ -1762,12 +1777,13 @@ function pbSeekBeds_(s){
   return '';
 }
 function seekerCard(s){
-  const id=escJs(s.seekerId), st=pbSeekStatus_(s), m=pbSeekMatch_(s);
+  const id=escJs(s.seekerId), st=pbSeekStatus_(s), m=pbSeekMatch_(s), soon=pbSeekSoon_(s), lost=st==='Looking'?(SEEK_UNPLACED[s.seekerId]||[]):[];
   const want=[esc(s.areas), s.budgetMax?'up to '+pbRand_(s.budgetMax)+' a month':'', pbSeekBeds_(s), esc(s.furnished), s.moveIn?'from '+esc(s.moveIn):''].filter(Boolean).join(' · ');
   const tel=String(s.phone||'').replace(/[^0-9+]/g,'');
   const reach=[s.phone?'<a href="tel:'+esc(tel)+'" style="color:var(--blue)">'+esc(s.phone)+'</a>':'', s.email?'<a href="mailto:'+esc(s.email)+'" style="color:var(--blue)">'+esc(s.email)+'</a>':''].filter(Boolean).join(' · ');
   const line=(k,v)=>v?'<div style="font-size:13px;margin-top:4px"><b>'+k+':</b> '+esc(v)+'</div>':'';
-  const match=m.length?'<div class="lead-note" style="margin:10px 0 0">'+m.map(r=>'<div><b>Possible match:</b> '+(r.l.clientCode?'<span class="code">'+esc(r.l.clientCode)+'</span> ':'')+esc(r.l.property)+(r.rent?', '+pbRand_(r.rent):'')+(r.over?' ('+pbRand_(r.over)+' over budget)':'')+'</div>').join('')+'<div style="font-size:12px;margin-top:4px">Check the bedrooms and their must haves before you call.</div></div>':'';
+  const match=(m.length||soon.length)?'<div class="lead-note" style="margin:10px 0 0">'+m.concat(soon).map(pbSeekLine_).join('')+'<div style="font-size:12px;margin-top:4px">Check the bedrooms and their must haves before you call.</div></div>':'';
+  const place=lost.length?'<div style="font-size:12px;color:var(--muted);margin-top:6px">Could not place: '+esc(lost.join(', '))+'. Use suburb names (or Southern Suburbs, City Bowl, Atlantic Seaboard, Northern Suburbs, South Peninsula) so suburbs nearby are found too.</div>':'';
   const btn=(t,call,p)=>`<button class="btn ${p?'btn-primary':'btn-ghost'} btn-sm" onclick="${call}">${t}</button>`;
   const set=v=>`seekerSet('${id}','${v}')`;
   const b=btn('Edit',`showSeekerForm('${id}')`,false)+(st==='Looking'?btn('Placed',set('Placed'))+btn('No longer looking',set('No longer looking')):btn('Back to looking',set('Looking')));
@@ -1775,7 +1791,7 @@ function seekerCard(s){
       <div class="ua-call">${esc(s.name)||'No name given'}</div>
       <div style="font-size:12px;color:var(--muted);margin-top:2px">${reach||'No contact details yet'} · called ${fmtD(s.dateAsked)}${st!=='Looking'?' · '+esc(st):''}</div>
       <div style="font-size:13px;margin-top:8px">${want||'No requirements noted yet'}</div>
-      ${line('Must have',s.mustHave)}${line('Would like',s.niceToHave)}${line('Notes',s.notes)}
+      ${line('Must have',s.mustHave)}${line('Would like',s.niceToHave)}${line('Notes',s.notes)}${place}
     </div></div>${match}<div class="actions" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${b}</div></div>`;
 }
 function renderSeekers(){
@@ -1785,7 +1801,8 @@ function renderSeekers(){
   const list=SEEKERS.filter(s=>pbSeekStatus_(s)===SEEK_CHIP).sort((a,b)=>(pbSeekMatch_(b).length?1:0)-(pbSeekMatch_(a).length?1:0)||String(b.dateAsked).localeCompare(String(a.dateAsked)));
   const hits=SEEKERS.filter(s=>pbSeekMatch_(s).length).length;
   main.innerHTML=`<div class="page-title">Tenants looking</div>
-    <div class="page-sub">People who called asking whether we have a rental for them. ${n('Looking')} still looking${hits?' · '+hits+' may suit an active listing':''}.<br>Internal only: never copy these names or numbers into an advert, post or anything public. Note what they need from the property, nothing about the person.</div>
+    <div class="page-sub">People who called asking whether we have a rental for them. ${n('Looking')} still looking${hits?' · '+hits+' may suit a listing or a tenant leaving':''}. Suburbs within ${SEEK_KM} km of the areas they named count too, and each new match goes onto Urgent Actions for the 1pm email.<br>Internal only: never copy these names or numbers into an advert, post or anything public. Note what they need from the property, nothing about the person.</div>
+    ${SEEK_NOSUB.length?'<div class="lead-note" style="margin:0 0 12px">'+SEEK_NOSUB.length+(SEEK_NOSUB.length===1?' live rental has':' live rentals have')+' no suburb we can read, so '+(SEEK_NOSUB.length===1?'it':'they')+' cannot be matched: '+esc(SEEK_NOSUB.join(', '))+'. Add the suburb to the listing\'s property text.</div>':''}
     <button class="btn btn-primary" onclick="showSeekerForm('')">+ Add someone looking</button>
     <div style="margin-top:14px"><div class="chips">${SEEK_STATUS.map(ch).join('')}</div></div>
     <div id="seek-list">${list.length?list.map(seekerCard).join(''):'<div class="empty">'+(SEEK_CHIP==='Looking'?'Nobody on the list yet. Use "Add someone looking" after a call.':'None here.')+'</div>'}</div>`;
@@ -1805,7 +1822,7 @@ function showSeekerForm(id){
     <div class="form">
       <div class="row"><div><label>Name</label><input type="text" id="sk-name" maxlength="80" value="${v('name')}"></div><div><label>Date of the call</label><input type="date" id="sk-date" value="${esc(String(e.dateAsked||today).slice(0,10))}"></div></div>
       <div class="row"><div><label>Contact number</label><input type="tel" id="sk-phone" maxlength="30" value="${v('phone')}"></div><div><label>Email, if given</label><input type="email" id="sk-email" maxlength="120" value="${v('email')}"></div></div>
-      <label>Areas they want (separate with commas)</label><input type="text" id="sk-areas" maxlength="200" placeholder="For example: Kenilworth, Claremont" value="${v('areas')}">
+      <label>Areas they want (separate with commas; suburbs within ${SEEK_KM} km are included)</label><input type="text" id="sk-areas" maxlength="200" placeholder="For example: Kenilworth, Claremont" value="${v('areas')}">
       <div class="row"><div><label>Budget per month (R)</label><input type="text" inputmode="numeric" id="sk-budget" maxlength="12" placeholder="For example 30000" value="${v('budgetMax')}"></div><div><label>Furnished</label><select id="sk-furn">${SEEK_FURN.map(o=>'<option value="'+o+'"'+sel(e.furnished,o)+'>'+(o||'Not said')+'</option>').join('')}</select></div></div>
       <div class="row"><div><label>Bedrooms, at least</label><select id="sk-bmin">${beds('bedsMin')}</select></div><div><label>Bedrooms, at most</label><select id="sk-bmax">${beds('bedsMax')}</select></div></div>
       <label>Must haves</label><input type="text" id="sk-must" maxlength="200" placeholder="For example: garden, pets allowed" value="${v('mustHave')}">
@@ -1835,7 +1852,7 @@ async function submitSeeker(id){
 function pbSeekNote_(){
   if(isCandidate()) return;
   const go=()=>{ const el=document.getElementById('al-seek'); if(!el||!Array.isArray(SEEKERS)) return;
-    const hits=SEEKERS.filter(s=>pbSeekMatch_(s).length).length; pbSeekBadge_();
+    const hits=SEEKERS.filter(s=>pbSeekMatch_(s).some(m=>m.kind==='listing')).length; pbSeekBadge_();
     el.innerHTML=hits?hits+(hits===1?' person':' people')+' on Tenants looking may suit these listings. <a onclick="SEEK_CHIP=\'Looking\';showSeekers()" style="color:var(--blue);cursor:pointer;text-decoration:underline">See who</a>.':''; };
   if(Array.isArray(SEEKERS)) go(); else pbLoadSeekers_().then(go).catch(()=>{});
 }
