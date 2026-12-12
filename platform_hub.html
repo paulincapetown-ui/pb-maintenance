@@ -286,7 +286,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 11.12.2026b · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 12.12.2026a · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -1721,16 +1721,24 @@ function pbLeadsBoot_(){ if(!isCandidate()) pbLoadLeads_().catch(()=>{}); }
    Matching uses the areas they named (and every suburb within 5 km) and their budget, against live To let
    listings and leases ending. Since 11.12.2026 release 2 the server works the matches out (getSeekers) so the
    Hub and the 1pm Urgent Actions email agree. Bedrooms and must haves are not on listings: the card says check. */
-let SEEKERS=null, SEEK_CHIP='Looking', SEEK_MATCH={}, SEEK_UNPLACED={}, SEEK_NOSUB=[], SEEK_KM=5;
+let SEEKERS=null, SEEK_CHIP='Looking', SEEK_MATCH={}, SEEK_UNPLACED={}, SEEK_NOSUB=[], SEEK_KM=5, SEEK_UNTIL={};
+/* 12.12.2026 (Paul): time limit. The server says until when each person counts as looking (end of their move in
+   month, else 3 months from the call). After that they show as Expired: own tab, no matches, no alerts. */
 const SEEK_STATUS=['Looking','Placed','No longer looking'], SEEK_FURN=['','Unfurnished','Furnished','Either'];
 async function pbLoadSeekers_(){ const r=await api('getSeekers'); if(!r||!Array.isArray(r.seekers)) throw new Error('no list'); SEEKERS=r.seekers;
   SEEK_MATCH=(r.matches&&typeof r.matches==='object')?r.matches:{}; SEEK_UNPLACED=(r.unplaced&&typeof r.unplaced==='object')?r.unplaced:{};
-  SEEK_NOSUB=Array.isArray(r.listingsNoSuburb)?r.listingsNoSuburb:[]; SEEK_KM=+r.nearKm||5; pbSeekBadge_(); return true; }
+  SEEK_NOSUB=Array.isArray(r.listingsNoSuburb)?r.listingsNoSuburb:[]; SEEK_KM=+r.nearKm||5; SEEK_UNTIL=(r.until&&typeof r.until==='object')?r.until:{}; pbSeekBadge_(); return true; }
 function pbSeekersBoot_(){ if(!isCandidate()) pbLoadSeekers_().catch(()=>{}); }
 function pbSeekNum_(v){ const m=/\d[\d\s,]*(?:\.\d+)?/.exec(String(v==null?'':v)); return m?Math.round(parseFloat(m[0].replace(/[\s,]/g,''))||0):0; }
 function pbRand_(v){ const n=pbSeekNum_(v); return n?'R'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '):''; }
 function pbSeekAreas_(s){ return String((s&&s.areas)||'').split(/[,;\/]|\bor\b|\band\b/i).map(x=>x.trim().toLowerCase()).filter(x=>x.length>2); }
-function pbSeekStatus_(s){ return SEEK_STATUS.indexOf(s.status)>-1?s.status:'Looking'; }
+const SEEK_VIEWS=['Looking','Placed','No longer looking','Expired'];
+function pbSeekStatus_(s){
+  const st=SEEK_STATUS.indexOf(s.status)>-1?s.status:'Looking', u=SEEK_UNTIL[s.seekerId];
+  return (st==='Looking'&&u&&u.until&&u.until<pbSastNow().today)?'Expired':st;
+}
+function pbSeekMonth_(v){ const m=/^(\d{4})-(\d{2})$/.exec(String(v||'').trim()); if(!m) return esc(v);
+  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]+' '+m[1]; }
 /* Possible matches for one person, as the server worked them out: live To let listings and leases where the
    tenant is vacating, in or within 5 km of an area they named, at most 10% over budget. pbSeekSoon_: leases
    not yet renewed that end within 90 days, shown on the card only as a heads up. */
@@ -1778,7 +1786,8 @@ function pbSeekBeds_(s){
 }
 function seekerCard(s){
   const id=escJs(s.seekerId), st=pbSeekStatus_(s), m=pbSeekMatch_(s), soon=pbSeekSoon_(s), lost=st==='Looking'?(SEEK_UNPLACED[s.seekerId]||[]):[];
-  const want=[esc(s.areas), s.budgetMax?'up to '+pbRand_(s.budgetMax)+' a month':'', pbSeekBeds_(s), esc(s.furnished), s.moveIn?'from '+esc(s.moveIn):''].filter(Boolean).join(' · ');
+  const want=[esc(s.areas), s.budgetMax?'up to '+pbRand_(s.budgetMax)+' a month':'', pbSeekBeds_(s), esc(s.furnished), s.moveIn?'move in by '+pbSeekMonth_(s.moveIn):''].filter(Boolean).join(' · ');
+  const u=SEEK_UNTIL[s.seekerId], till=!u||!u.until?'':(st==='Looking'?' · on the list until '+fmtD(u.until)+(u.why==='call'?' (3 months from the call)':''):(st==='Expired'?' · time ran out '+fmtD(u.until):''));
   const tel=String(s.phone||'').replace(/[^0-9+]/g,'');
   const reach=[s.phone?'<a href="tel:'+esc(tel)+'" style="color:var(--blue)">'+esc(s.phone)+'</a>':'', s.email?'<a href="mailto:'+esc(s.email)+'" style="color:var(--blue)">'+esc(s.email)+'</a>':''].filter(Boolean).join(' · ');
   const line=(k,v)=>v?'<div style="font-size:13px;margin-top:4px"><b>'+k+':</b> '+esc(v)+'</div>':'';
@@ -1786,10 +1795,11 @@ function seekerCard(s){
   const place=lost.length?'<div style="font-size:12px;color:var(--muted);margin-top:6px">Could not place: '+esc(lost.join(', '))+'. Use suburb names (or Southern Suburbs, City Bowl, Atlantic Seaboard, Northern Suburbs, South Peninsula) so suburbs nearby are found too.</div>':'';
   const btn=(t,call,p)=>`<button class="btn ${p?'btn-primary':'btn-ghost'} btn-sm" onclick="${call}">${t}</button>`;
   const set=v=>`seekerSet('${id}','${v}')`;
-  const b=btn('Edit',`showSeekerForm('${id}')`,false)+(st==='Looking'?btn('Placed',set('Placed'))+btn('No longer looking',set('No longer looking')):btn('Back to looking',set('Looking')));
+  const b=st==='Expired'?btn('They called again',`showSeekerForm('${id}',1)`,true)+btn('No longer looking',set('No longer looking'))
+    :btn('Edit',`showSeekerForm('${id}')`,false)+(st==='Looking'?btn('Placed',set('Placed'))+btn('No longer looking',set('No longer looking')):btn('Back to looking',set('Looking')));
   return `<div class="ua-card" id="seek-${esc(s.seekerId)}"><div class="ua-top"><div>
       <div class="ua-call">${esc(s.name)||'No name given'}</div>
-      <div style="font-size:12px;color:var(--muted);margin-top:2px">${reach||'No contact details yet'} · called ${fmtD(s.dateAsked)}${st!=='Looking'?' · '+esc(st):''}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px">${reach||'No contact details yet'} · called ${fmtD(s.dateAsked)}${st!=='Looking'?' · '+esc(st):''}${till}</div>
       <div style="font-size:13px;margin-top:8px">${want||'No requirements noted yet'}</div>
       ${line('Must have',s.mustHave)}${line('Would like',s.niceToHave)}${line('Notes',s.notes)}${place}
     </div></div>${match}<div class="actions" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${b}</div></div>`;
@@ -1797,14 +1807,14 @@ function seekerCard(s){
 function renderSeekers(){
   const n=k=>SEEKERS.filter(s=>pbSeekStatus_(s)===k).length;
   const ch=k=>pbChip_(SEEK_CHIP===k,k,n(k),'',"SEEK_CHIP='"+k+"';renderSeekers()");
-  if(SEEK_STATUS.indexOf(SEEK_CHIP)<0) SEEK_CHIP='Looking';
+  if(SEEK_VIEWS.indexOf(SEEK_CHIP)<0) SEEK_CHIP='Looking';
   const list=SEEKERS.filter(s=>pbSeekStatus_(s)===SEEK_CHIP).sort((a,b)=>(pbSeekMatch_(b).length?1:0)-(pbSeekMatch_(a).length?1:0)||String(b.dateAsked).localeCompare(String(a.dateAsked)));
   const hits=SEEKERS.filter(s=>pbSeekMatch_(s).length).length;
   main.innerHTML=`<div class="page-title">Tenants looking</div>
-    <div class="page-sub">People who called asking whether we have a rental for them. ${n('Looking')} still looking${hits?' · '+hits+' may suit a listing or a tenant leaving':''}. Suburbs within ${SEEK_KM} km of the areas they named count too, and each new match goes onto Urgent Actions for the 1pm email.<br>Internal only: never copy these names or numbers into an advert, post or anything public. Note what they need from the property, nothing about the person.</div>
+    <div class="page-sub">People who called asking whether we have a rental for them. ${n('Looking')} still looking${hits?' · '+hits+' may suit a listing or a tenant leaving':''}. Suburbs within ${SEEK_KM} km of the areas they named count too, and each new match goes onto Urgent Actions for the 1pm email. People stay on the list until the end of the month they want to move in by, or 3 months from the call if they gave none, then move to Expired.<br>Internal only: never copy these names or numbers into an advert, post or anything public. Note what they need from the property, nothing about the person.</div>
     ${SEEK_NOSUB.length?'<div class="lead-note" style="margin:0 0 12px">'+SEEK_NOSUB.length+(SEEK_NOSUB.length===1?' live rental has':' live rentals have')+' no suburb we can read, so '+(SEEK_NOSUB.length===1?'it':'they')+' cannot be matched: '+esc(SEEK_NOSUB.join(', '))+'. Add the suburb to the listing\'s property text.</div>':''}
     <button class="btn btn-primary" onclick="showSeekerForm('')">+ Add someone looking</button>
-    <div style="margin-top:14px"><div class="chips">${SEEK_STATUS.map(ch).join('')}</div></div>
+    <div style="margin-top:14px"><div class="chips">${SEEK_VIEWS.map(ch).join('')}</div></div>
     <div id="seek-list">${list.length?list.map(seekerCard).join(''):'<div class="empty">'+(SEEK_CHIP==='Looking'?'Nobody on the list yet. Use "Add someone looking" after a call.':'None here.')+'</div>'}</div>`;
   pbSeekBadge_();
 }
@@ -1812,22 +1822,23 @@ function seekerSet(id,status){
   const rec=(SEEKERS||[]).find(x=>x.seekerId===id); if(!rec) return;
   pbToggle_(rec,{status:status},'updateSeeker',{seekerId:id,status:status},renderSeekers,{ok:'Saved.'});
 }
-function showSeekerForm(id){
+function showSeekerForm(id, again){
   setNav('nav-seek');
   const e=(id&&Array.isArray(SEEKERS)&&SEEKERS.find(x=>x.seekerId===id))||{}, sel=(v,o)=>String(v||'')===o?' selected':'', v=k=>esc(e[k]||'');
   const today=pbSastNow().today, beds=(k)=>'<option value="">Not said</option>'+[1,2,3,4,5,6].map(x=>'<option'+sel(e[k],String(x))+'>'+x+'</option>').join('');
   main.innerHTML=`<a class="back" onclick="showSeekers()">Back to tenants looking</a>
-    <div class="page-title">${id?'Edit':'Add someone looking'}</div>
+    <div class="page-title">${again?'They called again':(id?'Edit':'Add someone looking')}</div>
     <div class="page-sub">Fill in only what they told you. Note what they need from the property, nothing about the person.</div>
     <div class="form">
-      <div class="row"><div><label>Name</label><input type="text" id="sk-name" maxlength="80" value="${v('name')}"></div><div><label>Date of the call</label><input type="date" id="sk-date" value="${esc(String(e.dateAsked||today).slice(0,10))}"></div></div>
+      <div class="row"><div><label>Name</label><input type="text" id="sk-name" maxlength="80" value="${v('name')}"></div><div><label>Date of the call</label><input type="date" id="sk-date" value="${esc(again?today:String(e.dateAsked||today).slice(0,10))}"></div></div>
       <div class="row"><div><label>Contact number</label><input type="tel" id="sk-phone" maxlength="30" value="${v('phone')}"></div><div><label>Email, if given</label><input type="email" id="sk-email" maxlength="120" value="${v('email')}"></div></div>
       <label>Areas they want (separate with commas; suburbs within ${SEEK_KM} km are included)</label><input type="text" id="sk-areas" maxlength="200" placeholder="For example: Kenilworth, Claremont" value="${v('areas')}">
       <div class="row"><div><label>Budget per month (R)</label><input type="text" inputmode="numeric" id="sk-budget" maxlength="12" placeholder="For example 30000" value="${v('budgetMax')}"></div><div><label>Furnished</label><select id="sk-furn">${SEEK_FURN.map(o=>'<option value="'+o+'"'+sel(e.furnished,o)+'>'+(o||'Not said')+'</option>').join('')}</select></div></div>
       <div class="row"><div><label>Bedrooms, at least</label><select id="sk-bmin">${beds('bedsMin')}</select></div><div><label>Bedrooms, at most</label><select id="sk-bmax">${beds('bedsMax')}</select></div></div>
       <label>Must haves</label><input type="text" id="sk-must" maxlength="200" placeholder="For example: garden, pets allowed" value="${v('mustHave')}">
       <label>Would like</label><input type="text" id="sk-nice" maxlength="200" placeholder="For example: swimming pool" value="${v('niceToHave')}">
-      <label>Move in from</label><input type="text" id="sk-move" maxlength="40" placeholder="A date or a month, if they said" value="${v('moveIn')}">
+      <label>Move in by (month)</label><input type="month" id="sk-move" value="${again||!/^\d{4}-\d{2}$/.test(String(e.moveIn||''))?'':esc(e.moveIn)}">
+      <div style="font-size:12px;color:var(--muted);margin:-4px 0 8px">They stay on the list until the end of this month. Leave it blank and they stay for 3 months from the date of the call.${again?' They called again: check the date and the month.':''}</div>
       <label>Notes</label><textarea id="sk-notes" maxlength="1000">${v('notes')}</textarea>
       <div class="err" id="sk-err"></div>
       <div class="actions"><button class="btn btn-primary" id="sk-save" onclick="submitSeeker('${escJs(id||'')}')">Save</button><button class="btn btn-ghost" onclick="showSeekers()">Cancel</button></div>
