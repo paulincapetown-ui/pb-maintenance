@@ -164,6 +164,18 @@
   .rep-phs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
   .rep-phs img{width:31%;max-width:240px;border-radius:7px;border:1px solid var(--line)}
   .rep-notes{background:#f8f9fb;border-radius:9px;padding:12px;font-size:13.5px;margin-top:8px;white-space:pre-wrap}
+  /* v2.6.9: the written report only and photos only versions are the same report with parts hidden */
+  .rep-annex,.rep-vnote,.rep-vt{display:none}
+  .pbv-written .rep-phs,.pbv-written .rep-phl{display:none !important}
+  .pbv-written .rep-vt.w,.pbv-photos .rep-vt.p{display:inline}
+  .pbv-written .rep-vnote.w,.pbv-photos .rep-vnote.p{display:block}
+  .pbv-photos .rep-body > *{display:none !important}
+  .pbv-photos .rep-body > .rep-annex{display:block !important}
+  .rep-vnote{font-size:12.5px;font-weight:600;color:var(--navy);background:#f8f9fb;border-radius:8px;padding:8px 10px;margin:0 0 12px}
+  .rep-pgrid{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+  .rep-pf{width:calc(50% - 5px);font-size:12px;color:#374151}
+  .rep-pf img{width:100%;border-radius:7px;border:1px solid var(--line);display:block}
+  .rep-pf .cap{margin-top:3px;font-weight:600}
   @media print{
     body{background:#fff;padding:0}
     .top,.actionbar,.noprint,.prog{display:none !important}
@@ -417,10 +429,10 @@
       <div class="small" id="spState" style="margin-bottom:8px;font-weight:600">Checking&hellip;</div>
       <button class="btn btn-ghost btn-sm" id="spBtn" onclick="spConnect()" style="display:none">Connect Microsoft</button>
       <details style="margin-top:8px"><summary>Where photos and reports go</summary>
-        <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
+        <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Each finished report is filed there three ways: the full report with photos, the written report only, and the photos only (each photo named by room, item and rating). Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.7</b> &middot; 11.12.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.9</b> &middot; 15.12.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -543,17 +555,21 @@
       <button class="btn btn-ghost btn-sm" style="flex:1" onclick="backToInspect()">← Edit inspection</button>
       <button class="btn btn-ghost btn-sm" id="repPrintBtn" onclick="pbPrint()">Print</button>
       <button class="btn btn-green btn-sm" id="repShareBtn" style="flex:1 1 100%" onclick="pbShareTap_()">Share / Save PDF</button>
+      <button class="btn btn-ghost btn-sm" id="repShareW" style="flex:1 1 40%" onclick="pbShareExtra('W')">Written report only</button>
+      <button class="btn btn-ghost btn-sm" id="repShareP" style="flex:1 1 40%" onclick="pbShareExtra('P')">Photos only</button>
     </div>
     <div class="noprint small" id="repShareMsg" style="margin:0 0 10px;font-weight:600;display:none"></div>
     <div class="noprint small" id="repArch" style="margin:0 0 10px;font-weight:600"></div>
     <div class="noprint small" id="repOffice" style="margin:0 0 10px;font-weight:600"></div>
+    <div class="noprint small" id="repExtra" style="margin:0 0 10px;font-weight:600"></div>
+    <button class="noprint btn btn-primary btn-sm" id="repExtraBtn" onclick="pbFileExtras_()" style="display:none;margin:0 0 12px">File the written only and photos only PDFs</button>
     <button class="noprint btn btn-primary btn-sm" id="repRetryBtn" onclick="spFileReport(pbNoticeBody())" style="display:none;margin:0 0 12px">Try the report PDF again</button>
     <button class="noprint btn btn-primary btn-sm" id="repConnBtn" onclick="spConnect()" style="display:none;margin:0 0 12px">Connect Microsoft</button>
     <div class="noprint small" id="repRenSync" style="margin:0 0 10px;font-weight:600"></div>
     <div class="noprint card" id="dupBox" style="display:none"></div>
     <div class="rep-wrap" id="reportHost"></div>
     <div class="noprint small muted" style="margin-top:12px;line-height:1.7">
-      <b>On a phone:</b> tap "Print" to print the report: the phone makes the PDF and opens the iPhone menu, where you tap Print and choose the printer. Tap "Share / Save PDF" to send it by Mail or WhatsApp or save it to Files. If it says the PDF is ready, tap the button once more.
+      <b>On a phone:</b> tap "Print" to print the report: the phone makes the PDF and opens the iPhone menu, where you tap Print and choose the printer. Tap "Share / Save PDF" to send it by Mail or WhatsApp or save it to Files. "Written report only" and "Photos only" do the same for those versions. If it says the PDF is ready, tap the button once more.
     </div>
   </section>
 
@@ -656,23 +672,60 @@ try{ ['getProperties','getTenants','getTenancies','getRenewals'].forEach(functio
 function pbSessEmail_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); return (s&&s.email)||''; }catch(e){ return ''; } }
 var PROPS=[], TENMAP={}, TENCY={}, TENLIST=[], INSPS=[];
 /* v1.9.0: every read is kept on the phone, so with no signal the code, address and tenant look-ups still work */
+/* v2.6.8 (14.12.2026, Paul: "the platform is taking a long time to load"): a read used to wait for ever
+   when Google's connection hung, so the property list could stay on "still loading". Each read now has a
+   time limit. A read that hangs is stopped and sent again (12, 15 and 18 seconds, 45 seconds in all), and
+   after that the copy kept on this phone is used, as with no signal. A refusal is never sent again. */
+var PB_REG_TRIES=[12000,15000,18000];
+function pbRegFetch_(url, i){
+  var ac=null; try{ ac=new AbortController(); }catch(e){}
+  return new Promise(function(res, rej){
+    var t=setTimeout(function(){ try{ if(ac) ac.abort(); }catch(e){} rej(new Error('timeout')); }, PB_REG_TRIES[i]);
+    fetch(url, ac? {signal:ac.signal} : undefined).then(function(r){ return r.json(); })
+      .then(function(j){ clearTimeout(t); res(j); }, function(e){ clearTimeout(t); rej(e); });
+  }).catch(function(e){
+    if(i+1<PB_REG_TRIES.length && navigator.onLine!==false) return pbRegFetch_(url, i+1);
+    throw e;
+  });
+}
 function regApi(action){
-  return fetch(GAS_URL+'?token='+GAS_TOKEN+'&action='+action).then(function(r){return r.json();}).then(function(j){
+  return pbRegFetch_(GAS_URL+'?token='+GAS_TOKEN+'&action='+action, 0).then(function(j){
     /* 03.10.2026: cache only a real answer (never a refusal), and per person, so one person's
        registry is never shown to the next person who signs in on the same phone. */
     try{ if(j && j.success===true) localStorage.setItem('pbRegCache_'+pbSessEmail_()+'_'+action, JSON.stringify(j)); }catch(e){}
     return j;
   }).catch(function(e){
     var c=null; try{ c=JSON.parse(localStorage.getItem('pbRegCache_'+pbSessEmail_()+'_'+action)||'null'); }catch(x){}
-    if(c) return c; throw e;
+    if(c){ c._pbPhone=true; return c; } throw e;   /* v2.6.8: marked, so the app knows this is the phone's copy */
   });
+}
+/* v2.6.8: the list kept on this phone is shown at once, so the codes fill in and Start works while the
+   latest list is still on its way. Only for the person signed in now, as before. */
+var pbRegFresh=false, pbRegBusy=false;
+function pbRegFromPhone_(){
+  if(!GAS_TOKEN || PROPS.length) return false;
+  var k='pbRegCache_'+pbSessEmail_()+'_';
+  function g(a){ try{ return JSON.parse(localStorage.getItem(k+a)||'null')||{}; }catch(e){ return {}; } }
+  var p=g('getProperties');
+  if(!p || p.success!==true || !(p.properties||[]).length) return false;
+  var ins=g('getInspections'); if(ins && ins.inspections && !INSPS.length) INSPS=ins.inspections;
+  pbRegApply_([p, g('getTenants'), g('getTenancies')]);
+  return true;
 }
 function loadRegistry(){
   var settle=function(p){return p.catch(function(){return {};});};
+  pbRegFromPhone_();   /* v2.6.8 */
+  pbRegBusy=true;
   /* v2.6: the inspection schedule, read on its own so a slow or refused answer never holds up the property list */
   settle(regApi('getInspections')).then(function(r){ if(!r || !r.inspections) return; INSPS=r.inspections;
     var f=document.getElementById('dupForm'); if(f && f.style.display==='none') try{ renderDupBox(); }catch(e){} });
   Promise.all([settle(regApi('getProperties')),settle(regApi('getTenants')),settle(regApi('getTenancies'))]).then(function(res){
+    pbRegBusy=false;
+    if(!res[0]._pbPhone && (res[0].properties||[]).length) pbRegFresh=true;   /* v2.6.8: the latest list arrived */
+    pbRegApply_(res);
+  });
+}
+function pbRegApply_(res){
     var np=res[0].properties||[];
     if(!np.length && PROPS.length){ pbRegState='ok'; return; }   /* v2.4: a failed reload keeps the list already on the phone */
     PROPS=np; TENMAP={}; TENCY={}; TENLIST=[];
@@ -695,7 +748,6 @@ function loadRegistry(){
       if(PROPS.some(function(x){return (x.clientCode||'').toUpperCase()===pc;})) lkCode();
       else if(PRE.full){ document.getElementById('fCode').value=''; document.getElementById('fAddr').value=PRE.full; } /* not a real file code after all: keep the whole text as the address */
     }
-  });
 }
 /* v2.4 (30.11.2026, Paul): tenant details did not come up for some file codes. The app only followed the
    property's current tenancy link. Now it also uses the tenant on the property row and the tenancy history,
@@ -742,8 +794,8 @@ function pbTenChips(p){
 }
 /* the list did not arrive (no signal, or a slow start): try again, at most every 15 seconds */
 function pbRegRetry(){
-  if(!GAS_TOKEN || PROPS.length || Date.now()-pbRegAt<15000) return;
-  pbRegAt=Date.now(); pbRegState='loading'; try{ loadRegistry(); }catch(e){}
+  if(!GAS_TOKEN || (PROPS.length && pbRegFresh) || pbRegBusy || Date.now()-pbRegAt<15000) return;   /* v2.6.8: also when only the phone's copy is showing */
+  pbRegAt=Date.now(); if(!PROPS.length) pbRegState='loading'; try{ loadRegistry(); }catch(e){}
 }
 window.addEventListener('online', pbRegRetry);
 document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') pbRegRetry(); });
@@ -1088,7 +1140,8 @@ function spRepUi(){
     /* v1.8.4: say plainly whether the office has been told */
     var of=document.getElementById('repOffice'), cb=document.getElementById('repConnBtn');
     if(cb && spDrop()) cb.textContent='Connect Microsoft ('+(pbSessEmail_()||'your work account')+')';
-    var mine=cur? items.filter(function(x){ return x.root==='REP' && x.folder===spFolderName(); }).length : 0;
+    var mine=cur? items.filter(function(x){ return x.root==='REP' && !x.extra && x.folder===spFolderName(); }).length : 0;   /* v2.6.9: the full report only */
+    try{ pbExtraUi_(items); }catch(e){}
     if(cb) cb.style.display = (msAccount || (pbViewOnly && !q)) ? 'none' : 'inline-block';
     var rp=(cur && pbRepPdf.insp===cur.id && pbRepPdf.state && !mine)? pbRepPdf : null;
     var rb=document.getElementById('repRetryBtn'); if(rb) rb.style.display=(rp && rp.state==='failed')?'inline-block':'none';
@@ -1116,7 +1169,10 @@ function spRepUi(){
    canvas memory), long reports render at a lower scale, a second pass at scale 1 page by page runs
    before the old whole report fallback, and that fallback only runs when its one canvas fits on a phone. */
 var pbRepPdf={insp:null,state:'',msg:''};
+var pbPdfWhat='';   /* v2.6.9: '' while the full report is built, 'W' or 'P' while the written or photos version is */
+function pbPdfLbl_(){ return pbPdfWhat==='W'? 'the written report PDF' : pbPdfWhat==='P'? 'the photos PDF' : 'the report PDF'; }
 function pbRepPdfSay(state,msg){
+  if(pbPdfWhat){ if(state==='building') pbExtraSay_(msg); return; }   /* v2.6.9: a second version never touches the office status */
   var wasB=(pbRepPdf.state==='building');
   pbRepPdf={insp:(cur?cur.id:null),state:state||'',msg:msg||''};
   if(wasB!==(pbRepPdf.state==='building')){ try{ renderDupBox(); }catch(e){} }   /* v2.3 */
@@ -1179,7 +1235,7 @@ function pbBuildReportPdfLegacy(el){
   function restore(){ el.style.width=pW; el.style.maxWidth=pMax; el.style.minWidth=pMin; }
   var tall=Math.max(el.scrollHeight, Math.round(el.getBoundingClientRect().height));
   if(RW*tall>16000000){ restore(); return Promise.reject(new Error('report too long for one canvas')); }
-  pbRepPdfSay('building','Building the report PDF the simple way. Keep the app open.');
+  pbRepPdfSay('building','Building '+pbPdfLbl_()+' the simple way. Keep the app open.');
   return pbWithin(H2C(el,{scale:1,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:RW,width:RW,ignoreElements:pbPhSkip(el,null)}),120000,'simple build timed out').then(function(canvas){
     restore();
     var t=pbTrimCanvas(canvas); if(t!==canvas) pbFreeCanvas(canvas);
@@ -1207,7 +1263,7 @@ function pbImagesReady(el){
 /* Page breaks: move each break up to the top of any photo or row it would cut through. */
 function pbPageBreaks(el,total,pageCss){
   var top=el.getBoundingClientRect().top;
-  var blocks=[].slice.call(el.querySelectorAll('img,.rep-item,.rep-comment,.rep-vid,.rep-kv,.rep-kpi,.rep-notes,h3,.rep-head')).map(function(n){
+  var blocks=[].slice.call(el.querySelectorAll('img,.rep-pf,.rep-item,.rep-comment,.rep-vid,.rep-kv,.rep-kpi,.rep-notes,h3,.rep-head')).map(function(n){
     var b=n.getBoundingClientRect(); return [b.top-top, b.bottom-top];
   });
   var out=[], y=0;
@@ -1259,7 +1315,7 @@ function pbPhSkip(el,list,from,to){
   };
 }
 function pbBuildReportPdf(el){
-  pbRepPdfSay('building','Getting the photos ready for the report PDF. Keep the app open.');
+  pbRepPdfSay('building','Getting '+pbPdfLbl_()+' ready. Keep the app open.');
   return pbImagesReady(el).then(function(){ return pbBuildReportPdfNow(el,0); });
 }
 function pbBuildReportPdfNow(el,pass){
@@ -1287,7 +1343,7 @@ function pbBuildReportPdfNow(el,pass){
     var chain=Promise.resolve(), first=true;
     pages.forEach(function(off,i){
       chain=chain.then(function(){
-        pbRepPdfSay('building',(pass>0?'Building the report PDF again at a lower quality, page ':'Building the report PDF, page ')+(i+1)+' of '+pages.length+'. Keep the app open.');
+        pbRepPdfSay('building',(pass>0?'Building '+pbPdfLbl_()+' again at a lower quality, page ':'Building '+pbPdfLbl_()+', page ')+(i+1)+' of '+pages.length+'. Keep the app open.');
         var h=Math.min((i+1<pages.length? pages[i+1] : total)-off, total-off);
         /* windowHeight = full report height, so html2canvas never clips a slice to the phone's viewport */
         return new Promise(function(r){ setTimeout(r,80); }).then(function(){   /* v2.4: let the phone free the last page */
@@ -1337,6 +1393,7 @@ function pbSharePdf(){
   if(!cur) return;
   if(pbShareBusy){ toast('The PDF is still being made. Keep the app open.'); return; }
   if(pbLastPdf && pbLastPdf.id===cur.id && pbLastPdf.blob){ pbShareNow_(pbLastPdf.blob, pbLastPdf.fname); return; }
+  if(pbExtraBusy_()){ pbShareMsg_('The written report only or photos only PDF is being made now. Tap Share / Save PDF again when it finishes.','var(--amber)'); return; }   /* v2.6.9 */
   if(pbRepPdf.state==='building' && pbRepPdf.insp===cur.id){
     pbShareWait=true; pbShareMsg_('The PDF is being made for SharePoint now. This button is ready the moment it finishes. Keep the app open.','var(--amber)'); return; }
   var el=document.getElementById('reportHost'), fname=pbPdfName_(), id=cur.id, prev=pbRepPdf;
@@ -1389,6 +1446,7 @@ function pbShareFallback_(blob,fname){
 function spFileReport(notice){
   if(!cur) return;
   if(pbRepPdf.state==='building' && pbRepPdf.insp===cur.id) return;
+  if(pbExtraBusy_()){ pbExtraRefile={id:cur.id, notice:notice}; toast('The report is filed as soon as the PDF being made now is finished.'); return; }   /* v2.6.9 */
   var el=document.getElementById('reportHost');
   toast('Filing report PDF to SharePoint…');
   pbBuildReportPdf(el).then(function(blob){
@@ -1404,7 +1462,10 @@ function spFileReport(notice){
           items.forEach(function(x){ if(x.root==='REP' && x.folder===folder && x.fname===fname) p=p.then(function(){ return qDel(x.qid); }); });
           return p;
         }).then(function(){ return qAdd({root:'REP', folder:folder, fname:fname, buf:buf, mime:'application/pdf', notice:notice||null, insp:cur.id}); });
-      }).then(function(){ pbRepPdfSay('',''); spUi(); spRepUi(); spPump(); });
+      }).then(function(){ pbRepPdfSay('',''); spUi(); spRepUi(); spPump();
+        /* v2.6.9: the two extra versions start only once the full report is queued, on their own, so they can never stop it or the office notice */
+        if(!spDrop()) setTimeout(function(){ try{ pbFileExtras_(); }catch(e){} }, 400);
+      });
     });
   }).catch(function(e){
     var why=String((e && e.message) || 'unknown').slice(0,60);
@@ -1412,6 +1473,106 @@ function spFileReport(notice){
     spRepUi();
     toast('Could not build the PDF on this phone, so the office was NOT told.',8000);
   });
+}
+/* ===== v2.6.9 (15.12.2026, Paul): three versions of every report =====
+   The full report with photos stays the main one: it is built and filed first and only it tells the office.
+   Once it is queued, the app makes two more PDFs from the same report and files them in the same
+   Inspection reports folder: "<report name> - Written report.pdf" (every word, no photos) and
+   "<report name> - Photos.pdf" (every photo, named by room, item and rating). Neither tells the office,
+   and if either cannot be made the full report and the office notice are not affected.
+   Candidate phones file through the Inspection Drop, so they file only the full report, as before. */
+var pbRepGen=0, pbExtra={insp:null,gen:-1,state:'',W:null,P:null,failed:[],filed:{},msg:''}, pbExtraRefile=null, pbExtraWaitK='';
+function pbExtraLbl_(k){ return k==='P'? 'photos only' : 'written report only'; }
+function pbExtraBtnLbl_(k){ return k==='P'? 'Photos only' : 'Written report only'; }
+function pbExtraName_(k){ return pbPdfName_().replace(/\.pdf$/i,'')+(k==='P'?' - Photos':' - Written report')+'.pdf'; }
+function pbExtraCur_(){ return !!(cur && pbExtra.insp===cur.id && pbExtra.gen===pbRepGen); }
+function pbExtraBusy_(){ return pbExtra.state==='building'; }   /* one build at a time, whichever inspection it is for: it uses the one report screen */
+function pbExtraSay_(msg){ pbExtra.msg=msg||''; try{ pbExtraUi_(); }catch(e){} }
+function pbHasPhotos_(el){ return !!(el && el.querySelector('.rep-annex img')); }
+function pbBuildVariant_(el,k){
+  var cls=(k==='P')? 'pbv-photos' : 'pbv-written';
+  function done(){ try{ el.classList.remove(cls); }catch(e){} pbPdfWhat=''; }
+  pbPdfWhat=k; el.classList.add(cls);
+  var p; try{ p=pbBuildReportPdf(el); }catch(e){ p=Promise.reject(e); }
+  return p.then(function(blob){ done();
+    return blob.slice(0,5).text().then(function(head){ if(head!=='%PDF-'||blob.size<2000) throw new Error('bad pdf'); return blob; });
+  },function(e){ done(); throw e; });
+}
+function pbQPut_(item){
+  return qAll().then(function(items){
+    var p=Promise.resolve();
+    items.forEach(function(x){ if(x.root==='REP' && x.folder===item.folder && x.fname===item.fname) p=p.then(function(){ return qDel(x.qid); }); });
+    return p;
+  }).then(function(){ return qAdd(item); });
+}
+/* kinds: which versions ('W','P'); file: queue them for SharePoint (true) or only make them to share (false) */
+function pbExtraRun_(kinds,file){
+  if(!cur || pbExtraBusy_() || pbShareBusy) return Promise.resolve();
+  var el=document.getElementById('reportHost'); if(!el) return Promise.resolve();
+  var id=cur.id, gen=pbRepGen, folder=spFolderName();
+  if(!pbHasPhotos_(el)) kinds=kinds.filter(function(k){ return k!=='P'; });
+  if(!kinds.length) return Promise.resolve();
+  if(!pbExtraCur_()) pbExtra={insp:id,gen:gen,state:'',W:null,P:null,failed:[],filed:{},msg:''};
+  pbExtra.state='building'; pbExtra.failed=[]; pbExtra.msg='';
+  try{ renderDupBox(); pbExtraUi_(); }catch(e){}
+  function stale(){ return !cur || cur.id!==id || pbRepGen!==gen; }
+  var chain=Promise.resolve();
+  kinds.forEach(function(k){
+    chain=chain.then(function(){
+      if(stale()) throw new Error('stale');
+      var have=pbExtra[k];
+      var made=have? Promise.resolve(have.blob) : pbBuildVariant_(el,k);
+      return made.then(function(blob){
+        if(stale()) throw new Error('stale');
+        var fname=pbExtraName_(k); pbExtra[k]={blob:blob,fname:fname};
+        if(!file || pbExtra.filed[k]) return;
+        return blob.arrayBuffer().then(function(buf){
+          return pbQPut_({root:'REP', folder:folder, fname:fname, buf:buf, mime:'application/pdf', notice:null, insp:id, extra:k});
+        }).then(function(){ pbExtra.filed[k]=true; try{ spPump(); }catch(e){} });
+      },function(e){ if(e && e.message==='stale') throw e; pbExtra.failed.push(k); });
+    });
+  });
+  return chain.catch(function(){}).then(function(){
+    pbExtra.state='';
+    pbExtra.msg='';
+    try{ renderDupBox(); spUi(); spRepUi(); }catch(e){}
+    var k=pbExtraWaitK; pbExtraWaitK='';
+    if(k && pbExtraCur_() && pbExtra[k]) pbShareMsg_('The '+pbExtraLbl_(k)+' PDF is ready. Tap '+pbExtraBtnLbl_(k)+' again to send, save or print it.','var(--green)');
+    else if(k && pbExtraCur_() && pbExtra.failed.indexOf(k)>=0) pbShareMsg_('Could not make the '+pbExtraLbl_(k)+' PDF on this phone. The full report is not affected.','var(--red)');
+    var rf=pbExtraRefile; pbExtraRefile=null;
+    if(rf && cur && cur.id===rf.id) spFileReport(rf.notice);
+  });
+}
+function pbFileExtras_(){ if(spDrop()) return; return pbExtraRun_(['W','P'], true); }
+function pbShareExtra(k){
+  if(!cur) return;
+  pbPrintMode=false;
+  var x=pbExtraCur_()? pbExtra[k] : null;
+  if(x && x.blob){ pbShareNow_(x.blob, x.fname); return; }
+  if(pbExtraBusy_()){ pbExtraWaitK=k; pbShareMsg_('The '+pbExtraLbl_(k)+' PDF is being made now. You are told here the moment it is ready. Keep the app open.','var(--amber)'); return; }
+  if(pbShareBusy || (pbRepPdf.state==='building' && pbRepPdf.insp===cur.id)){ pbShareMsg_('The full report PDF is being made first. Tap '+pbExtraBtnLbl_(k)+' again when it finishes.','var(--amber)'); return; }
+  pbExtraWaitK=k; pbShareMsg_('Making the '+pbExtraLbl_(k)+' PDF. Keep the app open.','var(--amber)');
+  pbExtraRun_([k], false);
+}
+function pbExtraUi_(items){
+  var host=document.getElementById('reportHost'), ph=pbHasPhotos_(host);
+  var bp=document.getElementById('repShareP'); if(bp) bp.style.display=ph? '' : 'none';
+  var el=document.getElementById('repExtra'), btn=document.getElementById('repExtraBtn'); if(!el) return;
+  function draw(list){
+    var busy=pbExtraBusy_(), on=pbExtraCur_(), folder=cur? spFolderName() : '';
+    var waiting=cur? list.filter(function(x){ return x.root==='REP' && x.extra && x.folder===folder; }).length : 0;
+    var filed=on? Object.keys(pbExtra.filed) : [];
+    var want=ph? 2 : 1, t='', col='var(--muted)', show=false;
+    if(busy){ t=pbExtra.msg || 'Making the written report only and photos only PDFs. Keep the app open on this screen.'; col='var(--amber)'; }
+    else if(on && pbExtra.failed.length && pbExtra.failed.some(function(k){ return !pbExtra.filed[k]; }) && (filed.length || !pbViewOnly)){
+      t='The full report is not affected. The '+pbExtra.failed.map(pbExtraLbl_).join(' and ')+' PDF could not be made on this phone.'; col='var(--red)'; show=!spDrop(); }
+    else if(waiting){ t='Filing the written report only'+(ph?' and photos only':'')+' PDF'+(ph?'s':'')+' to SharePoint, next to the full report.'; col='var(--amber)'; }
+    else if(filed.length>=want){ t='Filed in SharePoint, Inspection reports: the full report, the written report only'+(ph?' and the photos only':'')+'.'; col='var(--green)'; }
+    else if(pbViewOnly && !spDrop() && cur && cur.done){ show=true; }
+    el.style.color=col; el.textContent=t; el.style.display=t? 'block' : 'none';
+    if(btn){ btn.style.display=show? 'inline-block' : 'none'; btn.textContent=ph? 'File the written only and photos only PDFs' : 'File the written only PDF'; }
+  }
+  if(items) draw(items); else qAll().then(draw).catch(function(){ draw([]); });
 }
 window.addEventListener('online', function(){ spPump(); });
 /* v2.6.1: the queue tries again by itself, every 60 seconds while anything is waiting and whenever the app comes back on screen */
@@ -1526,6 +1687,9 @@ function startInspection(){
      of it (Rosendal Court went in as "LOO2"). Once the property list has loaded, the code must be a
      property on it, or an inspection the office sent this person. With no list on the phone it carries on. */
   if(code && !pbCodeKnown_(code)){
+    /* v2.6.8: the list showing is the phone's copy and the latest one is still coming: a property added
+       since may be on it, so wait for it rather than refuse */
+    if(PROPS.length && !pbRegFresh && pbRegBusy){ toast('File code '+code+' is not on the list saved on this phone. The latest list is still loading. Try Start again in a moment.'); return; }
     if(PROPS.length){ toast('File code '+code+' matches no property on the platform. Check the code (zero, not the letter O) or pick it from the list.'); try{ document.getElementById('fCode').focus(); }catch(e){} return; }
     if(pbRegState==='loading'){ toast('The property list is still loading. Try Start again in a moment.'); pbRegRetry(); return; }
   }
@@ -1882,8 +2046,8 @@ function vqDel(uid){ return idb().then(function(db){ return new Promise(function
   try{ var tx=db.transaction('phs','readwrite'); tx.objectStore('phs').delete(IDBKeyRange.bound('vq|'+uid+'|','vq|'+uid+'|￿')); tx.oncomplete=res; tx.onerror=function(){ res(); }; }catch(e){ res(); }
 }); }).catch(function(){}); }
 function spQW(items){
-  var v=items.filter(function(x){ return x.vid; }).length, p=items.length-v, a=[];
-  if(p) a.push(p+' photo'+(p>1?'s':'')); if(v) a.push(v+' video'+(v>1?'s':''));
+  var v=items.filter(function(x){ return x.vid; }).length, r=items.filter(function(x){ return x.root==='REP'; }).length, p=items.length-v-r, a=[];   /* v2.6.9: reports counted as reports */
+  if(r) a.push(r+' report PDF'+(r>1?'s':'')); if(p) a.push(p+' photo'+(p>1?'s':'')); if(v) a.push(v+' video'+(v>1?'s':''));
   return a.join(' and ');
 }
 function spBase_(item){ return spDrop()
@@ -2162,7 +2326,9 @@ function lkMiss_(q){
   if(PROPS.length && pbCodeKnown_(q)){ el.textContent=''; el.removeAttribute('data-miss'); return; }   /* v2.6.7: an inspection the office sent */
   el.setAttribute('data-miss','1'); el.style.color='#374151';
   if(!PROPS.length) pbRegRetry();   /* v2.4 */
-  el.textContent = PROPS.length
+  el.textContent = (PROPS.length && !pbRegFresh && pbRegBusy)
+    ? 'File code '+q+' is not on the list saved on this phone. The latest list is still loading.'   /* v2.6.8 */
+    : PROPS.length
     ? 'No property with file code '+q+' is on the platform list, so nothing can fill in. Type the address and tenant by hand, and ask the office to add '+q+' on the Hub.'
     : (pbRegState==='loading' ? 'The property list is still loading.'
       : 'The property list did not load on this phone, so nothing can fill in. Check that you are signed in to the platform (a dark bar at the top of this page says when you are not) and that you have signal. You can still type the details by hand.');
@@ -2267,16 +2433,18 @@ function makeReport(){
 var repBusy=false;
 function makeReportNow(viewOnly){
   pbLastPdf=null; pbShareWait=false; pbShareMsg_(''); pbShareBtn_('Share / Save PDF');   /* v2.6.2 */
+  pbRepGen++; pbExtraWaitK='';   /* v2.6.9: the written and photos versions made before this are out of date */
   pbViewOnly=!!viewOnly;   /* v2.6.4 */
   var n = counts(cur);
   if(!viewOnly){ cur.done = true; save(); flushSave(); }
   ['sig','sigBy'].forEach(function(k){ if(cur[k]) padLock(k,true); });
   var io = inOut();
-  var h = '<div class="rep-head"><div class="t">'+esc(cur.type)+' Inspection Report <span style="display:inline-block;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;vertical-align:middle;margin-left:8px;background:#2D297D;color:#fff">'+cur.tpl+(cur.tpl>=4?'+':'')+' BED</span></div>'+
+  var h = '<div class="rep-head"><div class="t">'+esc(cur.type)+' Inspection Report<span class="rep-vt w">: written report</span><span class="rep-vt p">: photos</span> <span style="display:inline-block;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;vertical-align:middle;margin-left:8px;background:#2D297D;color:#fff">'+cur.tpl+(cur.tpl>=4?'+':'')+' BED</span></div>'+
     '<div class="s">'+esc(cur.addr)+(cur.code? ' · File '+esc(cur.code):'')+
     (cur.tenant? '<br>Tenant: '+esc(cur.tenant):'')+
     '<br>Inspected '+fmtD(cur.date)+' by '+esc(cur.by)+' · The Property Bureau, Cape Town'+(cur.agentTel? '<br>Agent contact: '+esc(cur.agentTel):'')+'</div></div>'+
     '<div class="rep-body">'+
+    '<div class="rep-vnote w">Written report only. The photos are in a separate PDF.</div>'+   /* v2.6.9 */
     '<div class="rep-kpis">'+
       '<div class="rep-kpi"><div class="n">'+n.set+'</div><div class="l">Checked</div></div>'+
       '<div class="rep-kpi"><div class="n" style="color:var(--green)">'+n.good+'</div><div class="l">Good</div></div>'+
@@ -2331,7 +2499,7 @@ function makeReportNow(viewOnly){
     if(cur.meterE || (M.elec||[]).length){ h += '<div class="rep-item"><span>Electricity meter</span><b>'+esc(cur.meterE||'')+'</b></div>'+meterPh('elec'); }
     if(cur.meterP || (M.pre||[]).length){ h += '<div class="rep-item"><span>Prepaid electricity units</span><b>'+esc(cur.meterP||'')+'</b></div>'+meterPh('pre'); }
     if(cur.meterW || (M.water||[]).length){ h += '<div class="rep-item"><span>Water meter</span><b>'+esc(cur.meterW||'')+'</b></div>'+meterPh('water'); }
-    if((M.keys||[]).length){ h += '<div class="small muted" style="margin:8px 0 4px">Photo of the keys, remotes and tags</div>'+meterPh('keys'); }
+    if((M.keys||[]).length){ h += '<div class="small muted rep-phl" style="margin:8px 0 4px">Photo of the keys, remotes and tags</div>'+meterPh('keys'); }
     if(H.carpet) h += '<div class="rep-item"><span>Carpet cleaning receipt</span><b>'+esc(H.carpet)+'</b></div>';
     if(H.fum) h += '<div class="rep-item"><span>Fumigation receipt</span><b>'+esc(H.fum)+'</b></div>';
     if(H.alarm) h += '<div class="rep-item"><span>Alarm code</span><b>'+esc(H.alarm)+'</b></div>';
@@ -2367,11 +2535,30 @@ function makeReportNow(viewOnly){
       (cur.sigBy? sb(cur.sigBy, esc(cur.by||'Agent')+', The Property Bureau') : '')+
       (cur.sig? sb(cur.sig, esc(cur.tenant||'Tenant')+', tenant') : '')+'</div></div>';
   }
-  h += '<div class="small muted" style="margin-top:6px">Ratings: Good, acceptable with no issue. Fair, wear and tear noted. Poor, damage or a defect. Report generated on site with PB Inspections. E&amp;OE.</div></div>';
+  h += '<div class="small muted" style="margin-top:6px">Ratings: Good, acceptable with no issue. Fair, wear and tear noted. Poor, damage or a defect. Report generated on site with PB Inspections. E&amp;OE.</div>'+pbAnnex_()+'</div>';
   document.getElementById('reportHost').innerHTML = h;
   renderDupBox();
   if(viewOnly){ show('report'); spRepUi(); return; }   /* v2.6.4: view only, nothing filed, office not told */
   show('report'); spRepUi(); spFileReport(pbNoticeBody()); pbSaveRenewal();
+}
+
+/* v2.6.9: the photos only version. Hidden in the full and written reports; shown alone when the photos PDF is made.
+   Every photo in the report, two to a row, named by room, item and rating (meter photos by meter and reading). */
+function pbAnnex_(){
+  var M=cur.mph||{}, out='', any=false;
+  var rate=function(s){ return s==='good'? 'Good' : s==='fair'? 'Fair' : s==='poor'? 'Poor' : s? 'N/A' : 'Not rated'; };
+  var fig=function(p,cap){ var src=phRep(p); if(!src) return ''; any=true; return '<div class="rep-pf"><img src="'+src+'"><div class="cap">'+cap+'</div></div>'; };
+  var hm='';
+  [['elec','Electricity meter',cur.meterE],['pre','Prepaid electricity units',cur.meterP],['water','Water meter',cur.meterW],['keys','Keys, remotes and tags','']].forEach(function(m){
+    (M[m[0]]||[]).forEach(function(p){ hm+=fig(p, esc(m[1])+(m[2]? ': '+esc(m[2]) : '')); });
+  });
+  if(hm) out+='<div class="rep-room"><h3>Handover and readings</h3><div class="rep-pgrid">'+hm+'</div></div>';
+  (cur.rooms||[]).forEach(function(r){
+    var hr='';
+    r.items.forEach(function(i){ (i.photos||[]).forEach(function(p){ hr+=fig(p, esc(i.label)+' &middot; '+rate(i.status)+(i.act? ' &middot; Office' : '')); }); });
+    if(hr) out+='<div class="rep-room"><h3>'+esc(r.name)+'</h3><div class="rep-pgrid">'+hr+'</div></div>';
+  });
+  return '<div class="rep-annex">'+(any? '<div class="rep-vnote p">Photos only. The written report is in a separate PDF.</div>'+out : '')+'</div>';
 }
 
 /* ================= v1.9.7 (29.10.2026): duplicate an outgoing inspection as an incoming one =================
@@ -2429,7 +2616,7 @@ function renderDupBox(){
   box.style.display='block';
   var rt=cur.type==='Routine', hd=rt? '<h2>Do you need an incoming inspection made from this routine?</h2>' : '<h2>Do you need a duplicate outgoing inspection?</h2>';
   /* v2.3 (29.11.2026): not offered while the report PDF is being built; it comes back by itself */
-  if(pbRepPdf.state==='building' && pbRepPdf.insp===cur.id){
+  if((pbRepPdf.state==='building' && pbRepPdf.insp===cur.id) || pbExtraBusy_()){   /* v2.6.9: also while the two extra versions are made */
     box.innerHTML=hd+
       '<div class="small muted">The button to make the incoming inspection appears here as soon as the report PDF is built. Keep the app open and wait; the phone needs its memory for the PDF.</div>';
     return; }
@@ -2454,7 +2641,7 @@ function dupOpen(){
 }
 function dupCreate(){
   if(!cur) return;
-  if(pbRepPdf.state==='building' && pbRepPdf.insp===cur.id){ toast('Wait until the report PDF is built, then try again.'); return; }
+  if((pbRepPdf.state==='building' && pbRepPdf.insp===cur.id) || pbExtraBusy_()){ toast('Wait until the report PDFs are built, then try again.'); return; }
   if(!document.getElementById('dupTen')) return;
   var src=cur;
   var ten=document.getElementById('dupTen').value.trim(), dt=document.getElementById('dupDate').value;

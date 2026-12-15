@@ -286,7 +286,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 12.12.2026b · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 15.12.2026a · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -839,6 +839,21 @@ function resolve(code){
   else { prop=PROPS.find(p=>(p.clientCode||'').toUpperCase()===q); if(prop) tcy=TENCY[prop.currentTenancyCode]; }
   return {prop,tcy};
 }
+/* 15.12.2026 (Paul): the inspection reports and photos filed for this property, in SharePoint.
+   The folder name is made exactly as the inspection app makes it: file code, " - ", address, with the
+   characters SharePoint does not allow replaced by "-". Opens only for people signed in to the office's Microsoft. */
+const PB_SP_MASTER='https://thepropertybureaucpt1.sharepoint.com/Shared%20Documents/Property%20Bureau%20Business%20June%202026/Property%20Bureau%20MASTER%20docs/';
+function pbSpSan_(s){ return String(s||'').replace(/[\\\/:*?"<>|#%&{}~]/g,'-').replace(/\s+/g,' ').trim(); }
+function pbInspFolderUrl_(prop,lib){
+  const name=pbSpSan_((prop.clientCode?prop.clientCode+' - ':'')+(prop.address||''));
+  return PB_SP_MASTER+encodeURIComponent(lib)+(name?'/'+encodeURIComponent(name):'');
+}
+function pbInspFilesPanel_(prop){
+  const a=(lib,label,cls)=>`<a class="btn ${cls} btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(pbInspFolderUrl_(prop,lib))}">${label}</a>`;
+  return `<div class="panel full"><h4>Inspections filed</h4>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${a('Inspection reports','Inspection reports','btn-primary')}${a('Inspection Photos','Inspection photos','btn-ghost')}</div>
+      <div class="note">Inspection reports holds each finished report three ways: the full report with photos, the written report only and the photos only. Reports finished before the update have the full report only. If SharePoint says the folder does not exist, no report has been filed under this address yet: <a target="_blank" rel="noopener" href="${esc(PB_SP_MASTER+'Inspection%20reports')}">open all inspection reports</a>.</div></div>`;
+}
 function openProfile(code){
   const {prop,tcy}=resolve(code);
   if(!prop){ main.innerHTML='<div class="loading">No match for '+esc(code)+'.</div>'; return; }
@@ -883,6 +898,7 @@ function openProfile(code){
       <div class="panel"><h4>Current tenant</h4>${(isCandidate()&&prop.accessLevel!=='inspection'&&!pbTruthy(prop.tenantVisible))?'<div class="muted">Tenant details are not shared yet. Ask the office.</div>':tenHtml}
         <div class="note">Only the current tenant is held. The next tenant becomes /02.</div></div>
       <div class="panel full"><h4>Linked jobs</h4>${jobsHtml}</div>
+      ${isCandidate()?'':pbInspFilesPanel_(prop)}
       ${isCandidate()?'':pbAccessPanel(prop)}
     </div>`;
 }
