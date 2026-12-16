@@ -35,6 +35,8 @@
   @media(max-width:420px){.ren-grid{grid-template-columns:1fr}}
   .wrap{padding:14px;max-width:640px;margin:0 auto}
   .screen{display:none}.screen.on{display:block}
+  /* v2.7.0: while a PDF is being made the report stays laid out off screen if another screen is showing, so pages never come out blank */
+  body[data-pdf] #s-report:not(.on){display:block;position:fixed;left:-10000px;top:0;width:794px}
   h2{font-size:17px;margin:6px 0 10px}
   .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
   label{display:block;font-size:12px;font-weight:700;color:#374151;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.03em}
@@ -422,6 +424,7 @@
     <div class="card" id="savedCard" style="display:none">
       <h2>Saved inspections</h2>
       <div class="small muted" id="savedIntro" style="margin-bottom:4px">Latest first, stored on this phone. Tap View report to see, print or share a finished report (nothing is filed again and the office is not told again). Tap Open or Edit to carry on. Renewal terms also show on the Hub Renewals page.</div>
+      <div class="small" id="cuMsg" style="display:none;margin:0 0 8px;font-weight:600;color:var(--amber)"></div>
       <div id="savedList"></div>
     </div>
     <div class="card" id="spCard">
@@ -432,7 +435,7 @@
         <div class="small muted" style="margin-top:8px">Photos file automatically into MASTER docs &rarr; Inspection Photos, and the finished report PDF into MASTER docs &rarr; Inspection reports, with one folder per property. Each finished report is filed there three ways: the full report with photos, the written report only, and the photos only (each photo named by room, item and rating). Only what you attach to an inspection is filed, never your photo library. Short videos attached to an item file with the photos, after the photos and the report have gone.</div>
       </details>
     </div>
-    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.6.9</b> &middot; 15.12.2026</div>
+    <div class="small muted" style="text-align:center;margin-top:4px">Everything saves on this phone as you tap.<br>With Microsoft connected, photos and the finished report go to SharePoint and the office is told.<br><b>Version 2.7.0</b> &middot; 16.12.2026</div>
   </section>
 
   <!-- ============ INSPECT ============ -->
@@ -562,7 +565,6 @@
     <div class="noprint small" id="repArch" style="margin:0 0 10px;font-weight:600"></div>
     <div class="noprint small" id="repOffice" style="margin:0 0 10px;font-weight:600"></div>
     <div class="noprint small" id="repExtra" style="margin:0 0 10px;font-weight:600"></div>
-    <button class="noprint btn btn-primary btn-sm" id="repExtraBtn" onclick="pbFileExtras_()" style="display:none;margin:0 0 12px">File the written only and photos only PDFs</button>
     <button class="noprint btn btn-primary btn-sm" id="repRetryBtn" onclick="spFileReport(pbNoticeBody())" style="display:none;margin:0 0 12px">Try the report PDF again</button>
     <button class="noprint btn btn-primary btn-sm" id="repConnBtn" onclick="spConnect()" style="display:none;margin:0 0 12px">Connect Microsoft</button>
     <div class="noprint small" id="repRenSync" style="margin:0 0 10px;font-weight:600"></div>
@@ -1146,7 +1148,7 @@ function spRepUi(){
     var rp=(cur && pbRepPdf.insp===cur.id && pbRepPdf.state && !mine)? pbRepPdf : null;
     var rb=document.getElementById('repRetryBtn'); if(rb) rb.style.display=(rp && rp.state==='failed')?'inline-block':'none';
     if(of){
-      if(pbViewOnly && !rp && !mine){ of.style.color='var(--navy)'; of.textContent='Viewing the finished report. Nothing is filed again and the office is not told again. Tap Print or Share / Save PDF.'; }   /* v2.6.4 */
+      if(pbViewOnly && !rp && !mine){ of.style.color='var(--navy)'; of.textContent='Viewing the finished report. The full report is not filed again and the office is not told again. Tap Print or Share / Save PDF.'; }   /* v2.6.4 */
       else if(rp){ of.style.color=(rp.state==='failed')?'var(--red)':'var(--amber)'; of.textContent=rp.msg; }
       else if(!msAccount){ of.style.color='var(--amber)'; of.textContent='Office NOT told yet. This app is not connected to Microsoft, so the report and photos are waiting safely on this phone. Tap Connect Microsoft below; the office is told automatically once the report is filed.'; }
       else if(mine){ of.style.color='var(--amber)'; of.textContent='Filing the report to SharePoint. The office is told automatically once it is there. Keep the app open.'; }
@@ -1314,9 +1316,12 @@ function pbPhSkip(el,list,from,to){
     return keep.indexOf(node)<0;
   };
 }
+var pbPdfRuns=0;
 function pbBuildReportPdf(el){
   pbRepPdfSay('building','Getting '+pbPdfLbl_()+' ready. Keep the app open.');
-  return pbImagesReady(el).then(function(){ return pbBuildReportPdfNow(el,0); });
+  var b=document.body; pbPdfRuns++; b.setAttribute('data-pdf','1');
+  function off(){ if(!--pbPdfRuns) b.removeAttribute('data-pdf'); }
+  return pbImagesReady(el).then(function(){ return pbBuildReportPdfNow(el,0); }).then(function(r){ off(); return r; },function(e){ off(); throw e; });
 }
 function pbBuildReportPdfNow(el,pass){
   pass=pass||0;
@@ -1327,11 +1332,11 @@ function pbBuildReportPdfNow(el,pass){
   var pxPerMm=RW/cwMm, pageCss=Math.floor(chMm*pxPerMm);   /* ≈1143 CSS px per page */
   var pW=el.style.width,pMax=el.style.maxWidth,pMin=el.style.minWidth;
   var sx=window.pageXOffset||0, sy=window.pageYOffset||0;
-  var phs=null;
-  function restore(){ pbPhUnwrap(phs); phs=null; el.style.width=pW; el.style.maxWidth=pMax; el.style.minWidth=pMin; window.scrollTo(sx,sy); }
+  var phs=null, onScr=document.getElementById('s-report').classList.contains('on');   /* v2.7.0: never scroll another screen */
+  function restore(){ pbPhUnwrap(phs); phs=null; el.style.width=pW; el.style.maxWidth=pMax; el.style.minWidth=pMin; if(onScr && document.getElementById('s-report').classList.contains('on')) window.scrollTo(sx,sy); }
   try{
     el.style.width=RW+'px'; el.style.maxWidth=RW+'px'; el.style.minWidth=RW+'px';
-    window.scrollTo(0,0);
+    if(onScr) window.scrollTo(0,0);
     phs=pbPhWrap(el);   /* v2.4 */
     var r=el.getBoundingClientRect();
     var total=Math.max(el.scrollHeight, Math.round(r.height));
@@ -1445,33 +1450,43 @@ function pbShareFallback_(blob,fname){
 }
 function spFileReport(notice){
   if(!cur) return;
-  if(pbRepPdf.state==='building' && pbRepPdf.insp===cur.id) return;
-  if(pbExtraBusy_()){ pbExtraRefile={id:cur.id, notice:notice}; toast('The report is filed as soon as the PDF being made now is finished.'); return; }   /* v2.6.9 */
+  if(pbFullRun && pbFullRun.id===cur.id && pbFullRun.gen===pbRepGen) return;
+  if(pbFullRun || pbExtraBusy_()){ pbExtraRefile={id:cur.id, notice:notice}; toast('The report is filed as soon as the PDF being made now is finished.'); return; }   /* v2.6.9 */
   var el=document.getElementById('reportHost');
-  toast('Filing report PDF to SharePoint…');
-  pbBuildReportPdf(el).then(function(blob){
+  /* v2.7.0: names are taken now, not after the build, and a build the agent has moved on from is dropped, never filed under another inspection */
+  var id=cur.id, gen=pbRepGen, due=cur.xdue, fname=pbPdfName_(), folder=spFolderName();
+  function stale(){ return !cur || cur.id!==id || pbRepGen!==gen; }
+  pbFullRun={id:id,gen:gen};
+  if(!pbCu) toast('Filing report PDF to SharePoint…');
+  return pbBuildReportPdf(el).then(function(blob){
+    if(stale()) throw new Error('stale');
     return blob.slice(0,5).text().then(function(head){
       if(head!=='%PDF-'||blob.size<2000) throw new Error('bad pdf');
-      var fname=pbPdfName_();
-      pbLastPdf={id:cur.id, fname:fname, blob:blob}; pbShareReady_();   /* v2.6.2 */
-      var folder=spFolderName();
+      if(stale()) throw new Error('stale');
+      pbLastPdf={id:id, fname:fname, blob:blob}; pbShareReady_();   /* v2.6.2 */
       return blob.arrayBuffer().then(function(buf){
         /* v1.8.4: a re-finish replaces the unsent copy, so the office gets one report and one notice */
         return qAll().then(function(items){
           var p=Promise.resolve();
           items.forEach(function(x){ if(x.root==='REP' && x.folder===folder && x.fname===fname) p=p.then(function(){ return qDel(x.qid); }); });
           return p;
-        }).then(function(){ return qAdd({root:'REP', folder:folder, fname:fname, buf:buf, mime:'application/pdf', notice:notice||null, insp:cur.id}); });
-      }).then(function(){ pbRepPdfSay('',''); spUi(); spRepUi(); spPump();
+        }).then(function(){ return qAdd({root:'REP', folder:folder, fname:fname, buf:buf, mime:'application/pdf', notice:notice||null, insp:id}); });
+      }).then(function(){ pbDone_(id,due,'F'); pbRepPdfSay('',''); spUi(); spRepUi(); spPump();
         /* v2.6.9: the two extra versions start only once the full report is queued, on their own, so they can never stop it or the office notice */
-        if(!spDrop()) setTimeout(function(){ try{ pbFileExtras_(); }catch(e){} }, 400);
+        if(!pbCu) setTimeout(function(){ try{ pbFileExtras_(); }catch(e){} }, 400);
       });
     });
   }).catch(function(e){
+    if(stale()){ pbRepPdfSay('',''); spRepUi(); return; }   /* still due, so the app makes it again by itself */
     var why=String((e && e.message) || 'unknown').slice(0,60);
     pbRepPdfSay('failed','Could not build the report PDF on this phone ('+why+'), so the office was NOT told. The inspection is saved on this phone. Tap Try the report PDF again, or phone the office.');
     spRepUi();
     toast('Could not build the PDF on this phone, so the office was NOT told.',8000);
+  }).then(function(){
+    pbFullRun=null;
+    var rf=pbExtraRefile; pbExtraRefile=null;
+    if(rf && cur && cur.id===rf.id) return spFileReport(rf.notice);
+    setTimeout(pbCatchUp_, 500);
   });
 }
 /* ===== v2.6.9 (15.12.2026, Paul): three versions of every report =====
@@ -1480,7 +1495,7 @@ function spFileReport(notice){
    Inspection reports folder: "<report name> - Written report.pdf" (every word, no photos) and
    "<report name> - Photos.pdf" (every photo, named by room, item and rating). Neither tells the office,
    and if either cannot be made the full report and the office notice are not affected.
-   Candidate phones file through the Inspection Drop, so they file only the full report, as before. */
+   v2.7.0: candidate phones file all three too, through the Inspection Drop. */
 var pbRepGen=0, pbExtra={insp:null,gen:-1,state:'',W:null,P:null,failed:[],filed:{},msg:''}, pbExtraRefile=null, pbExtraWaitK='';
 function pbExtraLbl_(k){ return k==='P'? 'photos only' : 'written report only'; }
 function pbExtraBtnLbl_(k){ return k==='P'? 'Photos only' : 'Written report only'; }
@@ -1509,7 +1524,8 @@ function pbQPut_(item){
 function pbExtraRun_(kinds,file){
   if(!cur || pbExtraBusy_() || pbShareBusy) return Promise.resolve();
   var el=document.getElementById('reportHost'); if(!el) return Promise.resolve();
-  var id=cur.id, gen=pbRepGen, folder=spFolderName();
+  var id=cur.id, gen=pbRepGen, folder=spFolderName(), due=cur.xdue;
+  if(file && !pbPhList_(cur).length) pbDone_(id,due,'P');
   if(!pbHasPhotos_(el)) kinds=kinds.filter(function(k){ return k!=='P'; });
   if(!kinds.length) return Promise.resolve();
   if(!pbExtraCur_()) pbExtra={insp:id,gen:gen,state:'',W:null,P:null,failed:[],filed:{},msg:''};
@@ -1525,10 +1541,11 @@ function pbExtraRun_(kinds,file){
       return made.then(function(blob){
         if(stale()) throw new Error('stale');
         var fname=pbExtraName_(k); pbExtra[k]={blob:blob,fname:fname};
-        if(!file || pbExtra.filed[k]) return;
+        if(!file) return;
+        if(pbExtra.filed[k]){ pbDone_(id,due,k); return; }
         return blob.arrayBuffer().then(function(buf){
           return pbQPut_({root:'REP', folder:folder, fname:fname, buf:buf, mime:'application/pdf', notice:null, insp:id, extra:k});
-        }).then(function(){ pbExtra.filed[k]=true; try{ spPump(); }catch(e){} });
+        }).then(function(){ pbExtra.filed[k]=true; pbDone_(id,due,k); try{ spPump(); }catch(e){} });
       },function(e){ if(e && e.message==='stale') throw e; pbExtra.failed.push(k); });
     });
   });
@@ -1540,10 +1557,51 @@ function pbExtraRun_(kinds,file){
     if(k && pbExtraCur_() && pbExtra[k]) pbShareMsg_('The '+pbExtraLbl_(k)+' PDF is ready. Tap '+pbExtraBtnLbl_(k)+' again to send, save or print it.','var(--green)');
     else if(k && pbExtraCur_() && pbExtra.failed.indexOf(k)>=0) pbShareMsg_('Could not make the '+pbExtraLbl_(k)+' PDF on this phone. The full report is not affected.','var(--red)');
     var rf=pbExtraRefile; pbExtraRefile=null;
-    if(rf && cur && cur.id===rf.id) spFileReport(rf.notice);
+    if(rf && cur && cur.id===rf.id) return spFileReport(rf.notice);
+    if(!file && !stale()) return pbFileExtras_();   /* v2.7.0: one made to share never holds up the filing */
+    setTimeout(pbCatchUp_, 500);
   });
 }
-function pbFileExtras_(){ if(spDrop()) return; return pbExtraRun_(['W','P'], true); }
+function pbFileExtras_(){
+  var d=cur && cur.done && cur.xdue; if(!d || d.F) return Promise.resolve();
+  return pbExtraRun_(['W','P'].filter(function(k){ return d[k]; }), true);
+}
+/* ===== v2.7.0 (16.12.2026, Paul): the office always gets all three reports =====
+   xdue on a finished inspection holds what is still to be filed: F the full report (only F tells the office),
+   W written only, P photos only. Anything left is made by the app itself while the Home screen is showing,
+   so the agent has no button and no choice. A build dropped half way stays due and is made again. */
+var pbFullRun=null, pbCu='', pbCuTried={};
+function pbDone_(id,due,k){ if(!due) return; delete due[k]; var x=inspCache[id]; if(x && x.xdue===due) inspPut(x).catch(function(){}); }
+function pbPhList_(c){
+  var list=[], M=c.mph||{};
+  c.rooms.forEach(function(r){ r.items.forEach(function(i){ list=list.concat(i.photos||[]); }); });
+  ['elec','pre','water','keys'].forEach(function(m){ list=list.concat(M[m]||[]); });
+  return list;
+}
+function pbHomeOn_(){ return document.getElementById('s-home').classList.contains('on'); }
+function pbCatchUp_(){
+  if(cur || pbCu || repBusy || pbFullRun || pbExtraBusy_() || pbShareBusy || document.hidden || !pbHomeOn_()) return;
+  var x=Object.keys(inspCache).map(function(id){ return inspCache[id]; }).filter(function(o){
+    var d=o && o.done && o.xdue; return d && (d.F||d.W||d.P) && !pbCuTried[o.id]; })[0];
+  if(!x) return;
+  var id=x.id, gen=-1, msg=document.getElementById('cuMsg');
+  function mine(){ return cur===x && pbHomeOn_() && inspCache[id]===x; }
+  function end(){
+    var ok=gen===pbRepGen && mine();
+    pbCu=''; msg.style.display='none';
+    if(!ok) delete pbCuTried[id];   /* the agent moved on: still due, made next time */
+    if(cur===x && pbHomeOn_()){ cur=null; PHC={}; PHR={}; renderSaved(); }
+    setTimeout(pbCatchUp_, 500);
+  }
+  pbCu=id; pbCuTried[id]=1;   /* one go each time the app is opened, so a phone that cannot make one never loops */
+  msg.textContent='Finishing the reports for '+(x.code||x.addr||'the last inspection')+'. Keep the app open.'; msg.style.display='block';
+  normItems(x); handInit(x);
+  phLoad(id).then(function(){ return new Promise(function(res){ phRepPrep(pbPhList_(x), res); }); }).then(function(){
+    if(cur || !pbHomeOn_() || inspCache[id]!==x) return;
+    cur=x; makeReportNow(true,true); gen=pbRepGen;
+    return Promise.resolve(x.xdue.F? spFileReport(pbNoticeBody()) : null).then(function(){ if(gen===pbRepGen && mine()) return pbFileExtras_(); });
+  }).then(end,end);
+}
 function pbShareExtra(k){
   if(!cur) return;
   pbPrintMode=false;
@@ -1557,27 +1615,25 @@ function pbShareExtra(k){
 function pbExtraUi_(items){
   var host=document.getElementById('reportHost'), ph=pbHasPhotos_(host);
   var bp=document.getElementById('repShareP'); if(bp) bp.style.display=ph? '' : 'none';
-  var el=document.getElementById('repExtra'), btn=document.getElementById('repExtraBtn'); if(!el) return;
+  var el=document.getElementById('repExtra'); if(!el) return;
   function draw(list){
     var busy=pbExtraBusy_(), on=pbExtraCur_(), folder=cur? spFolderName() : '';
     var waiting=cur? list.filter(function(x){ return x.root==='REP' && x.extra && x.folder===folder; }).length : 0;
     var filed=on? Object.keys(pbExtra.filed) : [];
-    var want=ph? 2 : 1, t='', col='var(--muted)', show=false;
-    if(busy){ t=pbExtra.msg || 'Making the written report only and photos only PDFs. Keep the app open on this screen.'; col='var(--amber)'; }
+    var want=ph? 2 : 1, t='', col='var(--muted)';
+    if(busy){ t=pbExtra.msg || 'Making the written report only and photos only PDFs. Keep the app open.'; col='var(--amber)'; }
     else if(on && pbExtra.failed.length && pbExtra.failed.some(function(k){ return !pbExtra.filed[k]; }) && (filed.length || !pbViewOnly)){
-      t='The full report is not affected. The '+pbExtra.failed.map(pbExtraLbl_).join(' and ')+' PDF could not be made on this phone.'; col='var(--red)'; show=!spDrop(); }
+      t='The full report is not affected. The '+pbExtra.failed.map(pbExtraLbl_).join(' and ')+' PDF could not be made on this phone. The app tries again by itself.'; col='var(--red)'; }
     else if(waiting){ t='Filing the written report only'+(ph?' and photos only':'')+' PDF'+(ph?'s':'')+' to SharePoint, next to the full report.'; col='var(--amber)'; }
     else if(filed.length>=want){ t='Filed in SharePoint, Inspection reports: the full report, the written report only'+(ph?' and the photos only':'')+'.'; col='var(--green)'; }
-    else if(pbViewOnly && !spDrop() && cur && cur.done){ show=true; }
     el.style.color=col; el.textContent=t; el.style.display=t? 'block' : 'none';
-    if(btn){ btn.style.display=show? 'inline-block' : 'none'; btn.textContent=ph? 'File the written only and photos only PDFs' : 'File the written only PDF'; }
   }
   if(items) draw(items); else qAll().then(draw).catch(function(){ draw([]); });
 }
 window.addEventListener('online', function(){ spPump(); });
 /* v2.6.1: the queue tries again by itself, every 60 seconds while anything is waiting and whenever the app comes back on screen */
-setInterval(function(){ try{ if(!spBusy && msAccount && navigator.onLine && document.visibilityState!=='hidden') qAll().then(function(it){ if(it.length) spPump(); }).catch(function(){}); }catch(e){} }, 60000);
-document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible'){ try{ spPump(); }catch(e){} } });
+setInterval(function(){ try{ if(!spBusy && msAccount && navigator.onLine && document.visibilityState!=='hidden') qAll().then(function(it){ if(it.length) spPump(); }).catch(function(){}); pbCatchUp_(); }catch(e){} }, 60000);
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible'){ try{ spPump(); }catch(e){} setTimeout(pbCatchUp_, 1500); } });
 
 /* ================= State & storage ================= */
 var cur = null;               // current inspection object
@@ -1627,6 +1683,7 @@ function delSaved(id){
   var x=allSaved()[id]||{};
   if(!confirm('Delete '+(x.code? x.code+', ':'')+(x.type||'')+' inspection of '+fmtD(x.date)+(x.tenant? ' ('+x.tenant+')':'')+'?\n\nIt and its photos go from this phone only. Reports and photos already filed in SharePoint stay. This cannot be undone.')) return;
   delete inspCache[id];
+  if(cur && cur.id===id) cur=null;   /* v2.7.0: its reports may be being made */
   if(dirty && dirty.id===id) dirty=null;
   inspDelDb(id).catch(function(){});
   phDelRange(id);
@@ -1668,7 +1725,7 @@ function show(s){
 }
 function goHome(){ pbViewOnly=false; save(); flushSave(); cur=null; PHC={}; PHR={}; homeOpen_=false; renderSaved(); updLastHint(); show('home');
   document.getElementById('topTitle').textContent='Inspections';
-  document.getElementById('topSub').textContent='The Property Bureau — on-site inspection tool'; }
+  document.getElementById('topSub').textContent='The Property Bureau — on-site inspection tool'; setTimeout(pbCatchUp_, 500); }
 function backToInspect(){ pbViewOnly=false; show('inspect'); stepApply(); }
 
 /* ================= New inspection ================= */
@@ -1723,9 +1780,7 @@ var pbViewOnly=false;
 function viewReport(id){ var x = allSaved()[id]; if(!x){toast('Could not load');return;}
   normItems(x); handInit(x); phLoad(x.id).then(function(){
     cur=x; openInspect();
-    var c=cur, list=[];
-    c.rooms.forEach(function(r){ r.items.forEach(function(i){ list=list.concat(i.photos||[]); }); });
-    var Mx=c.mph||{}; ['elec','pre','water','keys'].forEach(function(m){ list=list.concat(Mx[m]||[]); });
+    var c=cur, list=pbPhList_(c);
     if(repBusy) return;
     repBusy=true; toast('Opening the report...');
     phRepPrep(list, function(){ repBusy=false; if(cur===c) makeReportNow(true); });
@@ -2431,12 +2486,13 @@ function makeReport(){
   phRepPrep(list, function(){ repBusy=false; if(cur===c) makeReportNow(); });
 }
 var repBusy=false;
-function makeReportNow(viewOnly){
+function makeReportNow(viewOnly,quiet){   /* quiet: v2.7.0, made behind the Home screen */
   pbLastPdf=null; pbShareWait=false; pbShareMsg_(''); pbShareBtn_('Share / Save PDF');   /* v2.6.2 */
   pbRepGen++; pbExtraWaitK='';   /* v2.6.9: the written and photos versions made before this are out of date */
   pbViewOnly=!!viewOnly;   /* v2.6.4 */
   var n = counts(cur);
-  if(!viewOnly){ cur.done = true; save(); flushSave(); }
+  if(!viewOnly){ cur.done = true; cur.xdue={F:1,W:1,P:1}; save(); flushSave(); }
+  else if(cur.done && !cur.xdue) cur.xdue={W:1,P:1};   /* finished before v2.7.0: the two extra versions are filed when it is viewed */
   ['sig','sigBy'].forEach(function(k){ if(cur[k]) padLock(k,true); });
   var io = inOut();
   var h = '<div class="rep-head"><div class="t">'+esc(cur.type)+' Inspection Report<span class="rep-vt w">: written report</span><span class="rep-vt p">: photos</span> <span style="display:inline-block;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;vertical-align:middle;margin-left:8px;background:#2D297D;color:#fff">'+cur.tpl+(cur.tpl>=4?'+':'')+' BED</span></div>'+
@@ -2538,7 +2594,9 @@ function makeReportNow(viewOnly){
   h += '<div class="small muted" style="margin-top:6px">Ratings: Good, acceptable with no issue. Fair, wear and tear noted. Poor, damage or a defect. Report generated on site with PB Inspections. E&amp;OE.</div>'+pbAnnex_()+'</div>';
   document.getElementById('reportHost').innerHTML = h;
   renderDupBox();
-  if(viewOnly){ show('report'); spRepUi(); return; }   /* v2.6.4: view only, nothing filed, office not told */
+  if(quiet) return;
+  if(viewOnly){ show('report');   /* v2.6.4: view only, the office is not told again. v2.7.0: anything never filed is filed now */
+    if(cur.done && cur.xdue.F){ pbViewOnly=false; spRepUi(); spFileReport(pbNoticeBody()); } else { spRepUi(); pbFileExtras_(); } return; }
   show('report'); spRepUi(); spFileReport(pbNoticeBody()); pbSaveRenewal();
 }
 
@@ -2964,7 +3022,7 @@ function byPrefill_(){
 
 /* ================= Init ================= */
 document.getElementById('fDate').value = new Date().toISOString().slice(0,10);
-applyPrefill(); byPrefill_(); topH_(); inspBoot(); loadRegistry(); sigInit(); spInit();
+applyPrefill(); byPrefill_(); topH_(); inspBoot().then(function(){ setTimeout(pbCatchUp_, 3000); }); loadRegistry(); sigInit(); spInit();
 /* v1.9.0: offline. sw.js keeps this page and its four libraries on the phone so the app opens with no signal */
 if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){} }
 
