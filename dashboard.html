@@ -465,8 +465,11 @@ function pbRkTicket_(){ var a=new Uint8Array(24); crypto.getRandomValues(a); ret
 var PB_RK_PUBLIC=['checkEmail','login','setPassword','logout','forgotPassword','resetPassword','collect','readKey'];
 var pbRkAsk_={};
 function pbRkWrap_(of){
-  function store(k,v){ try{ if(v==null) sessionStorage.removeItem(k); else sessionStorage.setItem(k,v); }catch(e){} }
-  function load(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  /* 14.12.2026 (speed): the read key is kept for the whole browser, not one tab, so a new tab or a browser opened again
+     uses it while it lasts instead of two more trips to Google. It is tied to this session (t) and ends with it. */
+  function box(k){ return k==='pb_rk'? localStorage : sessionStorage; }
+  function store(k,v){ try{ if(v==null) box(k).removeItem(k); else box(k).setItem(k,v); }catch(e){} }
+  function load(k){ try{ return box(k).getItem(k); }catch(e){ return null; } }
   function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
   function json(o){ return new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}}); }
   async function ask(sid){ var ticket=pbRkTicket_();
@@ -744,7 +747,7 @@ function saveSession(email, displayName, role, sid) {
 async function doLogout() {
   try{ await pbSignOut_(GAS_TOKEN || pbSid_()); }catch(e){}   // N12: waits for the answer
   localStorage.removeItem('pb_session');
-  try{ sessionStorage.removeItem('pb_rk'); sessionStorage.removeItem('pb_rk_old'); }catch(e){}
+  try{ sessionStorage.removeItem('pb_rk'); sessionStorage.removeItem('pb_rk_old'); localStorage.removeItem('pb_rk'); }catch(e){}
   location.reload();
 }
 
