@@ -129,13 +129,7 @@
         <button class="btn btn-secondary btn-small" onclick="copyText(GOOGLE_LINK,this)">Copy</button>
         <a class="btn btn-secondary btn-small" href="https://g.page/r/CdgkV20WXitZEBM/review" target="_blank" rel="noopener" style="text-decoration:none">Open</a>
       </div>
-      <div class="linkrow">
-        <span class="tag">Trustpilot</span>
-        <code id="link-tp">https://www.trustpilot.com/evaluate/propertybureau.co.za</code>
-        <button class="btn btn-secondary btn-small" onclick="copyText(TP_LINK,this)">Copy</button>
-        <a class="btn btn-secondary btn-small" href="https://www.trustpilot.com/evaluate/propertybureau.co.za" target="_blank" rel="noopener" style="text-decoration:none">Open</a>
-      </div>
-      <div class="hint">Google is the priority. Trustpilot needs two reviews in total, not fifty.</div>
+      <div class="hint">Google is where we want every review. Trustpilot is no longer used (20.12.2026).</div>
     </div>
   </div>
 
@@ -164,11 +158,10 @@
           <label>Job ID (optional)</label>
           <input type="text" id="f-job" placeholder="PB-20260626-7029" autocomplete="off"/>
         </div>
-        <div class="field">
+        <div class="field" style="display:none">
           <label>Platform</label>
           <select id="f-platform">
             <option value="Google">Google</option>
-            <option value="Trustpilot">Trustpilot</option>
           </select>
         </div>
       </div>
@@ -177,7 +170,7 @@
   </div>
 
   <div class="card">
-    <div class="card-header">The four moments</div>
+    <div class="card-header">When to ask</div>
     <div class="card-body" id="moments"></div>
   </div>
 
@@ -503,9 +496,8 @@ var MOMENTS = [
     title: '1. Lease renewal or fast placement',
     when: 'Ask 24 hours after the renewal is signed, or after the new tenant moves in on time. Never during the negotiation.',
     body: function(n, p) {
-      return 'Hi ' + n + ', glad to see ' + p + ' secured for another strong term with zero vacancy lag. ' +
-        'Managing renewals smoothly is our priority. If you’ve been happy with how we’ve protected your asset this year, ' +
-        'a quick Google review helps other local landlords find us: ';
+      return 'Hi ' + n + ', the lease at ' + p + ' is settled for another term. Thank you for trusting us with it. ' +
+        'If you have been happy with how we look after it, a quick Google review helps other landlords find us: ';
     }
   },
   {
@@ -592,6 +584,26 @@ function refreshPreviews() {
   document.getElementById(id).addEventListener('input', refreshPreviews);
   document.getElementById(id).addEventListener('change', refreshPreviews);
 });
+
+// 20.12.2026: the Jobs page sends staff here when a job is first marked Complete, with ?moment=4&who=Tenant&prop=&first=&job=.
+// The fields fill in and the right message is highlighted. Nothing is sent: a person still copies the message and sends it.
+function pbPrefill_() {
+  var q;
+  try { q = new URLSearchParams(location.search); } catch (e) { return; }
+  if (!q.has('moment')) return;
+  var set = function(id, v) { var el = document.getElementById(id); if (el && v) el.value = v; };
+  set('f-name', q.get('first')); set('f-prop', q.get('prop')); set('f-job', q.get('job'));
+  var who = q.get('who'); if (who === 'Tenant' || who === 'Landlord') set('f-role', who);
+  refreshPreviews();
+  var i = parseInt(q.get('moment'), 10) - 1;
+  var box = document.getElementById('msg-' + i);
+  if (box && box.parentNode) {
+    box.parentNode.style.outline = '3px solid #2D297D';
+    box.parentNode.style.borderRadius = '8px';
+    setTimeout(function(){ box.parentNode.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300);
+  }
+}
+setTimeout(pbPrefill_, 0);
 
 // CLIPBOARD: works on http as well as https
 function copyText(text, btn) {
@@ -808,6 +820,6 @@ async function markReceived(reviewId, btn) {
 
 renderMoments();
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Reviews · build 10.12.2026a</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Reviews · build 20.12.2026a</div>
 </body>
 </html>

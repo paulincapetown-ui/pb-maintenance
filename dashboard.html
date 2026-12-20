@@ -958,6 +958,15 @@ function fmtDate(s){
   if(isNaN(d)) return esc(s);
   return d.toLocaleDateString('en-ZA',{day:'2-digit',month:'short',year:'numeric'});
 }
+// 20.12.2026: date boxes in Edit job need yyyy-mm-dd. The sheet hands back full date strings, which left the boxes empty and a save then wiped the dates.
+function pbYmd_(s){
+  if(!s) return '';
+  const t=String(s).trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const d=new Date(t);
+  if(isNaN(d)) return '';
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
 function fmtDateTime(s){ if(!s) return '—'; try{ return new Date(s).toLocaleString('en-ZA',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) }catch(e){ return s } }
 function isOverdue(j){
   if(!j.estCompletionDate||j.status==='Complete') return false;
@@ -1163,8 +1172,10 @@ function renderDetail(job, editing){
     if(editing){
       if(type==='select') return `<div class="detail-field"><label>${label}</label><select name="${name}"><option ${v==='Logged'?'selected':''}>Logged</option><option ${v==='In Progress'?'selected':''}>In Progress</option><option ${v==='Awaiting Parts'?'selected':''}>Awaiting Parts</option><option ${v==='Complete'?'selected':''}>Complete</option></select></div>`;
       if(type==='textarea') return `<div class="detail-field"><label>${label}</label><textarea name="${name}">${esc(v||'')}</textarea></div>`;
+      if(type==='date') return `<div class="detail-field"><label>${label}</label><input type="date" name="${name}" value="${esc(pbYmd_(v))}"/></div>`;
       return `<div class="detail-field"><label>${label}</label><input type="${type||'text'}" name="${name}" value="${esc(v||'')}"/></div>`;
     }
+    if(type==='date') return `<div class="detail-field"><label>${label}</label><div class="val">${v?fmtDate(v):'—'}</div></div>`;
     return `<div class="detail-field"><label>${label}</label><div class="val">${val(v)}</div></div>`;
   }
 
@@ -1280,6 +1291,7 @@ async function saveEdit(){
   inputs.forEach(inp=>{ updates[inp.name]=inp.value });
   if(saveBtn){ saveBtn.textContent='Saving\u2026'; saveBtn.disabled=true; }
   const fresh = allJobs.find(j=>j.id===job.id) || job;
+  const pbWasDone = String(fresh.status||job.status||'')==='Complete';   /* 20.12.2026 review prompt */
   const seen = job.updatedAt || fresh.updatedAt; if(seen){ updates.expectUpdatedAt=String(seen); updates.ticket=pbRkTicket_(); }   /* A8 */
   let res = await pbSaveCheck_(updates, { get:'getJobs', list:'jobs', test:pbChkUpd_('id', job.id, fresh.updatedAt, { status:updates.status }) });
   if(updates.ticket && ['saved','notsaved','unknown'].indexOf(res.state)>-1 && await pbConflict_(updates.ticket)) res={state:'notsaved',why:'conflict'};   /* A8 */
@@ -1297,6 +1309,23 @@ async function saveEdit(){
   }
   updateStats(); renderTable();
   if(res.state==='saved'){ pbSay_(''); showToast('Job updated'); } else pbSay_(pbSaveMsgA8_(res),'warn');
+  if(res.state==='saved' && !pbWasDone && updates.status==='Complete' && currentJob===job) pbReviewPrompt_(job);   /* 20.12.2026 */
+}
+
+// 20.12.2026: when a job is first marked Complete, offer the review ask. Nothing is sent: the button opens the Reviews page
+// with the message filled in, and a person copies it and sends it themselves.
+function pbReviewPrompt_(job){
+  const inner=document.getElementById('detail-inner'); if(!inner) return;
+  const first=String(job.tenantName||'').trim().split(/[\s,]+/)[0]||'';
+  const code=String(job.clientCode||'').trim()||String(job.property||'').trim();
+  const url='./reviews.html?moment=4&who=Tenant&prop='+encodeURIComponent(code)+'&first='+encodeURIComponent(first)+'&job='+encodeURIComponent(job.id||'');
+  const box=document.createElement('div');
+  box.className='pb-review-prompt';
+  box.style.cssText='margin:0 0 16px;padding:14px 16px;border:1px solid #d9dce6;border-left:4px solid #2D297D;border-radius:8px;background:#f6f7fb;color:#182048;font-size:15px';
+  box.innerHTML='<strong>Job done. Ask the tenant for a Google review?</strong><div style="margin:6px 0 10px">Only once the tenant has confirmed it is working, and never if they are in arrears, in a dispute or mid complaint.</div>'+
+    '<a class="btn btn-primary" style="text-decoration:none;display:inline-block" href="'+esc(url)+'">Open the review message</a> '+
+    '<button class="btn" type="button" onclick="this.closest(\'.pb-review-prompt\').remove()">Not now</button>';
+  inner.insertBefore(box, inner.firstChild);
 }
 
 function cancelEdit(){
@@ -1575,6 +1604,6 @@ document.addEventListener('visibilitychange', function() {
   }
 });
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 10.12.2026a</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 20.12.2026a</div>
 </body>
 </html>
