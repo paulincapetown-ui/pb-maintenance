@@ -257,6 +257,21 @@
   .ppx-hero h1{font-size:30px;line-height:1.2;margin:6px 0 12px;overflow-wrap:anywhere}
   .ppx-hero .pp-code{color:#fff;opacity:.85}
   .ppx-hero .pp-tags{justify-content:flex-start}
+  .ppx-hero{position:relative;overflow:hidden}
+  .ppx-hero>.in{position:relative}
+  .ppx-hero.pic{min-height:400px;display:flex;flex-direction:column;justify-content:flex-end;background:#182048}
+  .ppx-hero.pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+  .ppx-hero.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,32,72,0) 30%,rgba(24,32,72,.88));pointer-events:none}
+  .ppx-hero.pic>.in{z-index:1;pointer-events:none}
+  .ppx-gal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .ppx-gal:empty{display:none}
+  .ppx-gal button{border:0;padding:0;background:#e6e8ef;border-radius:12px;overflow:hidden;aspect-ratio:4/3;cursor:zoom-in}
+  .ppx-gal img{display:block;width:100%;height:100%;object-fit:cover}
+  .ppx-gal .none{grid-column:1/-1;border:1px dashed #8a90a0;border-radius:12px;padding:14px 16px;color:var(--muted);font-size:13.5px}
+  .ppx-big{border:0;border-radius:14px;padding:12px;background:#fff;max-width:min(1140px,calc(100vw - 24px));max-height:calc(100vh - 24px);margin:auto}
+  .ppx-big::backdrop{background:rgba(24,32,72,.8)}
+  .ppx-big img{display:block;max-width:100%;max-height:calc(100vh - 110px);margin:0 auto;border-radius:8px}
+  .ppx-big .f{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px}
   .ppx-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
   .ppx-facts>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow-wrap:anywhere}
   .ppx-facts b{display:block;font-size:18px;line-height:1.3}
@@ -292,7 +307,7 @@
   .ppx-dlg .box{border:1px solid var(--line);border-left:7px solid var(--c);border-radius:10px;padding:12px;margin-top:12px}
   .ppx-dlg input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0 9px}
   @media(max-width:880px){.ppx-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.ppx-grid{grid-template-columns:minmax(0,1fr)}}
-  @media(max-width:640px){.ppx-hero{padding:22px 18px;border-radius:14px}.ppx-hero h1{font-size:23px}.ppx-docs{grid-template-columns:minmax(0,1fr)}.ppx-tl{grid-template-columns:minmax(0,1fr);gap:0}}
+  @media(max-width:640px){.ppx-hero.pic{min-height:250px}.ppx-gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.ppx-gal button{flex:0 0 44%;scroll-snap-align:start}.ppx-gal .none{flex:1}.ppx-hero{padding:22px 18px;border-radius:14px}.ppx-hero h1{font-size:23px}.ppx-docs{grid-template-columns:minmax(0,1fr)}.ppx-tl{grid-template-columns:minmax(0,1fr);gap:0}}
 </style>
 </head>
 <body>
@@ -329,7 +344,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 24.12.2026e · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 24.12.2026f · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -967,6 +982,36 @@ async function ppxLoad_(){
   if(d&&d.success&&Array.isArray(d.handymen)&&Array.isArray(d.points)&&Array.isArray(d.staff)){ PPX=d; PPX_FAIL=false; } else if(!PPX) PPX_FAIL=true;
   ppxFill_();
 }
+/* 24.12.2026 Advertising photos. They come from the office only backend action, never from this public site's files.
+   An older backend, or a failed read, simply leaves the page as it was without photos. */
+let PPX_PICS={};
+async function ppxPhotos_(code){
+  let l=PPX_PICS[code];
+  if(!l){
+    let d=null; try{ d=await api('getPropertyPhotos',{code}); }catch(e){ d=null; }
+    if(!d||!d.success||!Array.isArray(d.photos)) return;
+    l=d.photos.filter(x=>typeof x==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(x));
+    if(l.length){ const k=Object.keys(PPX_PICS); if(k.length>15) delete PPX_PICS[k[0]]; PPX_PICS[code]=l; }
+  }
+  const root=document.getElementById('ppx'), hero=document.getElementById('ppx-hero'), gal=document.getElementById('ppx-gal');
+  if(!root||root.dataset.code!==code||!hero||!gal||hero.classList.contains('pic')) return;
+  if(!l.length){ gal.innerHTML='<div class="none">No photo yet</div>'; return; }
+  const im=document.createElement('img'); im.src=l[0]; im.alt='Main photo of the property. Click to enlarge'; im.tabIndex=0; im.setAttribute('role','button');
+  im.onclick=()=>ppxBig_(code,0); im.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); ppxBig_(code,0); } };
+  hero.prepend(im); hero.classList.add('pic');
+  l.slice(1).forEach((x,i)=>{ const b=document.createElement('button'), p=document.createElement('img'); b.type='button'; b.setAttribute('aria-label','Enlarge photo '+(i+2)); p.src=x; p.alt=''; b.onclick=()=>ppxBig_(code,i+1); b.append(p); gal.append(b); });
+}
+function ppxBig_(code,i){
+  const l=PPX_PICS[code]; if(!l) return;
+  let d=document.getElementById('ppx-big'); if(d) d.remove();
+  d=document.createElement('dialog'); d.id='ppx-big'; d.className='ppx-big'; d.setAttribute('aria-label','Property photo');
+  d.innerHTML='<img alt=""><div class="f"><button class="btn btn-ghost btn-sm">Back</button><span class="muted"></span><button class="btn btn-ghost btn-sm">Next</button><button class="btn btn-primary btn-sm">Close</button></div>';
+  const [bk,nx,cl]=d.querySelectorAll('button'), go=n=>{ i=(i+n+l.length)%l.length; d.querySelector('img').src=l[i]; d.querySelector('span').textContent=(i+1)+' of '+l.length; };
+  bk.onclick=()=>go(-1); nx.onclick=()=>go(1); cl.onclick=()=>d.close(); d.onclose=()=>d.remove();
+  d.onclick=e=>{ if(e.target===d) d.close(); }; d.onkeydown=e=>{ if(e.key==='ArrowLeft') go(-1); if(e.key==='ArrowRight') go(1); };
+  if(l.length<2) bk.hidden=nx.hidden=true;
+  document.body.appendChild(d); go(0); d.showModal(); cl.focus();
+}
 async function ppxGive_(sel,key,code){
   const who=sel.value, nm=who==='none'?'':(ppxPeople_().find(x=>x.key===who)||{}).name; sel.disabled=true; PPX_SEQ++; pbSay_('Saving...','busy');
   const res=await pbSaveCheck_({action:'setPointOwner',pointKey:key,clientCode:code,who},{get:'getPropertyPage',params:{code},list:'points',test:l=>l.find(p=>p.pointKey===key&&p.who===who&&(p.whoName||'')===nm)});
@@ -1035,8 +1080,9 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
   PPX_SHOW='';
   main.innerHTML=`<div class="ppx" id="ppx" data-code="${esc(code)}">
     <span class="back" onclick="showList()">← All properties</span>
-    <div class="ppx-hero"><div class="pp-code">${esc(code)}</div><h1>${esc(prop.address)}</h1>
-      <div class="pp-tags">${ended?'<span class="tag ended">ENDED</span>':''}<span class="tag portfolio">PORTFOLIO · ${esc(prop.portfolio)} ${esc(prop.portfolioLabel)}</span>${agentTag}</div></div>
+    <div class="ppx-hero" id="ppx-hero"><div class="in"><div class="pp-code">${esc(code)}</div><h1>${esc(prop.address)}</h1>
+      <div class="pp-tags">${ended?'<span class="tag ended">ENDED</span>':''}<span class="tag portfolio">PORTFOLIO · ${esc(prop.portfolio)} ${esc(prop.portfolioLabel)}</span>${agentTag}</div></div></div>
+    <div class="ppx-gal" id="ppx-gal"></div>
     ${ended?`<div class="note" style="font-style:normal;margin-bottom:12px">${esc(String(prop.notes).split('\n')[0])}</div>`:''}
     <div class="ppx-facts">
       <div><span>Tenant</span><b>${esc((tenant&&tenant.name)||(tcy?'Name not on file':'No current tenant'))}</b></div>
@@ -1072,7 +1118,7 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
       <div class="panel"><h4>History</h4>${ppxHistory_(prop,tcy)}</div>
     </div></div>
     <div class="grid">${pbAccessPanel(prop)}</div></div>`;
-  ppxLoad_();
+  ppxLoad_(); ppxPhotos_(code);
 }
 
 function openProfile(code){
