@@ -250,6 +250,49 @@
     .form{padding:16px 14px}
     .form .row{flex-direction:column;gap:0}
   }
+  /* ── Property page (24.12.2026) ── */
+  .ppx{--c:#8a90a0}
+  .ppx [data-w=ra],.ppx-dlg [data-w=ra]{--c:#0F766E}.ppx [data-w=rq]{--c:#B4236A}.ppx [data-w=t]{--c:#1D6FB8}.ppx [data-w=h1],.ppx-dlg [data-w=h1]{--c:#7A5230}.ppx [data-w=h2],.ppx-dlg [data-w=h2]{--c:#5B6B1F}.ppx [data-w=p]{--c:#2D297D}
+  .ppx-hero{background:linear-gradient(120deg,#182048,#2D297D);color:#fff;border-radius:18px;padding:34px 28px 26px;margin:10px 0 14px}
+  .ppx-hero h1{font-size:30px;line-height:1.2;margin:6px 0 12px;overflow-wrap:anywhere}
+  .ppx-hero .pp-code{color:#fff;opacity:.85}
+  .ppx-hero .pp-tags{justify-content:flex-start}
+  .ppx-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+  .ppx-facts>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow-wrap:anywhere}
+  .ppx-facts b{display:block;font-size:18px;line-height:1.3}
+  .ppx-facts span{font-size:12px;color:var(--muted)}
+  .ppx-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .ppx-row .btn{text-decoration:none}
+  .ppx-pill{border:2px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:7px 14px;font:600 13px/1.2 inherit;font-family:inherit;cursor:pointer}
+  .ppx-pill[aria-pressed=true]{background:var(--c);color:#fff}
+  .ppx-pill.set{border:2px dashed #8a90a0;color:var(--ink)}
+  .ppx-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+  .ppx-grid>div{display:grid;gap:16px;min-width:0}
+  .ppx-pt{border:1px solid var(--line);border-left:7px solid var(--c);border-radius:10px;padding:11px 13px;margin-top:10px;transition:opacity .15s}
+  .ppx-pt .t{font-weight:600;overflow-wrap:anywhere}
+  .ppx-pt .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .ppx-pt .f{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:9px;font-size:13px}
+  .ppx-pt select{font:inherit;font-size:13px;padding:6px 8px;border:2px solid var(--c);border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+  .ppx-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+  .ppx-dot.r{background:var(--red)}.ppx-dot.a{background:#d97706}.ppx-dot.g{background:var(--green)}
+  .ppx-dim{opacity:.22}
+  .ppx-docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+  .ppx-docs a{display:block;border:1px solid var(--line);border-radius:10px;padding:12px 13px;color:var(--ink);text-decoration:none}
+  .ppx-docs a.all{border:0;padding:5px 2px 0;font-size:12px;color:var(--muted);text-decoration:underline}
+  .ppx-docs a:hover{border-color:var(--navy-soft)}
+  .ppx-docs b{display:block}.ppx-docs span{font-size:12px;color:var(--muted)}
+  .ppx dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin-top:8px}
+  .ppx dt{color:var(--muted)}.ppx dd{font-weight:600;overflow-wrap:anywhere}
+  .ppx-tl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .ppx-tl>span:first-child{color:var(--muted);font-size:12.5px}
+  .ppx-tl div{overflow-wrap:anywhere}
+  .ppx details summary{cursor:pointer;font-weight:600;margin-top:10px}
+  .ppx-dlg{border:0;border-radius:16px;padding:22px;width:min(460px,calc(100vw - 32px));margin:auto;color:var(--ink)}
+  .ppx-dlg::backdrop{background:rgba(24,32,72,.5)}
+  .ppx-dlg .box{border:1px solid var(--line);border-left:7px solid var(--c);border-radius:10px;padding:12px;margin-top:12px}
+  .ppx-dlg input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0 9px}
+  @media(max-width:880px){.ppx-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.ppx-grid{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:640px){.ppx-hero{padding:22px 18px;border-radius:14px}.ppx-hero h1{font-size:23px}.ppx-docs{grid-template-columns:minmax(0,1fr)}.ppx-tl{grid-template-columns:minmax(0,1fr);gap:0}}
 </style>
 </head>
 <body>
@@ -286,7 +329,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 22.12.2026a · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 24.12.2026d · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -871,6 +914,165 @@ function pbInspFilesPanel_(prop){
       <div style="display:flex;gap:8px;flex-wrap:wrap">${a('Inspection reports','Inspection reports','btn-primary')}${a('Inspection Photos','Inspection photos','btn-ghost')}</div>
       <div class="note">Inspection reports holds each finished report three ways: the full report with photos, the written report only and the photos only. Reports finished before the update have the full report only. If SharePoint says the folder does not exist, no report has been filed under this address yet: <a target="_blank" rel="noopener" href="${esc(PB_SP_MASTER+'Inspection%20reports')}">open all inspection reports</a>.</div></div>`;
 }
+/* ── Property page (24.12.2026) ─────────────────────────────────
+   One visual page per property for the office. Candidates keep the plain page in openProfile.
+   Everything shown comes from the lists already loaded; only the handymen and who each point was given to
+   come from getPropertyPage. If that cannot be read, the page still works without the colours. */
+let PPX=null, PPX_SHOW='', PPX_SEQ=0, PPX_FAIL=false;
+function ppxD_(v){ const y=pbYmd(v); return y?y.slice(8,10)+'.'+y.slice(5,7)+'.'+y.slice(0,4):''; }
+function ppxMine_(arr,code){ const c=pbJobCode_(code); return c?arr.filter(x=>pbJobCode_(x.clientCode)===c):[]; }
+function ppxOpen_(x){ return String(x.status||'').toLowerCase()!=='done'; }
+function ppxPeople_(){ return PPX?PPX.staff.concat(PPX.handymen):[]; }
+function ppxGiven_(key){ const g=PPX&&PPX.points.find(p=>p.pointKey===key); return g&&g.who&&g.who!=='none'?g:null; }
+function ppxPoints_(code){
+  const tn=pbTodayN_(), out=[], days=v=>{ const y=pbYmd(v); return y?pbDayNum(y)-tn:null; };
+  const add=(kind,id,c,t,s,go,word)=>out.push({key:id?kind+':'+id:'',c,t,s,go,word});
+  ppxMine_(UA,code).filter(ppxOpen_).forEach(a=>{ const g=pbUaAge_(a);
+    add('UA',a.actionId,g>=7?'r':g>=3?'a':'g',a.issue||'Urgent action',['Urgent action',a.whoToCall?'call '+a.whoToCall:'',a.dateFlagged?'flagged '+ppxD_(a.dateFlagged):''],`editUA('${escJs(a.actionId)}')`,'Open'); });
+  ppxMine_(JOBS,code).filter(j=>String(j.status||'').toLowerCase().indexOf('complete')<0).forEach(j=>{ const d=days(j.estCompletionDate);
+    add('JOB',j.id,d!==null&&d<0?'r':'a',j.issueDescription||j.taskRequired||'Repair',['Repair',j.status,j.contractorName?'with '+j.contractorName:'',d===null?'':(d<0?'was due ':'due ')+ppxD_(j.estCompletionDate)],"location.href='./dashboard.html'",'Open Jobs'); });
+  ppxMine_(INS,code).filter(ppxOpen_).forEach(i=>{ const d=days(i.dueDate);
+    add('INS',i.inspectionId,d!==null&&d<0?'r':'a','Inspection',[i.inspectionStatus,d===null?'no date set':(d<0?'was due ':'due ')+ppxD_(i.dueDate)],`editInspection('${escJs(i.inspectionId)}')`,'Open'); });
+  ppxMine_(REN,code).filter(ppxOpen_).forEach(r=>{ const d=days(r.leaseEnd), ok=String(r.renewalStatus||'')==='Renewed';
+    add('REN',r.renewalId,ok||d===null||d>30?'g':d<0?'r':'a','Lease renewal',[r.renewalStatus,d===null?'no end date':(d<0?'lease ended ':'lease ends ')+ppxD_(r.leaseEnd)],`editRenewal('${escJs(r.renewalId)}')`,'Open'); });
+  const o={r:0,a:1,g:2}; return out.sort((a,b)=>o[a.c]-o[b.c]);
+}
+function ppxPointsHtml_(code){
+  const pts=ppxPoints_(code), canKey=k=>/^(UA|JOB|INS|REN):[A-Za-z0-9][A-Za-z0-9_.\/\-]{0,70}$/.test(k);
+  if(!pts.length) return '<div class="muted" style="margin-top:8px">Nothing open on this property.</div>';
+  return pts.map(p=>{
+    const g=ppxGiven_(p.key), now=g&&ppxPeople_().find(x=>x.key===g.who), left=!!g&&(!now||now.name!==g.whoName), w=g?(left?'left':g.who):'';   // left = held by a handyman who has since been swapped out
+    const opts=ppxPeople_().filter(x=>x.newWork!=='no'||x.key===w).map(x=>`<option value="${esc(x.key)}"${x.key===w?' selected':''}>${esc(x.name)}</option>`).join('');
+    return `<div class="ppx-pt" data-w="${esc(w)}"><div class="t"><span class="ppx-dot ${p.c}"></span>${esc(p.t)}</div><div class="s">${p.s.filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="f">${PPX&&canKey(p.key)?`<label>Give to <select onchange="ppxGive_(this,'${escJs(p.key)}','${escJs(code)}')">${left?`<option value="left" selected disabled>${esc(g.whoName||'Someone else')} (swapped out)</option>`:''}<option value="none">Nobody yet</option>${opts}</select></label>`:''}<button class="btn btn-ghost btn-sm" onclick="${p.go}">${p.word}</button></div></div>`; }).join('');
+}
+function ppxPeopleHtml_(){
+  if(!PPX) return PPX_FAIL?'<span class="muted">Names and colours could not be loaded just now. Everything else on this page is live.</span>':'<span class="muted">Loading names and colours...</span>';
+  const pill=(k,n)=>`<button class="ppx-pill" data-w="${esc(k)}" aria-pressed="${PPX_SHOW===k}" onclick="ppxShow_('${escJs(k)}')">${esc(n)}</button>`;
+  return '<b>Show:</b>'+pill('','Everyone')+ppxPeople_().map(x=>pill(x.key,x.name)).join('')+(isAdmin()?'<button class="ppx-pill set" onclick="ppxHandymen_()">Change handymen</button>':'');
+}
+function ppxDim_(){ document.querySelectorAll('.ppx .ppx-pt').forEach(e=>e.classList.toggle('ppx-dim',!!PPX_SHOW&&e.dataset.w!==PPX_SHOW)); }
+function ppxShow_(k){ PPX_SHOW=PPX_SHOW===k?'':k; const b=document.getElementById('ppx-people'); if(b) b.innerHTML=ppxPeopleHtml_(); ppxDim_(); }
+/* Redraws only the two parts that use names, so an open Edit details panel is never lost. */
+function ppxFill_(){
+  const root=document.getElementById('ppx'); if(!root) return;
+  document.getElementById('ppx-people').innerHTML=ppxPeopleHtml_();
+  document.getElementById('ppx-points').innerHTML=ppxPointsHtml_(root.dataset.code);
+  ppxDim_();
+}
+async function ppxLoad_(){
+  const n=++PPX_SEQ; let d=null;
+  try{ d=await api('getPropertyPage'); }catch(e){ d=null; }
+  if(n!==PPX_SEQ) return;
+  if(d&&d.success&&Array.isArray(d.handymen)&&Array.isArray(d.points)&&Array.isArray(d.staff)){ PPX=d; PPX_FAIL=false; } else if(!PPX) PPX_FAIL=true;
+  ppxFill_();
+}
+async function ppxGive_(sel,key,code){
+  const who=sel.value, nm=who==='none'?'':(ppxPeople_().find(x=>x.key===who)||{}).name; sel.disabled=true; PPX_SEQ++; pbSay_('Saving...','busy');
+  const res=await pbSaveCheck_({action:'setPointOwner',pointKey:key,clientCode:code,who},{get:'getPropertyPage',params:{code},list:'points',test:l=>l.find(p=>p.pointKey===key&&p.who===who&&(p.whoName||'')===nm)});
+  if(pbSaveOk_(res,'Nothing was changed.',false,{ok:who==='none'?'Saved. Nobody has this one now.':'Saved.'}) && res.row && PPX){ PPX.points=PPX.points.filter(p=>p.pointKey!==key).concat(res.row); ppxFill_(); }
+  else await ppxLoad_();
+}
+function ppxHandymen_(){
+  if(!PPX||!isAdmin()) return;
+  let d=document.getElementById('ppx-dlg'); if(d) d.remove();
+  d=document.createElement('dialog'); d.id='ppx-dlg'; d.className='ppx-dlg';
+  d.innerHTML='<h3>Change handymen</h3><div class="muted" style="margin-top:4px">Type the new name to swap someone. Past repairs keep the name of whoever did them. Untick the box to stop giving someone new work.</div>'
+    +PPX.handymen.map((h,i)=>`<div class="box" data-w="${esc(h.key)}"><label for="ppx-${esc(h.key)}"><b>Handyman ${i+1}</b></label><input type="text" id="ppx-${esc(h.key)}" maxlength="60" value="${esc(h.name)}"><label><input type="checkbox" id="ppx-${esc(h.key)}-n"${h.newWork==='no'?'':' checked'}> Give new work to this handyman</label></div>`).join('')
+    +'<div id="ppx-dlg-msg" role="alert" style="color:var(--red);margin-top:10px"></div><div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button class="btn btn-ghost" onclick="document.getElementById(\'ppx-dlg\').close()">Cancel</button><button class="btn btn-primary" id="ppx-dlg-save" onclick="ppxSaveHandymen_()">Save</button></div>';
+  document.body.appendChild(d); d.showModal();
+}
+async function ppxSaveHandymen_(){
+  const d=document.getElementById('ppx-dlg'), msg=document.getElementById('ppx-dlg-msg'), btn=document.getElementById('ppx-dlg-save');
+  const want=PPX.handymen.map(h=>({key:h.key,was:h.updatedAt||'',name:document.getElementById('ppx-'+h.key).value.replace(/\s+/g,' ').trim(),newWork:document.getElementById('ppx-'+h.key+'-n').checked?'yes':'no'}));
+  if(want.some(w=>!w.name)){ msg.textContent='Give both handymen a name.'; return; }
+  if(want.some(w=>/[<>"`\\=]/.test(w.name)||/^[+\-@]/.test(w.name))){ msg.textContent='Use letters only in the name.'; return; }
+  const body={action:'saveHandymen'}; want.forEach(w=>{ body[w.key+'Name']=w.name; body[w.key+'New']=w.newWork; body[w.key+'Was']=w.was; });
+  btn.disabled=true; btn.textContent='Saving...'; msg.textContent=''; PPX_SEQ++;
+  const res=await pbSaveCheck_(body,{get:'getPropertyPage',params:{},list:'handymen',test:l=>want.every(w=>{ const h=l.find(x=>x.key===w.key); return h&&h.name===w.name&&h.newWork===w.newWork&&h.updatedAt&&h.updatedAt!==w.was; })});
+  btn.disabled=false; btn.textContent='Save';
+  if(res.state==='saved'){ d.close(); pbSay_('Saved. The handymen are changed for the whole office.','ok'); }
+  else msg.textContent=res.state==='auth'?'Your sign in has ended. Sign in again, then save.':res.state==='unknown'?'The Hub could not confirm the save. Close this and check the names on the page.':'Not saved. Someone else may have changed the names. Close this, check the names and try again.';
+  await ppxLoad_();
+}
+function ppxHistory_(prop,tcy){
+  const code=prop.clientCode, h=[], add=(v,t,s)=>{ const y=pbYmd(v); h.push({y,t,s}); };
+  ppxMine_(JOBS,code).filter(j=>String(j.status||'').toLowerCase().indexOf('complete')>=0).forEach(j=>add(j.dateLogged||j.createdAt,j.issueDescription||j.taskRequired||'Repair','Repair, done. Date is when it was logged'+(j.contractorName?' · '+j.contractorName:'')));
+  ppxMine_(UA,code).filter(a=>!ppxOpen_(a)).forEach(a=>add(a.completedAt||a.dateFlagged,a.issue||'Urgent action','Urgent action, done'));
+  ppxMine_(INS,code).filter(i=>!ppxOpen_(i)).forEach(i=>add(i.dueDate,'Inspection',i.inspectionStatus||'Done'));
+  ppxMine_(REN,code).filter(r=>!ppxOpen_(r)).forEach(r=>add(r.leaseEnd,'Lease renewal',(r.renewalStatus||'Done')+'. Date is the lease end'));
+  if(tcy&&tcy.leaseStart) add(tcy.leaseStart,'Current lease started','');
+  h.sort((a,b)=>b.y.localeCompare(a.y));
+  const row=x=>`<div class="ppx-tl"><span>${x.y?ppxD_(x.y):'No date'}</span><div><b>${esc(x.t)}</b>${x.s?`<div class="muted">${esc(x.s)}</div>`:''}</div></div>`;
+  if(!h.length) return '<div class="muted" style="margin-top:8px">Nothing recorded yet.</div>';
+  return h.slice(0,8).map(row).join('')+(h.length>8?`<details><summary>Show ${h.length-8} older</summary>${h.slice(8).map(row).join('')}</details>`:'');
+}
+/* Folders and papers are often filed under a shorter address than the Hub holds, so a link to one exact folder misses
+   most of them. This opens a SharePoint search of one library for the file code or the street number and name. */
+function ppxFindUrl_(prop,lib,byName){
+  const w=String(prop.address||'').match(/[A-Za-z0-9'\u2019\u00C0-\u024F]+/g)||[];
+  let i=w.findIndex((x,n)=>/\d/.test(x)&&n+1<w.length); if(i<0) i=0;
+  const ph=w.slice(i,i+(/^(the|st|la|de|villa)$/i.test(w[i+1]||'')?3:2)).join(' ');
+  const f=byName?'filename:':'', cd=pbJobCode_(prop.clientCode).replace(/[^A-Za-z0-9]/g,'');
+  const any=[cd&&f+cd,ph.indexOf(' ')>0&&f+'"'+ph+'"'].filter(Boolean).join(' OR ');
+  if(!any) return PB_SP_MASTER+encodeURI(lib);
+  return new URL(PB_SP_MASTER).origin+'/_layouts/15/search.aspx/siteall?q='+encodeURIComponent('path:"'+decodeURIComponent(PB_SP_MASTER)+lib+'" ('+any+')'+(lib==='Inspection Photos'?' -filetype:pdf -filetype:docx -filetype:doc -filetype:xlsx -filetype:xls -filetype:msg -filetype:zip':''));
+}
+/* What the office wrote about the property, without the "Edited on the Hub by" lines. */
+function ppxNotes_(prop){ return String(prop.notes||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^(Edited|Added) on the Hub by /i.test(x)&&!/^ENDED\b/i.test(x)); }
+function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
+  const code=prop.clientCode||'', c=escJs(code), ended=propEnded(prop), tn=pbTodayN_(), pts=ppxPoints_(code);
+  const ren=ppxMine_(REN,code).filter(r=>r.rentCurrent).sort((a,b)=>pbYmd(b.leaseEnd).localeCompare(pbYmd(a.leaseEnd)))[0];
+  const rent=ren?(/^\s*R/i.test(ren.rentCurrent)?ren.rentCurrent:'R'+ren.rentCurrent):'';
+  const endY=pbYmd(tcy&&tcy.leaseEnd), left=endY?pbDayNum(endY)-tn:null;
+  const list=ppxMine_(AL,code).filter(ppxOpen_)[0];
+  const sp=(path,b,s)=>`<a target="_blank" rel="noopener" href="${esc(path)}"><b>${b}</b><span>${s}</span></a>`;
+  const find=(lib,b,byName)=>`<div>${sp(ppxFindUrl_(prop,lib,byName),b,'Find this property')}<a class="all" target="_blank" rel="noopener" href="${esc(PB_SP_MASTER+encodeURI(lib))}">Open the whole folder</a></div>`;
+  const notes=ppxNotes_(prop);
+  const dl=[['Tenancy',tcy&&tcy.tenancyCode],['Started',ppxD_(tcy&&tcy.leaseStart)],['Ends',ppxD_(tcy&&tcy.leaseEnd)],['Rent on the renewal record',rent],['On the market',list&&[list.listingStatus,list.askingPrice].filter(Boolean).join(' · ')]].filter(x=>x[1]);
+  PPX_SHOW='';
+  main.innerHTML=`<div class="ppx" id="ppx" data-code="${esc(code)}">
+    <span class="back" onclick="showList()">← All properties</span>
+    <div class="ppx-hero"><div class="pp-code">${esc(code)}</div><h1>${esc(prop.address)}</h1>
+      <div class="pp-tags">${ended?'<span class="tag ended">ENDED</span>':''}<span class="tag portfolio">PORTFOLIO · ${esc(prop.portfolio)} ${esc(prop.portfolioLabel)}</span>${agentTag}</div></div>
+    ${ended?`<div class="note" style="font-style:normal;margin-bottom:12px">${esc(String(prop.notes).split('\n')[0])}</div>`:''}
+    <div class="ppx-facts">
+      <div><span>Tenant</span><b>${esc((tenant&&tenant.name)||(tcy?'Name not on file':'No current tenant'))}</b></div>
+      <div><span>Rent a month</span><b>${rent?esc(rent):'Not on the Hub'}</b>${rent?'<span>from the renewal record</span>':''}</div>
+      <div><span>Lease ends</span><b>${endY?ppxD_(endY):'Not on the Hub'}</b>${left===null?'':`<span>${left<0?'ended '+(-left)+' days ago':left===0?'today':'in '+left+' days'}</span>`}</div>
+      <div><span>Open points</span><b>${pts.length}</b><span>${pts.filter(p=>p.c==='r').length} red</span></div>
+    </div>
+    <div class="ppx-row">
+      <button class="btn btn-primary btn-sm" onclick="showUAForm('${c}')">Flag urgent action</button>
+      <a class="btn btn-ghost btn-sm" href="./form.html?code=${esc(encodeURIComponent(code))}">Log a repair</a>
+      <button class="btn btn-ghost btn-sm" onclick="showInspectionForm('${c}')">Book an inspection</button>
+      <button class="btn btn-ghost btn-sm" onclick="showRenewalForm('${c}')">Start the renewal</button>
+      <button class="btn btn-ghost btn-sm" id="btn-edit" onclick="showEditPanel('${c}')">Edit details</button>
+      ${ended?`<button class="btn btn-ghost btn-sm" id="btn-reinstate" onclick="reinstateProperty('${c}')">Reinstate as current</button>`:`<button class="btn btn-ghost btn-sm" id="btn-end" onclick="showEndPanel('${c}')">Mark as ended</button>`}
+    </div>
+    <div id="end-panel"></div>
+    <div class="ppx-row" id="ppx-people" role="group" aria-label="Show one person's work">${ppxPeopleHtml_()}</div>
+    <div class="ppx-grid"><div>
+      <div class="panel"><h4>Open points</h4><div id="ppx-points">${ppxPointsHtml_(code)}</div></div>
+      <div class="panel"><h4>Papers and photos</h4><div class="ppx-docs">
+        ${find('Advertising Photos','Advertising photos')}
+        ${find('Inspection Photos','Inspection photos')}
+        ${find('Inspection reports','Inspection reports')}
+        ${find('Signed documents/Leases','Signed leases',true)}
+        ${find('Signed documents/Mandates','Signed mandates',true)}
+        <div>${sp(PB_SP_MASTER+'BC%20Rules','Body corporate rules','Filed by complex, not by property')}</div>
+      </div><div class="note">These search SharePoint for the file code or the street number and name. If nothing comes up, open the whole folder: it may be filed under another name, or not filed yet. Check the address on anything you open.</div></div>
+      ${notes.length?`<div class="panel"><h4>Notes</h4>${notes.map(x=>`<div style="margin-top:8px;overflow-wrap:anywhere">${esc(x)}</div>`).join('')}</div>`:''}
+    </div><div>
+      <div class="panel"><h4>The lease</h4>${dl.length?`<dl>${dl.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`:'<div class="muted">No lease details on the Hub.</div>'}</div>
+      <div class="panel"><h4>Current tenant</h4>${tenHtml}<div class="note">Only the current tenant is held. The next tenant becomes /02.</div></div>
+      <div class="panel"><h4>Landlord(s)</h4>${llHtml}</div>
+      <div class="panel"><h4>History</h4>${ppxHistory_(prop,tcy)}</div>
+    </div></div>
+    <div class="grid">${pbAccessPanel(prop)}</div></div>`;
+  ppxLoad_();
+}
+
 function openProfile(code){
   const {prop,tcy}=resolve(code);
   if(!prop){ main.innerHTML='<div class="loading">No match for '+esc(code)+'.</div>'; return; }
@@ -899,6 +1101,7 @@ function openProfile(code){
       ${tenPhone?`<div class="ct">${esc(tenPhone)}</div>`:''}</div>`
     :'<div class="muted">No current tenancy.</div>';
   const jobsHtml=jobs.length?jobs.map(j=>`<div class="act"><span>${esc(j.issueDescription||j.taskRequired||'Job')} <span class="muted">— ${esc(j.status)} ${esc(j.estCompletionDate)}</span></span></div>`).join(''):'<div class="muted">No linked jobs.</div>';
+  if(!isCandidate()){ ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml); return; }   /* 24.12.2026: the office gets the property page */
   main.innerHTML = `
     <span class="back" onclick="showList()">← All properties</span>
     <div class="pp-head"><div class="pp-top">

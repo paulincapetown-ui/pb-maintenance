@@ -593,6 +593,13 @@ document.querySelector('[name=estCompletionDate]').min = new Date().toISOString(
 // Loads the property registry once (GET, read-only) so typing an
 // L-code fills in the property address. Fully optional — if the
 // registry can't be reached, the plain Property Name field still works.
+// 24.12.2026: the property page in the Hub opens this form with ?code=, so the property is filled in already.
+function pbCodeFromLink(){
+  const code = (new URLSearchParams(location.search).get('code') || '').trim();
+  const el = document.getElementById('clientCode');
+  if (!code || el.value.trim()) return;
+  if (PB_PROPS.some(p => String(p.clientCode).toUpperCase() === code.toUpperCase())) { el.value = code; pbLookupCode(); }
+}
 let PB_PROPS = [], PB_LL = {}, PB_TEN = {}, PB_TENCY = {};
 function pbFillDatalist(){
   const dl = document.getElementById('codeList');
@@ -613,11 +620,12 @@ function pbFillDatalist(){
       (d.tenants   || []).forEach(x => { PB_TEN[x.tenantId] = x; });
       (d.tenancies || []).forEach(x => { PB_TENCY[x.tenancyCode] = x; });
       pbFillDatalist();
+      pbCodeFromLink();
     })
     .catch(() => {
       fetch(GAS_URL + '?action=getProperties&token=' + GAS_TOKEN)
         .then(r => r.json())
-        .then(d => { PB_PROPS = (d && d.properties) ? d.properties : []; pbFillDatalist(); })
+        .then(d => { PB_PROPS = (d && d.properties) ? d.properties : []; pbFillDatalist(); pbCodeFromLink(); })
         .catch(() => { /* registry optional — silent */ });
     });
 })();
@@ -752,6 +760,6 @@ function toggleExtra(id, btn) {
   btn.textContent = visible ? '+ Add more contacts' : '− Hide extra contacts';
 }
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Log a job · build 10.12.2026a</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Log a job · build 24.12.2026a</div>
 </body>
 </html>
