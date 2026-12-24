@@ -142,6 +142,8 @@
   .lead-closed-head select{padding:6px 9px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;font-family:inherit}
   .lead-panel{background:#fafafa;border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-top:12px;max-width:620px}
   .lead-panel label{display:block;font-size:12px;font-weight:600;color:#374151;margin:8px 0 4px}
+  .lead-contact{font-size:13px;margin-top:3px}.lead-contact a{color:#2D297D;font-weight:600}
+  .lead-panel textarea{width:100%;min-height:56px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-family:inherit}
   .lead-panel input,.lead-panel select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-family:inherit}
   .lead-panel .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 
@@ -239,7 +241,7 @@
     .lead-line{font-size:15.5px}
     .lead-hist{font-size:15px}.lead-hist-h{font-size:12px}
     .lead-side{justify-content:flex-start}
-    .lead-btns .btn{flex:1;padding:11px 14px;font-size:14px}
+    .lead-btns .btn{flex:1 1 calc(50% - 4px);padding:11px 8px;font-size:13px;border-radius:14px}
     .lead-panel .row2{grid-template-columns:1fr}
     .lead-panel input,.lead-panel select{font-size:15px}
     .tiles{gap:10px;margin-bottom:16px}.tile{padding:12px 13px}.tile .tv{font-size:22px}
@@ -344,7 +346,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 24.12.2026f · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 24.12.2026g · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -842,7 +844,7 @@ function pbRenB_(){
 function pbLeadB_(){
   if(!Array.isArray(LEADS)) return null; const t=pbSastNow();
   const open=LEADS.map(l=>pbLeadState(l,t.today,t.hhmm)).filter(x=>!x.closed);
-  return {open:open.length, r:open.filter(x=>x.overdue).length, a:open.filter(x=>!x.overdue&&x.colour==='yellow').length, g:open.filter(x=>!x.overdue&&x.colour==='green').length};
+  return {open:open.length, r:open.filter(x=>x.overdue).length, a:open.filter(x=>!x.overdue&&!x.quiet&&x.colour==='yellow').length, g:open.filter(x=>!x.overdue&&!x.quiet&&x.colour==='green').length, q:open.filter(x=>x.quiet).length};
 }
 function pbLt_(c,n,w){ return n?'<span class="lt '+c+'">'+n+' '+w+'</span>':''; }
 function pbTile_(k,on,label,v,lights,go){
@@ -853,7 +855,7 @@ function pbTilesHtml_(on){
   const u=pbUaB_(), j=pbJobsB_(), cand=isCandidate();
   let h=pbTile_('urgent',on,'Urgent actions',u.open,pbLt_('r',u.r,'over a week')+pbLt_('a',u.a,'waiting')+pbLt_('g',u.g,'new'),'showUrgent()');
   if(!cand){ const l=pbLeadB_();
-    h+=pbTile_('leads',on,'Leads',l?l.open:'…',l?pbLt_('r',l.r,'overdue')+pbLt_('a',l.a,'waiting on the owner')+pbLt_('g',l.g,'our move'):'','showLeads()'); }
+    h+=pbTile_('leads',on,'Leads',l?l.open:'…',l?pbLt_('r',l.r,'for you now')+pbLt_('a',l.a,'waiting on the owner')+pbLt_('g',l.g,'our move')+pbLt_('x',l.q,'booked, parked or signed'):'','showLeads()'); }
   h+=pbTile_('jobs',on,'Jobs open',j.open,pbLt_('r',j.over,'overdue')+pbLt_('a',j.wait,'waiting')+pbLt_('g',j.ok,'on track'),"location.href='./dashboard.html'");
   if(!cand){ const r=pbRenB_();
     h+=pbTile_('ren',on,'Renewals',r.open,pbLt_('r',r.r,'lease ended')+pbLt_('a',r.a,'end within 30 days')+pbLt_('g',r.g,'renewed'),'showRenewals()'); }
@@ -1574,7 +1576,7 @@ function codeLookup(){
   else if(who==='Tenant'){ const tcy=TENCY[prop.currentTenancyCode]; const tn=tcy?TEN[tcy.tenantId]:null; if(tn && tn.name && !nameEl.value) nameEl.value=tn.name; }
 }
 /* Lead register hook (26.09.2026). One dropdown on the urgent action form; anything but "No"
-   also posts addLead, linked to the urgent action by uaId. Contact details stay on the urgent action. */
+   also posts addLead, linked to the urgent action by uaId. The name, number and enquiry date are copied onto the lead (24.12.2026). */
 function uaLeadFields(e){
   const linked = e && e.actionId && Array.isArray(LEADS) && LEADS.some(l=>l.uaId===e.actionId);
   if(linked) return '<div class="resolved" style="margin-top:10px">Already in the lead register.</div>';
@@ -1588,7 +1590,8 @@ function pbLeadFromForm_(ua){
   const sel=document.getElementById('f-lead'); if(!sel || sel.value==='No') return null;
   const lead={ leadId:'LD-'+Date.now(), dateLogged:new Date().toISOString(), leadType:sel.value,
     source:document.getElementById('f-source').value, clientCode:ua.clientCode||'', uaId:ua.actionId,
-    summary:String(ua.issue||'').slice(0,200), loggedBy:ua.flaggedBy||'', outcome:'Open', stage:'New enquiry' };
+    summary:String(ua.issue||'').slice(0,200), loggedBy:ua.flaggedBy||'', outcome:'Open', stage:'New enquiry',
+    contactName:ua.contactName||'', contactPhone:ua.contactPhone||'', enquiredOn:pbSastNow().today };
   { const t=pbSastNow(); lead.nextStepDate=pbLeadDefaultDue('New enquiry',t.today,t.hhmm,'',''); lead.stageAt=t.today+' '+t.hhmm; }
   return lead;
 }
@@ -1682,7 +1685,10 @@ async function markDone(id){
 
 // ── Renewals ──
 /* PB-LEAD-SHARED-START (the same block sits in platform_hub.html; change both together) */
-var PB_LEAD_STAGES = ['New enquiry','Contacted','Meeting set','Site visit done','Position sent','Chased once','Chased twice','Parked','Won','Lost','Not going ahead'];
+var PB_LEAD_STAGES = ['New enquiry','Contacted','Meeting set','Site visit done','Position sent','Chased once','Chased twice','Mandate signed','Parked','Won','Lost','Not going ahead'];
+/* 24.12.2026: working days without a reply before a lead waiting on the owner turns red. Change this one number, here and in the other copy. */
+var PB_LEAD_WAIT_DAYS = 2;
+var PB_LEAD_WAITING = ['Position sent','Chased once','Chased twice'];
 var PB_LEAD_CLOSED = ['Won','Lost','Not going ahead'];
 var PB_LEAD_GREEN  = ['New enquiry','Contacted','Meeting set','Site visit done'];
 var PB_LEAD_STEP   = {'New enquiry':'Contact','Contacted':'Reply','Site visit done':'Valuation','Position sent':'First chase','Chased once':'Second chase','Chased twice':'Close or keep: your call'};
@@ -1724,15 +1730,24 @@ function pbLeadDefaultDue(stage,today,hhmm,visitAt,parkedUntil){
   if(stage==='Contacted') return pbAddWorkDays(today,1);
   if(stage==='Meeting set') return pbYmd(visitAt);
   if(stage==='Site visit done') return pbAddWorkDays(today,2);
-  if(stage==='Position sent'){ var d=pbAddDays(today,4); while(pbDow(d)!==4) d=pbAddDays(d,1); return d; }
-  if(stage==='Chased once'||stage==='Chased twice') return pbAddDays(today,7);
+  if(PB_LEAD_WAITING.indexOf(stage)>-1) return pbAddWorkDays(today,PB_LEAD_WAIT_DAYS);
   if(stage==='Parked') return pbYmd(parkedUntil);
   return '';
 }
-/* One lead's position today: colour, the step line, and whether it is overdue. */
+/* Monday 28.12.2026, 10:00 */
+function pbLeadWhen(ymd,hm){ return PB_LEAD_DAYS[pbDow(ymd)]+' '+pbDmy(ymd)+(hm?', '+hm:''); }
+/* One lead's position today: colour, the step line, whether it is overdue, and whether it stays quiet.
+   24.12.2026 (Paul): red only when there is something for him to do now. Booked, parked, a follow-up email
+   already scheduled, or a signed mandate: quiet until the date passes. */
 function pbLeadState(l,today,hhmm){
+  /* 24.12.2026: "Seen, remind me tomorrow" takes the red off for the rest of today. */
+  var s=pbLeadStateCore_(l,today,hhmm);
+  if(s.overdue&&!s.closed&&pbYmd(l.seenOn||'')===today){ s.overdue=false; s.daysLate=0; s.quiet=true; s.seenToday=true; s.line='Seen today, back tomorrow. '+s.line; }
+  return s;
+}
+function pbLeadStateCore_(l,today,hhmm){
   var stage=l.stage||pbStageFromOutcome(l.outcome);
-  var s={stage:stage,closed:false,colour:'green',overdue:false,daysLate:0,due:'',line:'',visitUnmarked:false,needsDate:false,backFromParked:false};
+  var s={stage:stage,closed:false,colour:'green',overdue:false,daysLate:0,due:'',line:'',visitUnmarked:false,needsDate:false,backFromParked:false,quiet:false};
   if(PB_LEAD_CLOSED.indexOf(stage)>-1){
     s.closed=true; s.colour=stage==='Won'?'grey':'red';
     s.line=stage+(l.reason?': '+l.reason:''); return s;
@@ -1741,24 +1756,32 @@ function pbLeadState(l,today,hhmm){
   if(stage==='Parked'){
     var until=pbYmd(l.parkedUntil)||due; s.due=until;
     if(!until){ s.colour='yellow'; s.needsDate=true; s.line='Parked, no date set'; return s; }
-    if(until>today){ s.colour='yellow'; s.line='Parked until '+pbDmy(until); return s; }
-    s.backFromParked=true; s.line='Back from Parked: decide the next step';
+    if(until>today){ s.colour='yellow'; s.quiet=true; s.line='Parked until '+pbLeadWhen(until,'')+(l.reason?': '+l.reason:''); return s; }
+    s.backFromParked=true; s.line='Back from Parked'+(l.reason?' ('+l.reason+')':'')+': decide the next step';
     if(until<today){ s.overdue=true; s.daysLate=pbDayNum(today)-pbDayNum(until); }
     return s;
   }
   if(stage==='Meeting set'){
-    var vd=pbYmd(l.visitAt)||due, vt=pbHm(l.visitAt); s.due=vd;
-    if(!vd){ s.needsDate=true; s.line='Visit, no date set'; return s; }
+    var vd=pbYmd(l.visitAt)||due, vt=pbHm(l.visitAt), what=l.visitType||'Visit'; s.due=vd;
+    if(!vd){ s.needsDate=true; s.line=what+', no date set'; return s; }
     if(vd<today){   /* 05.12.2026 (A6): a visit is checked the day after, never at 17:00 on the day */
       s.overdue=true; s.visitUnmarked=true; s.daysLate=pbDayNum(today)-pbDayNum(vd);
-      s.line='Visit '+pbDayWord(vd,today)+(vt?' '+vt:'')+' not marked done. Contact the owner and set a new date';
+      s.line=what+' was '+(vd===pbAddDays(today,-1)?'yesterday':'on '+pbDmy(vd))+(vt?' at '+vt:'')+'. How did it go? Mark it done or set a new date';
       return s;
     }
-    s.line='Visit '+pbDayWord(vd,today)+(vt?' '+vt:''); return s;
+    s.quiet=true; s.line=what+(vd===today?' today'+(vt?', '+vt:''):' scheduled for '+pbLeadWhen(vd,vt)); return s;
   }
   s.colour=PB_LEAD_GREEN.indexOf(stage)>-1?'green':'yellow'; s.due=due;
+  var fu=pbYmd(l.followUpAt);
+  if(stage==='Mandate signed'){
+    if(due&&due<today){ s.overdue=true; s.daysLate=pbDayNum(today)-pbDayNum(due); s.line='Mandate signed: next step was due '+pbDayWord(due,today); return s; }
+    s.quiet=true; s.line='Mandate signed'+(due?': next step '+pbDayWord(due,today):', nothing to chase'); return s;
+  }
+  if(fu&&fu>=today){ s.quiet=true; s.due=fu; s.line='Follow-up email scheduled for '+pbDmy(fu)+(pbHm(l.followUpAt)?', '+pbHm(l.followUpAt):''); return s; }
+  if(fu){ var after=pbAddWorkDays(fu,PB_LEAD_WAIT_DAYS); if(!due||due<after) due=after; s.due=due; }
   var step=PB_LEAD_STEP[stage]||stage;
   if(!due){ s.needsDate=true; s.line=step+': no next step date'; return s; }
+  if(due===today&&PB_LEAD_WAITING.indexOf(stage)>-1){ s.overdue=true; s.line=step+' due today: no reply logged yet'; return s; }
   if(due<today){ s.overdue=true; s.daysLate=pbDayNum(today)-pbDayNum(due); s.line=step+' was due '+pbDayWord(due,today); return s; }
   s.line=step+' due '+pbDayWord(due,today); return s;
 }
@@ -1766,10 +1789,11 @@ function pbLeadState(l,today,hhmm){
 /* Leads page (version 32, 14.11.2026): every lead carries a stage and a next step date.
    Green = our move, yellow = waiting on the owner, red = closed lost or not going ahead, grey = won.
    The shared block above is the same code the backend runs (Pipeline.js), so the page and the
-   overdue email always agree. Contact details stay on the urgent action, never on the lead. */
+   overdue email always agree. Since 24.12.2026 a lead carries its own contact details and a link to the last
+   message. They come from the Sheet behind the sign in. Never write a real one into this file: it is public. */
 const LEAD_REASONS={'Not going ahead':['Outside our area','Property does not suit us','Owner expectations do not fit','Other'],
   'Lost':['Went to another agent','Sold or let it themselves','No reply after two chases','Other']};
-let LEAD_OPEN_ID=null, LEAD_PRESET=null, LEAD_SHOW_CLOSED=false, LEAD_CLOSED_FILTER='all', LEAD_NOTE='', LEAD_SEQ=0;
+let LEAD_OPEN_ID=null, LEAD_PRESET=null, LEAD_PTYPE='', LEAD_SHOW_CLOSED=false, LEAD_CLOSED_FILTER='all', LEAD_NOTE='', LEAD_SEQ=0;
 
 function pbSastNow(){
   const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Johannesburg',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
@@ -1811,7 +1835,7 @@ function leadRows_(){
   return LEADS.map(l=>({l:l, s:pbLeadState(l,t.today,t.hhmm)}));
 }
 function leadSort_(a,b){
-  const rank=r=>r.s.overdue?0:(r.s.colour==='green'?1:2);
+  const rank=r=>r.s.overdue?0:(r.s.quiet?3:(r.s.colour==='green'?1:2));
   return (rank(a)-rank(b)) || (b.s.daysLate-a.s.daysLate) || String(a.s.due||'9999').localeCompare(String(b.s.due||'9999')) || String(b.l.dateLogged).localeCompare(String(a.l.dateLogged));
 }
 function renderLeads(){
@@ -1819,14 +1843,14 @@ function renderLeads(){
   const open=rows.filter(r=>!r.s.closed).sort(leadSort_);
   const closedAll=rows.filter(r=>r.s.closed).sort((a,b)=>String(b.l.dateOutcome||b.l.dateLogged).localeCompare(String(a.l.dateOutcome||a.l.dateLogged)));
   const n=f=>open.filter(f).length;
-  const over=n(r=>r.s.overdue), green=n(r=>!r.s.overdue&&r.s.colour==='green'), yellow=n(r=>!r.s.overdue&&r.s.colour==='yellow');
+  const over=n(r=>r.s.overdue), green=n(r=>!r.s.overdue&&!r.s.quiet&&r.s.colour==='green'), yellow=n(r=>!r.s.overdue&&!r.s.quiet&&r.s.colour==='yellow'), quiet=n(r=>r.s.quiet);
   const count=(k,v)=>LEADS.filter(r=>r[k]===v).length;
   const bySource=[...new Set(LEADS.map(r=>r.source).filter(Boolean))].map(s=>[s,count('source',s)]).sort((a,b)=>b[1]-a[1]).map(x=>esc(x[0])+' '+x[1]).join(' · ')||'none yet';
-  const pick={open:open, over:open.filter(r=>r.s.overdue), green:open.filter(r=>!r.s.overdue&&r.s.colour==='green'), yellow:open.filter(r=>!r.s.overdue&&r.s.colour==='yellow')};
+  const pick={open:open, over:open.filter(r=>r.s.overdue), green:open.filter(r=>!r.s.overdue&&!r.s.quiet&&r.s.colour==='green'), yellow:open.filter(r=>!r.s.overdue&&!r.s.quiet&&r.s.colour==='yellow'), quiet:open.filter(r=>r.s.quiet)};
   if(LEAD_CHIP!=='closed' && !pick[LEAD_CHIP]) LEAD_CHIP='open';
   LEAD_SHOW_CLOSED=(LEAD_CHIP==='closed');
   const ch=(k,l,c,dot)=>pbChip_(LEAD_CHIP===k,l,c,dot,"LEAD_CHIP='"+k+"';renderLeads()");
-  const strip='<div class="chips">'+ch('open','All open',open.length)+ch('over','Overdue',over,'red')+ch('green','Our move',green,'green')+ch('yellow','Waiting on the owner',yellow,'amber')+ch('closed','Closed',closedAll.length)+'</div>';
+  const strip='<div class="chips">'+ch('open','All open',open.length)+ch('over','For you now',over,'red')+ch('green','Our move',green,'green')+ch('yellow','Waiting on the owner',yellow,'amber')+ch('quiet','Booked, parked or signed',quiet)+ch('closed','Closed',closedAll.length)+'</div>';
   let cards;
   if(LEAD_SHOW_CLOSED){
     const closed=closedAll.filter(r=>LEAD_CLOSED_FILTER==='all'||r.s.stage===LEAD_CLOSED_FILTER);
@@ -1839,7 +1863,7 @@ function renderLeads(){
   }
   const note=LEAD_NOTE?`<div class="lead-note">${esc(LEAD_NOTE)}</div>`:''; LEAD_NOTE='';
   main.innerHTML=`${pbTiles_('leads')}<div class="page-title">Leads</div>
-    <div class="page-sub">Every enquiry, where it stands and what happens next. Overdue first. ${LEADS.length} logged · won ${count('stage','Won')} · lost ${count('stage','Lost')} · not going ahead ${count('stage','Not going ahead')}.<br>By source: ${bySource}</div>
+    <div class="page-sub">Every enquiry, where it stands and what happens next. Red means there is something for you to do now. Booked, parked and signed leads stay quiet until their date. ${LEADS.length} logged · won ${count('stage','Won')} · lost ${count('stage','Lost')} · not going ahead ${count('stage','Not going ahead')}.<br>By source: ${bySource}</div>
     <button class="btn btn-primary" onclick="showLeadForm()">+ Log a lead</button>
     <div style="margin-top:14px">${strip}${note}</div>
     <div id="lead-list">${cards}</div>`;
@@ -1848,17 +1872,20 @@ function renderLeads(){
 }
 function leadBtn_(id,text,call,primary){ return `<button class="btn ${primary?'btn-primary':'btn-ghost'} btn-sm" onclick="${call}">${text}</button>`; }
 function leadButtons(l,s){
-  const id=escJs(l.leadId), mv=(st)=>`leadMove('${id}','${st}')`, pn=(st)=>`leadOpenPanel('${id}','${st}')`;
+  const id=escJs(l.leadId), mv=(st)=>`leadMove('${id}','${st}')`, pn=(st,ty)=>`leadOpenPanel('${id}','${st}','${ty||''}')`;
   let b='';
   if(s.closed) b=leadBtn_(id,'Reopen',pn('Contacted'));
   else if(s.stage==='New enquiry') b=leadBtn_(id,'Contacted',mv('Contacted'),true);
-  else if(s.stage==='Contacted') b=leadBtn_(id,'Book visit',pn('Meeting set'),true)+leadBtn_(id,'No visit needed',`leadSkipVisit('${id}')`);
-  else if(s.stage==='Meeting set') b=leadBtn_(id,'Visit done',mv('Site visit done'),true)+leadBtn_(id,'Move visit',pn('Meeting set'));
+  else if(s.stage==='Contacted') b=leadBtn_(id,'No visit needed',`leadSkipVisit('${id}')`);
+  else if(s.stage==='Meeting set') b=leadBtn_(id,(l.visitType||'Visit')+' done',mv('Site visit done'),true)+leadBtn_(id,'Change the date',pn('Meeting set',l.visitType));
   else if(s.stage==='Site visit done') b=leadBtn_(id,'Valuation sent',mv('Position sent'),true);
   else if(s.stage==='Position sent') b=leadBtn_(id,'Chased',mv('Chased once'),true);
   else if(s.stage==='Chased once') b=leadBtn_(id,'Chased again',mv('Chased twice'),true);
   else if(s.stage==='Chased twice') b=leadBtn_(id,'Close',pn('Lost'),true);
   else if(s.stage==='Parked'&&s.backFromParked) b=leadBtn_(id,'Decide next step',pn('Contacted'),true);
+  if(!s.closed&&s.stage!=='Meeting set') b+=leadBtn_(id,'Viewing scheduled for',pn('Meeting set','Viewing'))+leadBtn_(id,'Valuation scheduled for',pn('Meeting set','Valuation'));
+  if(!s.closed) b+=leadBtn_(id,'Parked until',pn('Parked'));
+  if(s.stage==='Site visit done'||PB_LEAD_WAITING.indexOf(s.stage)>-1) b+=leadBtn_(id,'Mandate signed',mv('Mandate signed'));
   if(!s.closed) b+=leadBtn_(id,'Change',pn(''));
   /* 05.12.2026 (A6): quiet an overdue lead for today. It comes back tomorrow. */
   if(!s.closed&&s.overdue&&pbYmd(l.seenOn||'')!==pbSastNow().today) b+=leadBtn_(id,'Seen, remind me tomorrow',`leadSeen('${id}')`);
@@ -1877,39 +1904,62 @@ function leadCard(r){
   const l=r.l, s=r.s, id=esc(l.leadId);
   const hl=leadHistLines(l), notes=(l.notes&&String(l.notes)!==hl.join(' | '))?String(l.notes):'';
   const ua=UA.find(a=>a.actionId===l.uaId)||{};
-  const who=[ua.contactName,ua.contactPhone].filter(Boolean).map(esc).join(' · ');
-  const title=esc(l.label||String(l.summary||'').slice(0,70)||l.leadId);
-  const meta=[esc(l.leadType),esc(l.source),l.clientCode?'<span class="code">'+esc(l.clientCode)+'</span>':'',who].filter(Boolean).join(' · ');
+  const k=leadContact_(l,ua), tel=k.phone.replace(/[^0-9+]/g,'');
+  const who=[esc(k.name), k.phone?(tel?`<a href="tel:${esc(tel)}">${esc(k.phone)}</a>`:esc(k.phone)):'', k.email?`<a href="mailto:${esc(encodeURIComponent(k.email).replace(/%40/g,'@'))}">${esc(k.email)}</a>`:''].filter(Boolean).join(' · ');
+  const title=esc(l.label||l.summary||l.leadId);
+  const meta=[esc(l.leadType),esc(l.source),l.clientCode?'<span class="code">'+esc(l.clientCode)+'</span>':'',pbYmd(l.enquiredOn)?'Enquired '+pbDmy(pbYmd(l.enquiredOn)):''].filter(Boolean).join(' · ');
   const late=s.overdue&&s.daysLate>0?', '+s.daysLate+(s.daysLate===1?' day late':' days late'):'';
   const panel=(LEAD_OPEN_ID===l.leadId)?leadPanel(l,s):'';
   return `<div class="ua-card lead-card lead-${s.colour}" id="lead-${id}"><div class="ua-top">
       <div>
         <div class="ua-call">${title}</div>
         <div class="ua-meta">${meta}</div>
-        <div class="lead-line">${esc(s.line)}${late}${pbYmd(l.seenOn||'')===pbSastNow().today?' <span style="color:#2D297D">Seen today</span>':''}</div>
+        <div class="lead-contact">${who||'<span style="color:var(--muted)">No contact details yet. Add them under Change</span>'}</div>
+        ${leadLastMsg_(l)}
+        <div class="lead-line">${esc(s.line)}${late}</div>
         ${pbLeadTrack_(s)}
         ${l.label&&l.summary?`<div class="ua-issue" style="margin-top:6px">${esc(l.summary)}</div>`:''}
         ${leadHist(l)}
         <div class="ua-foot">Logged ${fmtD(l.dateLogged)}${l.loggedBy?' by '+esc(l.loggedBy):''}${notes?' · '+esc(notes):''}</div>
       </div>
-      <div class="lead-side">${s.overdue?'<span class="lead-pill lead-over">OVERDUE</span>':''}<span class="lead-pill lead-${s.colour}">${esc(s.stage)}</span></div>
+      <div class="lead-side">${s.overdue?'<span class="lead-pill lead-over">'+(s.daysLate>0?'OVERDUE':'ACTION TODAY')+'</span>':''}<span class="lead-pill lead-${s.colour}">${esc(s.stage)}</span></div>
     </div><div class="lead-btns">${leadButtons(l,s)}</div>${panel}</div>`;
 }
 
 /* The Change panel: any stage, with only the fields that stage needs. */
-function leadOpenPanel(id,preset){ LEAD_OPEN_ID=id; LEAD_PRESET=preset||null; renderLeads(); }
-function leadClosePanel(){ LEAD_OPEN_ID=null; LEAD_PRESET=null; renderLeads(); }
+/* The lead's own contact details, or the linked urgent action's while the lead has none. */
+function leadContact_(l,ua){
+  ua=ua||UA.find(a=>a.actionId===l.uaId)||{};
+  return {name:String(l.contactName||ua.contactName||''), phone:String(l.contactPhone||ua.contactPhone||''), email:String(l.contactEmail||'')};
+}
+/* Who wrote last, when, and a link that opens it. Only an https address is ever made into a link. */
+function leadLastMsg_(l){
+  const d=pbYmd(l.lastMsgAt), h=pbHm(l.lastMsgAt), u=String(l.lastMsgLink||'');
+  const bits=[l.lastMsgFrom?esc(l.lastMsgFrom):'', d?pbDmy(d)+(h?' '+h:''):''].filter(Boolean).join(', ');
+  const link=/^https:\/\/[^\s"'<>]+$/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open the message</a>`:'';
+  if(!bits&&!link) return '';
+  return `<div class="lead-contact">Last message: ${[bits,link].filter(Boolean).join(' · ')}</div>`;
+}
+function leadOpenPanel(id,preset,ptype){ LEAD_OPEN_ID=id; LEAD_PRESET=preset||null; LEAD_PTYPE=ptype||''; renderLeads(); }
+function leadClosePanel(){ LEAD_OPEN_ID=null; LEAD_PRESET=null; LEAD_PTYPE=''; renderLeads(); }
 function leadPanel(l,s){
   const id=esc(l.leadId), cur=LEAD_PRESET||s.stage;
   const opts=PB_LEAD_STAGES.map(x=>'<option'+(x===cur?' selected':'')+'>'+x+'</option>').join('');
-  const vd=pbYmd(l.visitAt), vt=pbHm(l.visitAt);
+  const vd=pbYmd(l.visitAt), vt=pbHm(l.visitAt), ty=LEAD_PTYPE||l.visitType||'Valuation';
+  const k=leadContact_(l), fu=pbYmd(l.followUpAt)>=pbSastNow().today?l.followUpAt:'';
   return `<div class="lead-panel" id="lead-panel">
       <label>Where does this lead stand?</label><select id="lp-stage" onchange="leadPanelSync()">${opts}</select>
-      <div id="lp-visit" class="row2"><div><label>Visit date</label><input type="date" id="lp-vdate" value="${esc(vd)}"></div><div><label>Visit time</label><input type="time" id="lp-vtime" value="${esc(vt)}"></div></div>
-      <div id="lp-park"><label>Parked until</label><input type="date" id="lp-parked" value="${esc(pbYmd(l.parkedUntil))}"></div>
+      <div id="lp-visit"><label>What is booked?</label><select id="lp-vtype">${['Viewing','Valuation'].map(x=>'<option'+(x===ty?' selected':'')+'>'+x+'</option>').join('')}</select>
+      <div class="row2"><div><label>Scheduled for</label><input type="date" id="lp-vdate" value="${esc(vd)}"></div><div><label>Time</label><input type="time" id="lp-vtime" value="${esc(vt)}"></div></div></div>
+      <div id="lp-park"><label>Parked until</label><input type="date" id="lp-parked" value="${esc(pbYmd(l.parkedUntil))}"><label>Why (a few words)</label><input type="text" id="lp-parkwhy" maxlength="120" value="${esc(s.stage==='Parked'?l.reason||'':'')}" placeholder="For example: owner will write next week"></div>
       <div id="lp-why"><label>Reason (required)</label><select id="lp-reason" onchange="leadPanelSync()"></select>
         <input type="text" id="lp-other" placeholder="Say why, in a few words" style="margin-top:8px"></div>
       <div id="lp-next"><label>Next step date (leave empty for the usual date)</label><input type="date" id="lp-due" value=""></div>
+      <div id="lp-follow" class="row2"><div><label>Follow-up email scheduled for</label><input type="date" id="lp-fdate" value="${esc(pbYmd(fu))}"></div><div><label>Time</label><input type="time" id="lp-ftime" value="${esc(pbHm(fu))}"></div></div>
+      <div class="row2"><div><label>Contact name</label><input type="text" id="lp-cname" maxlength="120" value="${esc(k.name)}"></div><div><label>Telephone</label><input type="tel" id="lp-cphone" maxlength="40" value="${esc(k.phone)}"></div></div>
+      <div class="row2"><div><label>Email</label><input type="email" id="lp-cemail" maxlength="120" value="${esc(k.email)}"></div><div><label>Date they enquired</label><input type="date" id="lp-enq" value="${esc(pbYmd(l.enquiredOn))}"></div></div>
+      <label>Property</label><input type="text" id="lp-label" maxlength="80" value="${esc(l.label||'')}">
+      <label>What they want</label><textarea id="lp-summary" maxlength="200">${esc(l.summary||'')}</textarea>
       <div class="err" id="lp-err" style="font-size:12px;color:var(--red);margin-top:8px"></div>
       <div class="lead-btns"><button class="btn btn-primary btn-sm" onclick="leadPanelSave('${escJs(l.leadId)}')">Save</button><button class="btn btn-ghost btn-sm" onclick="leadClosePanel()">Cancel</button></div>
     </div>`;
@@ -1920,6 +1970,7 @@ function leadPanelSync(){
   const closed=PB_LEAD_CLOSED.indexOf(v)>-1, why=(v==='Lost'||v==='Not going ahead');
   show('lp-visit',v==='Meeting set'); show('lp-park',v==='Parked'); show('lp-why',why);
   show('lp-next',!closed&&v!=='Meeting set'&&v!=='Parked');
+  show('lp-follow',!closed&&v!=='Meeting set'&&v!=='Parked'&&v!=='Mandate signed');
   const rs=document.getElementById('lp-reason');
   if(why&&rs.getAttribute('data-for')!==v){
     const l=(LEADS||[]).find(x=>x.leadId===LEAD_OPEN_ID)||{};
@@ -1934,12 +1985,12 @@ function leadPanelSave(id){
   const d={stage:v};
   if(v==='Meeting set'){
     const vd=document.getElementById('lp-vdate').value, vt=document.getElementById('lp-vtime').value;
-    if(!vd||!vt){ err.textContent='Please give the visit date and time.'; return; }
-    d.visitAt=vd+' '+vt;
+    if(!vd||!vt){ err.textContent='Please give the date and time.'; return; }
+    d.visitAt=vd+' '+vt; d.visitType=document.getElementById('lp-vtype').value;
   } else if(v==='Parked'){
     const pk=document.getElementById('lp-parked').value;
     if(!pk){ err.textContent='Please give the date to come back to this lead.'; return; }
-    d.parkedUntil=pk;
+    d.parkedUntil=pk; d.reason=document.getElementById('lp-parkwhy').value.trim();
   } else if(v==='Lost'||v==='Not going ahead'){
     let rs=document.getElementById('lp-reason').value;
     if(rs==='Other') rs=document.getElementById('lp-other').value.trim();
@@ -1949,6 +2000,16 @@ function leadPanelSave(id){
   if(PB_LEAD_CLOSED.indexOf(v)<0&&v!=='Meeting set'&&v!=='Parked'){
     const due=document.getElementById('lp-due').value; if(due) d.nextStepDate=due;
   }
+  const l=(LEADS||[]).find(x=>x.leadId===id)||{}, val=k=>document.getElementById(k).value.trim();
+  if(PB_LEAD_CLOSED.indexOf(v)<0&&v!=='Meeting set'&&v!=='Parked'&&v!=='Mandate signed'){
+    const fd=val('lp-fdate'), ft=val('lp-ftime');
+    if(fd) d.followUpAt=fd+(ft?' '+ft:''); else if(pbYmd(l.followUpAt)>=pbSastNow().today) d.followUpAt='';
+  }
+  /* Only what was changed is sent, so a save never blanks a field somebody else filled in. */
+  const same=x=>String(x||'').replace(/\r\n/g,'\n').trim();
+  [['contactName','lp-cname'],['contactPhone','lp-cphone'],['contactEmail','lp-cemail'],['label','lp-label'],['summary','lp-summary']]
+    .forEach(p=>{ const nv=same(val(p[1])); if(nv!==same(l[p[0]])) d[p[0]]=nv; });
+  if(val('lp-enq')!==pbYmd(l.enquiredOn)) d.enquiredOn=val('lp-enq');
   saveLead(id,d);
 }
 function leadMove(id,stage){ saveLead(id,{stage:stage}); }
@@ -1962,11 +2023,12 @@ function leadSkipVisit(id){
    then reads the register back. */
 function leadApplyLocal_(l,d){
   const t=pbSastNow(), prev=l.stage||pbStageFromOutcome(l.outcome);
-  const hadDate=!!l.dateOutcome, hadParked=!!l.parkedUntil, hadVisitDone=!!l.visitDone, hadReason=!!l.reason;
+  const hadDate=!!l.dateOutcome, hadParked=!!l.parkedUntil, hadVisitDone=!!l.visitDone, hadReason=!!l.reason, hadFollow=!!l.followUpAt;
   Object.assign(l,d);
   if(!d.stage) return;
   const closed=PB_LEAD_CLOSED.indexOf(d.stage)>-1, changed=d.stage!==prev;
   if(changed) l.stageAt=t.today+' '+t.hhmm;
+  if(changed&&hadFollow&&d.followUpAt===undefined) l.followUpAt='';
   l.outcome=pbOutcomeFromStage(d.stage);
   if(closed){ l.nextStepDate=''; if(changed||!hadDate) l.dateOutcome=t.today; return; }
   if(hadDate) l.dateOutcome='';
@@ -1982,7 +2044,7 @@ async function saveLead(id,d){
   const l=(LEADS||[]).find(x=>x.leadId===id); if(!l) return;
   const snap=Object.assign({}, l);
   LEAD_SEQ++; leadApplyLocal_(l,d);
-  LEAD_OPEN_ID=null; LEAD_PRESET=null; updateLeadBadge();
+  LEAD_OPEN_ID=null; LEAD_PRESET=null; LEAD_PTYPE=''; updateLeadBadge();
   if(leadsOnScreen()) renderLeads();
   const before=main.innerHTML;
   pbSay_('Saving\u2026','busy');
@@ -2005,23 +2067,26 @@ function showLeadForm(){
   const open=PB_LEAD_STAGES.filter(x=>PB_LEAD_CLOSED.indexOf(x)<0);
   main.innerHTML=`<a class="back" onclick="showLeads()">Back to leads</a>
     <div class="page-title">Log a lead</div>
-    <div class="page-sub">For an enquiry that is already under way. No names, phone numbers or email addresses here: those stay on the urgent action or in the email.</div>
+    <div class="page-sub">For an enquiry that is already under way. Add who to contact, so the card has everything in one place.</div>
     <div class="form">
       <div class="row">
         <div><label>Type</label><select id="lf-type">${LEAD_TYPES.map(t=>'<option>'+t+'</option>').join('')}</select></div>
         <div><label>How did they find us?</label><select id="lf-source"><option value="">Choose one (required)</option>${LEAD_SOURCES.map(t=>'<option>'+t+'</option>').join('')}</select></div>
       </div>
-      <label>Property (street or complex, and suburb. No names)</label><input type="text" id="lf-label" maxlength="80" placeholder="For example: Main Road, Plumstead">
+      <label>Property (street or complex, and suburb)</label><input type="text" id="lf-label" maxlength="80" placeholder="For example: Main Road, Plumstead">
+      <div class="row"><div><label>Contact name</label><input type="text" id="lf-cname" maxlength="120"></div><div><label>Telephone</label><input type="tel" id="lf-cphone" maxlength="40"></div></div>
+      <div class="row"><div><label>Email</label><input type="email" id="lf-cemail" maxlength="120"></div><div><label>Date they enquired</label><input type="date" id="lf-enq"></div></div>
       <label>What they want</label><textarea id="lf-summary" maxlength="200" placeholder="A line or two"></textarea>
       <div class="row">
         <div><label>File code, if there is one</label><input type="text" id="lf-code" placeholder="For example L002"></div>
         <div><label>Where it stands now</label><select id="lf-stage" onchange="leadFormSync()">${open.map(x=>'<option>'+x+'</option>').join('')}</select></div>
       </div>
       <div class="row" id="lf-visit" style="display:none">
-        <div><label>Visit date</label><input type="date" id="lf-vdate"></div>
-        <div><label>Visit time</label><input type="time" id="lf-vtime"></div>
+        <div><label>What is booked?</label><select id="lf-vtype"><option>Viewing</option><option selected>Valuation</option></select></div>
+        <div><label>Scheduled for</label><input type="date" id="lf-vdate"></div>
+        <div><label>Time</label><input type="time" id="lf-vtime"></div>
       </div>
-      <div id="lf-park" style="display:none"><label>Parked until</label><input type="date" id="lf-parked"></div>
+      <div id="lf-park" style="display:none"><label>Parked until</label><input type="date" id="lf-parked"><label>Why (a few words)</label><input type="text" id="lf-parkwhy" maxlength="120"></div>
       <div id="lf-next"><label>Next step date (leave empty for the usual date)</label><input type="date" id="lf-due"></div>
       <div class="err" id="lf-err"></div>
       <div class="actions"><button class="btn btn-primary" id="lf-save" onclick="submitLead()">Save lead</button><button class="btn btn-ghost" onclick="showLeads()">Cancel</button></div>
@@ -2038,15 +2103,16 @@ async function submitLead(){
   const stage=val('lf-stage'), t=pbSastNow();
   const lead={ leadId:'LD-'+Date.now(), dateLogged:new Date().toISOString(), leadType:val('lf-type'), source:val('lf-source'),
     clientCode:val('lf-code').toUpperCase(), uaId:'', label:val('lf-label'), summary:val('lf-summary').slice(0,200),
-    loggedBy:session?(session.displayName||session.email):'', outcome:'Open', stage:stage };
+    loggedBy:session?(session.displayName||session.email):'', outcome:'Open', stage:stage,
+    contactName:val('lf-cname'), contactPhone:val('lf-cphone'), contactEmail:val('lf-cemail'), enquiredOn:val('lf-enq') };
   if(!lead.source){ err.textContent='Please choose how they found us. If you did not ask, choose "Not asked".'; return; }
   if(!lead.label&&!lead.summary){ err.textContent='Please give the property or what they want.'; return; }
   if(stage==='Meeting set'){
     if(!val('lf-vdate')||!val('lf-vtime')){ err.textContent='Please give the visit date and time.'; return; }
-    lead.visitAt=val('lf-vdate')+' '+val('lf-vtime');
+    lead.visitAt=val('lf-vdate')+' '+val('lf-vtime'); lead.visitType=val('lf-vtype');
   } else if(stage==='Parked'){
     if(!val('lf-parked')){ err.textContent='Please give the date to come back to this lead.'; return; }
-    lead.parkedUntil=val('lf-parked');
+    lead.parkedUntil=val('lf-parked'); lead.reason=val('lf-parkwhy');
   } else if(val('lf-due')) lead.nextStepDate=val('lf-due');
   if(!lead.nextStepDate) lead.nextStepDate=pbLeadDefaultDue(stage,t.today,t.hhmm,lead.visitAt||'',lead.parkedUntil||'');
   lead.stageAt=t.today+' '+t.hhmm;
@@ -2064,7 +2130,7 @@ function pbLeadAfterDone_(actionId){
   if(!Array.isArray(LEADS)||isCandidate()) return;
   const l=LEADS.find(x=>x.uaId&&x.uaId===actionId); if(!l) return;
   const t=pbSastNow(); if(pbLeadState(l,t.today,t.hhmm).closed) return;
-  LEAD_OPEN_ID=l.leadId; LEAD_PRESET=null;
+  LEAD_OPEN_ID=l.leadId; LEAD_PRESET=null; LEAD_PTYPE='';
   LEAD_NOTE='That urgent action is done. It is tied to the lead below: where does the lead stand now?';
   showLeads();
 }
