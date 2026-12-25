@@ -199,7 +199,7 @@
     .res-item{min-height:46px}
     .chips{display:flex;flex-wrap:wrap}
   }
-  button.chip,select.chip{font-family:inherit} .ppx-row[hidden]{display:none}
+  button.chip,select.chip{font-family:inherit} .ppx-row[hidden]{display:none} .row-more{margin-top:6px}
   .results{top:48px;border-radius:14px;box-shadow:0 14px 34px rgba(24,32,72,.22)}
   .user .avatar{background:var(--indigo);box-shadow:0 0 0 2px var(--gold)}
   .signout{border-radius:999px}
@@ -466,7 +466,7 @@
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026i · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026j · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -2768,6 +2768,7 @@ function pbInspType_(i){
   return type;
 }
 function pbInspNext_(code){ const c=pbJobCode_(code), l=INS.filter(i=>(i.status||'').toLowerCase()!=='done'&&pbJobCode_(i.clientCode)===c).sort((a,b)=>(pbYmd(a.dueDate)||'9999').localeCompare(pbYmd(b.dueDate)||'9999')); return l.length?pbInspType_(l[0]):'Routine'; }
+function pbRowMore_(b){ const x=b.nextElementSibling; x.hidden=!x.hidden; b.setAttribute('aria-expanded',String(!x.hidden)); b.textContent=x.hidden?'More':'Less'; }
 function showInspections(){
   setNav('nav-insp');
   const cand=isCandidate(), adm=isAdmin();
@@ -2777,11 +2778,11 @@ function showInspections(){
   const btns=i=>{
     const insp=`<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=${pbInspType_(i)}&code=${encodeURIComponent(i.clientCode||'')}&tenant=${encodeURIComponent(i.tenant||'')}">Inspect${pbInspType_(i)==='Routine'?'':', '+pbInspType_(i).toLowerCase()}</a>`;
     if(cand) return insp+` <button class="btn btn-ghost btn-sm" onclick="openProfile('${escJs(i.clientCode)}')">Details</button>`;
-    let h=insp+` <button class="btn btn-ghost btn-sm" onclick="editInspection('${escJs(i.inspectionId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markInspectionDone('${escJs(i.inspectionId)}')">Done</button>`;
+    let h=insp+` <button class="btn btn-ghost btn-sm" onclick="markInspectionDone('${escJs(i.inspectionId)}')">Done</button> <button class="btn btn-ghost btn-sm" aria-expanded="false" onclick="pbRowMore_(this)">More</button><div class="row-more" hidden><button class="btn btn-ghost btn-sm" onclick="editInspection('${escJs(i.inspectionId)}')">Edit</button>`;
     if(CANDS.length) h+=(i.assignedTo && !i.accessClosedAt)
       ? ` <button class="btn btn-ghost btn-sm" onclick="recallInspection('${escJs(i.inspectionId)}')">Recall</button>`
       : ` <button class="btn btn-ghost btn-sm" onclick="sendInspectionForm('${escJs(i.inspectionId)}')">Send to ${esc(CANDS.length===1?CANDS[0].displayName.split(' ')[0]:'candidate')}</button>`;
-    return h;
+    return h+'</div>';
   };
   const stat=i=>{ let h=esc(i.inspectionStatus)||'—'; if(i.assignedTo) h+=`<div class="muted" style="font-size:11px">${i.accessClosedAt?'Report filed by':'Sent to'} ${esc(nameOf(i.assignedTo))}</div>`; return h; };
   const cards = openI.length ? '<div class="table-wrap"><table><thead><tr><th>Code</th><th>Tenant</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>'+
