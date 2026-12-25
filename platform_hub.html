@@ -420,7 +420,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026c · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026d · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -1114,6 +1114,24 @@ async function ppxMsgs_(code,prop,tcy){
   const d=PPX_MSGS[code], m=d.messages, on=pbYmd(d.asOf), h=pbHm(d.asOf);
   box.innerHTML=`<div class="ldx-who">${ppxMsg_('owner',m.owner,String(m.ownerIds||'')===String(prop.landlordIds||''))}${ppxMsg_('tenant',m.tenant,String(m.tenantId||'')===String(tcy&&tcy.tenantId||''))}</div>${on?`<div class="note">Mailboxes last checked ${pbDmy(on)}${h?' '+h:''}. One person can have several properties, so read the subject.</div>`:''}`;
 }
+/* 25.12.2026 The rent from the signed lease. It comes from the office only backend action and is never part of this public
+   file. An older backend, a failed read or no rent on the tenancy leaves the page as it was. */
+let PPX_RENT={};
+function ppxRand_(n){ const p=Number(n).toFixed(2).split('.'); return 'R'+p[0].replace(/\B(?=(\d{3})+$)/g,' ')+(p[1]==='00'?'':'.'+p[1]); }
+async function ppxRent_(code,tcy){
+  if(!tcy) return;
+  if(!PPX_RENT[code]){
+    let d=null; try{ d=await api('getPropertyLease',{code}); }catch(e){ d=null; }
+    if(!d||!d.success||!(d.rent>0)) return;
+    const k=Object.keys(PPX_RENT); if(k.length>15) delete PPX_RENT[k[0]];
+    PPX_RENT[code]=d;
+  }
+  const root=document.getElementById('ppx'), box=document.getElementById('ppx-rent'), dl=document.getElementById('ppx-rentdl'), d=PPX_RENT[code];
+  if(!root||!box||!dl||root.dataset.code!==code||String(d.tenancyCode).toUpperCase()!==String(tcy.tenancyCode||'').trim().toUpperCase()) return;
+  const now=ppxRand_(d.rent), nx=d.next&&d.next.rent>0&&pbYmd(d.next.from)?ppxRand_(d.next.rent)+' from '+pbDmy(pbYmd(d.next.from)):'', vat=/excluding vat/i.test(d.note||'')?', excluding VAT':'';
+  box.innerHTML=`<span>Rent a month</span><b>${now}</b><span>from the signed lease${vat}</span>${nx?`<span> · ${nx}</span>`:''}`;
+  dl.innerHTML=`<dl>${[['Rent, signed lease',now+vat],['Next rent',nx],['Lease note',vat&&/^excluding vat$/i.test(d.note)?'':d.note]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`;
+}
 /* 25.12.2026 The real papers and photo albums of one property. The list comes from the office only backend action and
    is never part of this public file. An older backend or a failed read leaves the SharePoint searches open instead. */
 let PPX_PAPERS={};
@@ -1232,7 +1250,7 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
     ${ended?`<div class="note" style="font-style:normal;margin-bottom:12px">${esc(String(prop.notes).split('\n')[0])}</div>`:''}
     <div class="ppx-facts">
       <div><span>Tenant</span><b>${esc((tenant&&tenant.name)||(tcy?'Name not on file':'No current tenant'))}</b></div>
-      <div><span>Rent a month</span><b>${rent?esc(rent):'Not on the Hub'}</b>${rent?'<span>from the renewal record</span>':''}</div>
+      <div id="ppx-rent"><span>Rent a month</span><b>${rent?esc(rent):'Not on the Hub'}</b>${rent?'<span>from the renewal record</span>':''}</div>
       <div><span>Lease ends</span><b>${endY?ppxD_(endY):'Not on the Hub'}</b>${left===null?'':`<span>${left<0?'ended '+(-left)+' days ago':left===0?'today':'in '+left+' days'}</span>`}${endR?'<span> · from the renewal record</span>':''}</div>
       <div><span>Open points</span><b>${pts.length}</b><span>${pts.filter(p=>p.c==='r').length} red</span></div>
     </div>
@@ -1261,14 +1279,14 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
       </div><div class="note">These search SharePoint for the file code or the street number and name. If nothing comes up, open the whole folder: it may be filed under another name, or not filed yet. Check the address on anything you open.</div></details></div>
       ${notes.length?`<div class="panel"><h4>Notes</h4>${notes.map(x=>`<div style="margin-top:8px;overflow-wrap:anywhere">${esc(x)}</div>`).join('')}</div>`:''}
     </div><div>
-      <div class="panel"><h4>The lease</h4>${dl.length?`<dl>${dl.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`:'<div class="muted">No lease details on the Hub.</div>'}<div class="ppx-gap">Not held on the Hub yet: deposit, escalation, parking, pets, smoking and gate. Read them in the signed lease.<span id="ppx-leaselink"></span></div></div>
+      <div class="panel"><h4>The lease</h4>${dl.length?`<dl>${dl.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`:'<div class="muted">No lease details on the Hub.</div>'}<div id="ppx-rentdl"></div><div class="ppx-gap">Not held on the Hub yet: deposit, escalation, parking, pets, smoking and gate. Read them in the signed lease.<span id="ppx-leaselink"></span></div></div>
       <div class="panel"><h4>Current tenant</h4>${tenHtml}<div class="note">Only the current tenant is held. The next tenant becomes /02.</div></div>
       <div class="panel"><h4>Landlord(s)</h4>${llHtml}</div>
       </div></div>
     <div class="panel" id="ppx-s-photos" style="margin-bottom:16px"><h4>Photos</h4><div class="ppx-gal" id="ppx-gal"></div><div id="ppx-albs"></div><div class="note">Pictures and albums open in SharePoint. <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Advertising Photos'))}">Advertising photos</a> · <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Inspection Photos'))}">Inspection photos</a></div></div>
     <div class="panel" id="ppx-s-history" style="margin-bottom:16px"><h4>History</h4><div id="ppx-history">${ppxHistory_(prop,tcy)}</div></div>
     <div class="grid">${pbAccessPanel(prop)}</div></div>`;
-  ppxLoad_(); ppxPhotos_(code); ppxPapers_(code); ppxMsgs_(code,prop,tcy);
+  ppxLoad_(); ppxPhotos_(code); ppxPapers_(code); ppxMsgs_(code,prop,tcy); ppxRent_(code,tcy);
 }
 
 function openProfile(code){
