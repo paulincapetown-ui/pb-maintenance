@@ -345,6 +345,45 @@
   .ppx-none:empty{display:none}
   @media(max-width:880px){.ppx-papers{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:640px){.ppx-pt select{font-size:16px}.ppx-albs{grid-template-columns:repeat(2,minmax(0,1fr))}.ppx-tl{grid-template-columns:minmax(0,1fr)}.ppx-jump{flex:1 1 40%}}
+  /* Leads page colours (25.12.2026). Traffic lights here are the lead's status only: red means act now, quiet leads are indigo, closed leads are grey. */
+  .ldx-hero{background:linear-gradient(120deg,#182048,#2D297D);color:#fff;border-radius:18px;border-bottom:4px solid #C9A84C;padding:24px 26px;margin-bottom:18px}
+  .ldx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .ldx-top>div{flex:1 1 320px;min-width:0}
+  .ldx-hero h1{font-size:28px;line-height:1.2;margin:0 0 6px;color:#fff}
+  .ldx-hero p{margin:0;font-size:14.5px;line-height:1.5;color:#dfe1f2;max-width:640px}
+  .ldx-new{background:#fff;color:#182048;border:0;border-radius:999px;padding:12px 20px;font-family:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+  .ldx-new:hover{background:#ecebf8}
+  .ldx-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+  .ldx-facts div{background:rgba(255,255,255,.11);border-radius:12px;padding:10px 14px;font-size:13px;color:#dfe1f2}
+  .ldx-facts b{display:block;font-size:22px;line-height:1.25;color:#fff}
+  .ldx-src{margin-top:12px;font-size:13px;color:#dfe1f2;line-height:1.5}
+  .ldx{--t:#6b7090;--tb:#eef0f5;border-left:8px solid var(--t);padding:18px 20px;margin-bottom:16px}
+  .ldx-red{--t:var(--red);--tb:var(--red-bg)}.ldx-green{--t:var(--green);--tb:var(--green-bg)}.ldx-yellow{--t:var(--amber);--tb:var(--amber-bg)}.ldx-quiet{--t:#2D297D;--tb:#ecebf8}
+  .lead-card.ldx{border-left-color:var(--t)}
+  .ldx .ua-top>div:first-child{min-width:0}
+  .ldx .ua-call{font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+  .ldx-type{display:inline-block;background:#2D297D;color:#fff;border-radius:7px;padding:3px 10px;font-size:12px;font-weight:700;margin-bottom:7px}
+  .ldx-stage{background:var(--tb);color:var(--t);font-size:12px;padding:4px 11px}
+  .ldx-next{background:var(--tb);border-radius:12px;padding:11px 14px;margin-top:12px}
+  .ldx-next small{display:block;font-size:12px;font-weight:700;color:var(--t)}
+  .ldx-next .lead-line{font-size:15.5px;color:var(--ink);overflow-wrap:anywhere}
+  .ldx-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+  .ldx-who>*{display:block;border:1px solid var(--line);border-radius:12px;padding:9px 13px;min-width:0;color:var(--ink);text-decoration:none;overflow-wrap:anywhere;font-size:14px;font-weight:600}
+  .ldx-who small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+  .ldx-who a{background:#f6f6fc;border-color:#d9d8ef;color:#2D297D}.ldx-who a:hover{border-color:#2D297D}
+  .ldx-who .none{border-style:dashed;color:var(--muted);font-weight:400}
+  .ldx .tracker,.ldx .tlabels{max-width:none}.ldx .tracker{margin-top:16px}.ldx .tracker span{height:8px}.ldx .tlabels{font-size:12px}
+  .ldx .lead-hist{border-left-width:5px;border-radius:0 12px 12px 0;padding:10px 14px;margin-top:12px;overflow-wrap:anywhere}
+  .ldx .ua-issue,.ldx .ua-foot{overflow-wrap:anywhere}
+  .ldx .lead-btns{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+  .ldx .lead-panel{max-width:none;border-top:4px solid #2D297D;border-radius:12px}
+  .ldx .lead-panel .lead-btns{border-top:0;padding-top:4px}
+  @media(max-width:640px){
+    .ldx-hero{padding:20px 18px}.ldx-hero h1{font-size:25px}.ldx-new{width:100%;padding:14px}
+    .ldx-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ldx{padding:16px 15px}.ldx-who{grid-template-columns:minmax(0,1fr)}.ldx-who>*{font-size:15.5px}
+    .ldx .lead-panel input,.ldx .lead-panel select,.ldx .lead-panel textarea{font-size:16px}
+  }
 </style>
 </head>
 <body>
@@ -381,7 +420,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026a · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026b · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -1947,10 +1986,12 @@ function renderLeads(){
     cards=list.length ? list.map(leadCard).join('') : (open.length ? '<div class="empty">None in this group.</div>' : '<div class="empty">No open leads. Use "Log a lead", or set "Is this a lead?" on an urgent action.</div>');
   }
   const note=LEAD_NOTE?`<div class="lead-note">${esc(LEAD_NOTE)}</div>`:''; LEAD_NOTE='';
-  main.innerHTML=`${pbTiles_('leads')}<div class="page-title">Leads</div>
-    <div class="page-sub">Every enquiry, where it stands and what happens next. Red means there is something for you to do now. Booked, parked and signed leads stay quiet until their date. ${LEADS.length} logged · won ${count('stage','Won')} · lost ${count('stage','Lost')} · not going ahead ${count('stage','Not going ahead')}.<br>By source: ${bySource}</div>
-    <button class="btn btn-primary" onclick="showLeadForm()">+ Log a lead</button>
-    <div style="margin-top:14px">${strip}${note}</div>
+  main.innerHTML=`${pbTiles_('leads')}<div class="ldx-hero"><div class="ldx-top"><div><h1>Leads</h1>
+      <p>Every enquiry, where it stands and what happens next. Red means there is something for you to do now. Booked, parked and signed leads stay quiet until their date.</p></div>
+      <button class="ldx-new" onclick="showLeadForm()">+ Log a lead</button></div>
+      <div class="ldx-facts"><div><b>${LEADS.length}</b>logged in all</div><div><b>${count('stage','Won')}</b>won</div><div><b>${count('stage','Lost')}</b>lost</div><div><b>${count('stage','Not going ahead')}</b>not going ahead</div></div>
+      <div class="ldx-src">Where they came from: ${bySource}</div></div>
+    <div>${strip}${note}</div>
     <div id="lead-list">${cards}</div>`;
   updateLeadBadge(); leadPanelSync();
   if(LEAD_OPEN_ID){ const el=document.getElementById('lead-'+LEAD_OPEN_ID); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); }
@@ -1990,26 +2031,31 @@ function leadCard(r){
   const hl=leadHistLines(l), notes=(l.notes&&String(l.notes)!==hl.join(' | '))?String(l.notes):'';
   const ua=UA.find(a=>a.actionId===l.uaId)||{};
   const k=leadContact_(l,ua), tel=k.phone.replace(/[^0-9+]/g,'');
-  const who=[esc(k.name), k.phone?(tel?`<a href="tel:${esc(tel)}">${esc(k.phone)}</a>`:esc(k.phone)):'', k.email?`<a href="mailto:${esc(encodeURIComponent(k.email).replace(/%40/g,'@'))}">${esc(k.email)}</a>`:''].filter(Boolean).join(' · ');
+  const who=[k.name?`<div><small>Contact</small>${esc(k.name)}</div>`:'',
+    k.phone?(tel?`<a href="tel:${esc(tel)}"><small>Call</small>${esc(k.phone)}</a>`:`<div><small>Telephone</small>${esc(k.phone)}</div>`):'',
+    k.email?`<a href="mailto:${esc(encodeURIComponent(k.email).replace(/%40/g,'@'))}"><small>Email</small>${esc(k.email)}</a>`:''].join('')||'<div class="none">No contact details yet. Add them under Change</div>';
   const title=esc(l.label||l.summary||l.leadId);
-  const meta=[esc(l.leadType),esc(l.source),l.clientCode?'<span class="code">'+esc(l.clientCode)+'</span>':'',pbYmd(l.enquiredOn)?'Enquired '+pbDmy(pbYmd(l.enquiredOn)):''].filter(Boolean).join(' · ');
+  const meta=[esc(l.source),l.clientCode?'<span class="code">'+esc(l.clientCode)+'</span>':'',pbYmd(l.enquiredOn)?'Enquired '+pbDmy(pbYmd(l.enquiredOn)):''].filter(Boolean).join(' · ');
   const late=s.overdue&&s.daysLate>0?', '+s.daysLate+(s.daysLate===1?' day late':' days late'):'';
   const panel=(LEAD_OPEN_ID===l.leadId)?leadPanel(l,s):'';
-  return `<div class="ua-card lead-card lead-${s.colour}" id="lead-${id}"><div class="ua-top">
+  return `<div class="ua-card lead-card ldx ldx-${leadTone_(s)}" id="lead-${id}"><div class="ua-top">
       <div>
+        ${l.leadType?`<span class="ldx-type">${esc(l.leadType)}</span>`:''}
         <div class="ua-call">${title}</div>
         <div class="ua-meta">${meta}</div>
-        <div class="lead-contact">${who||'<span style="color:var(--muted)">No contact details yet. Add them under Change</span>'}</div>
-        ${leadLastMsg_(l)}
-        <div class="lead-line">${esc(s.line)}${late}</div>
-        ${pbLeadTrack_(s)}
-        ${l.label&&l.summary?`<div class="ua-issue" style="margin-top:6px">${esc(l.summary)}</div>`:''}
-        ${leadHist(l)}
-        <div class="ua-foot">Logged ${fmtD(l.dateLogged)}${l.loggedBy?' by '+esc(l.loggedBy):''}${notes?' · '+esc(notes):''}</div>
       </div>
-      <div class="lead-side">${s.overdue?'<span class="lead-pill lead-over">'+(s.daysLate>0?'OVERDUE':'ACTION TODAY')+'</span>':''}<span class="lead-pill lead-${s.colour}">${esc(s.stage)}</span></div>
-    </div><div class="lead-btns">${leadButtons(l,s)}</div>${panel}</div>`;
+      <div class="lead-side">${s.overdue?'<span class="lead-pill lead-over">'+(s.daysLate>0?'OVERDUE':'ACTION TODAY')+'</span>':''}<span class="lead-pill ldx-stage">${esc(s.stage)}</span></div>
+    </div>
+    <div class="ldx-next"><small>${s.closed?'How it ended':'What happens next'}</small><div class="lead-line">${esc(s.line)}${late}</div></div>
+    <div class="ldx-who">${who}${leadLastMsg_(l)}</div>
+    ${pbLeadTrack_(s)}
+    ${l.label&&l.summary?`<div class="ua-issue" style="margin-top:10px">${esc(l.summary)}</div>`:''}
+    ${leadHist(l)}
+    <div class="ua-foot">Logged ${fmtD(l.dateLogged)}${l.loggedBy?' by '+esc(l.loggedBy):''}${notes?' · '+esc(notes):''}</div>
+    <div class="lead-btns">${leadButtons(l,s)}</div>${panel}</div>`;
 }
+/* The colour of a lead card: red only when there is something to do now. */
+function leadTone_(s){ return s.closed?'closed':(s.overdue?'red':(s.quiet?'quiet':s.colour)); }
 
 /* The Change panel: any stage, with only the fields that stage needs. */
 /* The lead's own contact details, or the linked urgent action's while the lead has none. */
@@ -2021,9 +2067,9 @@ function leadContact_(l,ua){
 function leadLastMsg_(l){
   const d=pbYmd(l.lastMsgAt), h=pbHm(l.lastMsgAt), u=String(l.lastMsgLink||'');
   const bits=[l.lastMsgFrom?esc(l.lastMsgFrom):'', d?pbDmy(d)+(h?' '+h:''):''].filter(Boolean).join(', ');
-  const link=/^https:\/\/[^\s"'<>]+$/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open the message</a>`:'';
-  if(!bits&&!link) return '';
-  return `<div class="lead-contact">Last message: ${[bits,link].filter(Boolean).join(' · ')}</div>`;
+  const ok=/^https:\/\/[^\s"'<>]+$/.test(u);
+  if(!bits&&!ok) return '';
+  return ok?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><small>Open the last message</small>${bits||'Open the message'}</a>`:`<div><small>Last message</small>${bits}</div>`;
 }
 function leadOpenPanel(id,preset,ptype){ LEAD_OPEN_ID=id; LEAD_PRESET=preset||null; LEAD_PTYPE=ptype||''; renderLeads(); }
 function leadClosePanel(){ LEAD_OPEN_ID=null; LEAD_PRESET=null; LEAD_PTYPE=''; renderLeads(); }
