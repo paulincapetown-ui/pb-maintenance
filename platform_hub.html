@@ -160,6 +160,45 @@
   #pb-fresh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:none;background:#182048;color:#fff;font-size:12.5px;padding:8px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(24,32,72,.25);max-width:92vw;text-align:center}
   #pb-fresh a{color:#fff;text-decoration:underline;cursor:pointer;font-weight:700}
   .plinks a{color:var(--blue);cursor:pointer;margin-right:8px;white-space:nowrap}
+  /* Release 2, 25.12.2026: Today, repairs, renewals, phone menu */
+  .td-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .td-h{font-size:16px;font-weight:700;color:var(--navy);margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+  .td-h .n{background:var(--navy-tint);border-radius:999px;padding:2px 10px;font-size:13px}
+  .td{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;background:#fff;border:1px solid var(--line);border-left:5px solid #2f9e5b;border-radius:12px;padding:13px 16px;margin-bottom:9px;transition:box-shadow .15s}
+  .td:hover{box-shadow:0 4px 16px rgba(24,32,72,.1)}
+  .td.r{border-left-color:var(--red)}.td.a{border-left-color:#e0a100}
+  .td-k{font-size:12px;font-weight:700;color:var(--blue);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .td-t{font-size:15.5px;font-weight:600;color:var(--navy);margin-top:3px;cursor:pointer;background:none;border:0;padding:0;text-align:left;font-family:inherit;line-height:1.35;overflow-wrap:anywhere;display:block}
+  .td-t:hover{text-decoration:underline}
+  .td-s{font-size:13.5px;color:#5b6274;margin-top:3px;overflow-wrap:anywhere}
+  .td.r .td-s b{color:var(--red)}
+  .td-b{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .td-b .btn{min-height:36px}
+  .td-who{font:inherit;font-size:13px;min-height:36px;max-width:150px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--navy);padding:4px 6px}
+  .td-none{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:16px;color:#5b6274}
+  .td-next{background:var(--navy-tint);border-radius:12px;padding:13px 16px;margin:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .jf-known{background:var(--navy-tint);border-radius:10px;padding:10px 13px;margin:10px 0;font-size:14px;line-height:1.5}
+  .jf-known:empty{display:none}
+  .results .res-item{color:var(--navy)}
+  .ask-h{padding:10px 14px 4px;font-size:12px;font-weight:700;color:#5b6274}
+  .pb-bot{display:none}
+  @media(max-width:640px){
+    .sidebar:not(.open){display:none}
+    .td-b .btn{white-space:nowrap}
+    .sidebar.open{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:62px;z-index:810;background:#fff;border-top:1px solid var(--line);border-bottom:0;padding:14px;max-height:70vh;overflow-y:auto;box-shadow:0 -10px 30px rgba(24,32,72,.18)}
+    .sidebar.open .nav-item{min-height:46px;display:flex;align-items:center;border:1px solid var(--line);white-space:normal}
+    .pb-bot{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:820;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+    .pb-bot button{flex:1;min-height:60px;border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:#5b6274;border-top:3px solid transparent}
+    .pb-bot button.on{color:var(--navy);border-top-color:var(--blue)}
+    body{padding-bottom:70px}
+    #pb-say{bottom:74px!important}
+    .td{grid-template-columns:minmax(0,1fr)}
+    .td-b{justify-content:stretch}.td-b .btn,.td-b .td-who{flex:1 1 30%;min-height:44px;max-width:none}
+    .btn-sm,.back,.chip{min-height:40px}
+    .back,.chip{display:inline-flex;align-items:center}
+    .res-item{min-height:46px}
+    .chips{display:flex;flex-wrap:wrap}
+  }
   .results{top:48px;border-radius:14px;box-shadow:0 14px 34px rgba(24,32,72,.22)}
   .user .avatar{background:var(--indigo);box-shadow:0 0 0 2px var(--gold)}
   .signout{border-radius:999px}
@@ -407,9 +446,10 @@
 <div class="shell">
   <nav class="sidebar">
     <div class="nav-group-label">Today</div>
+    <a class="nav-item" id="nav-today" onclick="showToday()">Today</a>
     <a class="nav-item" id="nav-urgent" onclick="showUrgent()">Urgent Actions <span class="badge" id="ua-badge" style="display:none">0</span></a>
     <a class="nav-item" id="nav-leads" onclick="showLeads()">Leads <span class="badge" id="lead-badge" style="display:none">0</span></a>
-    <a class="nav-item" id="nav-jobs" href="./dashboard.html">Jobs <span class="badge" id="job-badge" style="display:none">0</span></a>
+    <a class="nav-item" id="nav-jobs" onclick="pbJobsGo_()">Repairs <span class="badge" id="job-badge" style="display:none">0</span></a>
     <a class="nav-item" id="nav-ren" onclick="showRenewals()">Renewals <span class="badge calm" id="ren-badge" style="display:none">0</span></a>
     <div class="nav-group-label">Property</div>
     <a class="nav-item active" id="nav-props" onclick="showList()">Properties</a>
@@ -424,8 +464,9 @@
     <a class="nav-item" id="nav-staff" onclick="showStaffAccess()" style="display:none">Staff access</a>
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
+<nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026g · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026h · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -732,6 +773,7 @@ const PB_SAVE_MAP={
   addLead:['getLeads','leads','leadId'], updateLead:['getLeads','leads','leadId'],
   addSeeker:['getSeekers','seekers','seekerId'], updateSeeker:['getSeekers','seekers','seekerId'],
   addPropertyFull:['getProperties','properties','clientCode'],
+  addJob:['getJobs','jobs','id',['clientCode']], updateJob:['getJobs','jobs','id'],
   addUser:['getStaffList','staff','email',['displayName']], updateUser:['getStaffList','staff','email']
 };
 const PB_SAVE_ENUM=['status','renewalStatus','inspectionStatus','listingStatus','role','active','assignedTo','assignedAgent'];
@@ -807,7 +849,7 @@ async function pbFormSave_(o){
   if(document.body.contains(o.btn)) o.after();
   return true;
 }
-function setNav(id){ document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); var el=document.getElementById(id); if(el) el.classList.add('active'); }
+function setNav(id){ try{ pbBot_(id); }catch(e){} document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); var el=document.getElementById(id); if(el) el.classList.add('active'); }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 /* 05.12.2026 (B7): for text that goes inside a quoted argument of an onclick handler. A name such as O'Brien stays one argument. */
 function escJs(s){ return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ')); }
@@ -837,7 +879,7 @@ function pbApplyRole_(){
   if(!isCandidate()) api('getStaffList').then(r=>{ STAFF=(r&&r.staff)||[]; }).catch(()=>{});
   if(isAdmin()){ const sn=document.getElementById('nav-staff'); if(sn) sn.style.display=''; }
   if(!isCandidate()) return;
-  ['nav-leads','nav-listings','nav-ren','nav-seek','nav-landlords','nav-tenants'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  ['nav-today','nav-leads','nav-listings','nav-ren','nav-seek','nav-landlords','nav-tenants'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
   document.querySelectorAll('.nav-item[href="./reviews.html"]').forEach(el=>el.style.display='none');
 }
 
@@ -873,7 +915,7 @@ function pbNavIs_(id){ const n=document.getElementById(id); return !!(n&&n.class
 main.addEventListener('input',e=>{ if(e.target.id!=='flt') PB_TOUCHED=e.target; });
 main.addEventListener('change',e=>{ if(e.target.id!=='flt') PB_TOUCHED=e.target; });
 function pbInForm_(){
-  if(main.querySelector('#al-save,#ed-save,#f-save,#i-save,#lf-save,#np-save,#r-save,#s-save,#sk-save,#u-save')) return true;
+  if(main.querySelector('#al-save,#j-save,#ed-save,#f-save,#i-save,#lf-save,#np-save,#r-save,#s-save,#sk-save,#u-save')) return true;
   if(PB_TOUCHED&&main.contains(PB_TOUCHED)) return true;
   const a=document.activeElement;
   return !!(a&&a.id!=='flt'&&main.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
@@ -898,6 +940,8 @@ function pbRedraw_(){
   const y=window.scrollY, x=document.getElementById('ppx'), f=document.getElementById('flt'), q=f?f.value:'';
   if(x) openProfile(x.dataset.code);
   else if(pbNavIs_('nav-urgent')) showUrgent();
+  else if(pbNavIs_('nav-today')) showToday();
+  else if(pbNavIs_('nav-jobs')) showRepairs();
   else if(pbNavIs_('nav-ren')) showRenewals();
   else if(pbNavIs_('nav-insp')&&main.querySelector('.page-title')&&!main.querySelector('.back')) showInspections();
   else if(pbNavIs_('nav-listings')) showListings();
@@ -978,7 +1022,7 @@ async function init(){
   if(kept){
     UA=kept.UA; REPLIES=kept.REPLIES||[]; PROPS=kept.PROPS; LL=kept.LL||{}; TEN=kept.TEN||{}; TENCY=kept.TENCY||{};
     JOBS=kept.JOBS||[]; REN=kept.REN||[]; INS=kept.INS||[]; AL=kept.AL||[]; PB_COPY_AT=kept.at;
-    updateBadge(); showUrgent(); pbLeadsBoot_(); pbSeekersBoot_(); pbFreshenNow_();
+    updateBadge(); pbStart_(); pbLeadsBoot_(); pbSeekersBoot_(); pbFreshenNow_();
     return;
   }
   const at0=Date.now();
@@ -989,7 +1033,7 @@ async function init(){
     const b = await pbFirstLists_();
     if(b && b.success && b.urgentActions){
       pbUseLists_(b); PB_COPY_AT=at0; pbLeadsBoot_(); pbSeekersBoot_();
-      updateBadge(); showUrgent(); pbCopySoon_();
+      updateBadge(); pbStart_(); pbCopySoon_();
       return;
     }
   }catch(e){ /* fall through to the legacy load below */ }
@@ -997,7 +1041,7 @@ async function init(){
   try{
     const [u,rep] = await Promise.all([ api('getUrgentActions'), api('getActionReplies') ]);
     UA=(u.urgentActions||[]); REPLIES=(rep&&rep.replies)||[]; pbLeadsBoot_();
-    updateBadge(); showUrgent();
+    updateBadge(); pbStart_();
   }catch(e){
     main.innerHTML = '<div class="loading">Could not reach the platform just now. <a onclick="location.reload()" style="color:var(--blue);cursor:pointer;text-decoration:underline">Tap to retry</a>.</div>';
     return;
@@ -1024,6 +1068,7 @@ async function loadRest(){
   const onUrgent = document.getElementById('nav-urgent') && document.getElementById('nav-urgent').classList.contains('active');
   const typing = Array.from(document.querySelectorAll('.reply-box textarea')).some(t=>t.value.trim());
   if(onUrgent && !typing) showUrgent();
+  pbTodayAgain_();
 }
 /* Look release b, 05.12.2026 (Version 2 mockup): overview tiles, filter chips, card status and sidebar counts.
    Traffic light colours for status only (rule 7). Age of an urgent action: 7 days or more red, 3 to 6 amber, under 3 green. */
@@ -1077,7 +1122,7 @@ function pbTilesHtml_(on){
   let h=pbTile_('urgent',on,'Urgent actions',u.open,pbLt_('r',u.r,'over a week')+pbLt_('a',u.a,'waiting')+pbLt_('g',u.g,'new'),'showUrgent()');
   if(!cand){ const l=pbLeadB_();
     h+=pbTile_('leads',on,'Leads',l?l.open:'…',l?pbLt_('r',l.r,'for you now')+pbLt_('a',l.a,'waiting on the owner')+pbLt_('g',l.g,'our move')+pbLt_('x',l.q,'booked, parked or signed'):'','showLeads()'); }
-  h+=pbTile_('jobs',on,'Jobs open',j.open,pbLt_('r',j.over,'overdue')+pbLt_('a',j.wait,'waiting')+pbLt_('g',j.ok,'on track')+pbLt_('x',j.none,'with no date set'),"location.href='./dashboard.html'");
+  h+=pbTile_('jobs',on,'Jobs open',j.open,pbLt_('r',j.over,'overdue')+pbLt_('a',j.wait,'waiting')+pbLt_('g',j.ok,'on track')+pbLt_('x',j.none,'with no date set'),"pbJobsGo_()");
   if(!cand){ const r=pbRenB_();
     h+=pbTile_('ren',on,'Renewals',r.open,pbLt_('r',r.r,'lease ended')+pbLt_('a',r.a,'end within 30 days')+pbLt_('x',r.s,'end in 31 to 90 days')+pbLt_('x',r.n,'with no lease date')+pbLt_('g',r.g,'renewed'),'showRenewals()'); }
   return h;
@@ -1257,7 +1302,7 @@ async function ppxLoad_(){
   try{ d=await api('getPropertyPage'); }catch(e){ d=null; }
   if(n!==PPX_SEQ) return;
   if(d&&d.success&&Array.isArray(d.handymen)&&Array.isArray(d.points)&&Array.isArray(d.staff)){ PPX=d; PPX_FAIL=false; } else if(!PPX) PPX_FAIL=true;
-  ppxFill_();
+  ppxFill_(); pbTodayAgain_(); pbRepairsAgain_();
 }
 /* 24.12.2026 Advertising photos. They come from the office only backend action, never from this public site's files.
    An older backend, or a failed read, simply leaves the page as it was without photos. */
@@ -1445,7 +1490,7 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
     <div class="ppx-row"><button class="ppx-jump" onclick="ppxJump_('ppx-s-points')">Open points</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-papers')">Papers</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-photos')">Photos</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-history')">History</button></div>
     <div class="ppx-row">
       <button class="btn btn-ghost btn-sm" onclick="showUAForm('${c}')">Flag urgent action</button>
-      <a class="btn btn-ghost btn-sm" href="./form.html?code=${esc(encodeURIComponent(code))}">Log a repair</a>
+      <button class="btn btn-ghost btn-sm" onclick="showRepairForm('${c}')">Log a repair</button>
       <button class="btn btn-ghost btn-sm" onclick="showInspectionForm('${c}')">Book an inspection</button>
       <button class="btn btn-ghost btn-sm" onclick="showRenewalForm('${c}')">Start the renewal</button>
       <button class="btn btn-ghost btn-sm" id="btn-edit" onclick="showEditPanel('${c}')">Edit details</button>
@@ -2160,7 +2205,7 @@ function leadOverdueCount(){
 function updateLeadBadge(){
   const b=document.getElementById('lead-badge'); if(!b) return; const n=leadOverdueCount();
   if(n>0){ b.textContent=n; b.style.display='inline-block'; } else b.style.display='none';
-  pbTilesRefresh_();
+  pbTilesRefresh_(); pbTodayAgain_();
 }
 async function pbLoadLeads_(){
   const seq=LEAD_SEQ; const r=await api('getLeads');
@@ -2656,6 +2701,7 @@ function showRenewals(){
   const cards = openR.length ? '<div class="table-wrap"><table><thead><tr><th>Code</th><th>Tenant</th><th>Lease end</th><th>Rent</th><th>Status</th><th></th></tr></thead><tbody>'+
     openR.map(r=>`<tr><td><span class="code">${esc(r.clientCode)}</span></td><td>${esc(r.tenant)||'—'}</td><td>${fmtD(r.leaseEnd)}</td><td>${esc(r.rentCurrent)||'—'}${r.rentProposed?(' → '+esc(r.rentProposed)):''}</td><td>${esc(r.renewalStatus)||'—'}</td><td><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${encodeURIComponent(r.clientCode||'')}&tenant=${encodeURIComponent(r.tenant||'')}&rent=${encodeURIComponent(r.rentCurrent||'')}&newrent=${encodeURIComponent(r.rentProposed||'')}&rid=${encodeURIComponent(r.renewalId||'')}">Inspect</a> <button class="btn btn-ghost btn-sm" onclick="editRenewal('${escJs(r.renewalId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markRenewalDone('${escJs(r.renewalId)}')">Done</button></td></tr>`).join('')+'</tbody></table></div>'
     : '<div class="empty">No upcoming renewals logged yet. Add the leases coming up for renewal.</div>';
+  if(!isCandidate()){ pbRenewals_(openR); return; }
   main.innerHTML=`${pbTiles_('ren')}<div class="page-title">Renewals</div><div class="page-sub">Leases coming up for renewal. ${openR.length} open · shown in Paul's 1pm digest.</div><button class="btn btn-primary" onclick="showRenewalForm()">+ Add renewal</button><div style="margin-top:14px">${cards}</div>`;
 }
 function editRenewal(id){ const rec=REN.find(x=>x.renewalId===id); if(rec) showRenewalForm(rec.clientCode, rec); }
@@ -2671,7 +2717,7 @@ function showRenewalForm(prefill, edit){
     <div class="actions"><button class="btn btn-primary" id="r-save" onclick="submitRenewal('${edit?escJs(e.renewalId):''}')">Save renewal</button><button class="btn btn-ghost" onclick="showRenewals()">Cancel</button></div></div>`;
   pbCodeList(); document.getElementById('r-code').addEventListener('input',renLookup); if(prefill) renLookup();
 }
-function renLookup(){ const p=PROPS.find(x=>(x.clientCode||'').toUpperCase()===pbCodeOf(document.getElementById('r-code').value)); const a=document.getElementById('r-addr'),tn=document.getElementById('r-tenant'); if(!p){a.textContent='';return;} a.textContent='✓ '+p.address; const tcy=TENCY[p.currentTenancyCode],t=tcy?TEN[tcy.tenantId]:null; if(t&&t.name&&!tn.value) tn.value=t.name; }
+function renLookup(){ const p=PROPS.find(x=>(x.clientCode||'').toUpperCase()===pbCodeOf(document.getElementById('r-code').value)); const a=document.getElementById('r-addr'),tn=document.getElementById('r-tenant'); if(!p){a.textContent='';return;} a.textContent='✓ '+p.address; const tcy=TENCY[p.currentTenancyCode],t=tcy?TEN[tcy.tenantId]:null; if(t&&t.name&&!tn.value) tn.value=t.name; const en=document.getElementById('r-end'); if(tcy&&en&&!en.value&&pbYmd(tcy.leaseEnd)) en.value=pbYmd(tcy.leaseEnd); }
 async function submitRenewal(editId){
   const cc=pbCleanCode(document.getElementById('r-code').value);
   const data={clientCode:cc.code,tenant:document.getElementById('r-tenant').value.trim(),leaseEnd:document.getElementById('r-end').value,rentCurrent:document.getElementById('r-rentc').value.trim(),rentProposed:document.getElementById('r-rentp').value.trim(),renewalStatus:document.getElementById('r-status').value,notes:document.getElementById('r-notes').value.trim()};
@@ -2821,7 +2867,7 @@ const search=document.getElementById('search'), results=document.getElementById(
 /* Release 1: finds properties, people, repairs and contractors, and says so when nothing matches. People and repairs are office only. */
 let SEARCH_ONE=null;
 function pbSearch_(){
-  const q=search.value.trim(); SEARCH_ONE=null; if(!q){ results.classList.remove('show'); return; }
+  const q=search.value.trim(); SEARCH_ONE=null; if(!q){ pbAsk_(); return; }
   const office=!isCandidate(), out=[]; let html='';
   const row=(call,code,top,sub)=>{ out.push(call); return `<div class="res-item" onclick="${call}"><span class="res-code">${esc(code)}</span><span class="res-meta">${esc(top)}<div class="sub">${esc(sub)}</div></span></div>`; };
   const group=(name,l)=>{ if(l.length) html+=`<div class="res-h">${name}</div>`+l.join(''); };
@@ -2837,7 +2883,7 @@ function pbSearch_(){
     const done=j=>/complete/i.test(j.status||'')?1:0;
     const jobs=JOBS.filter(j=>pbHas_(q,[j.issueDescription,j.contractorName,j.id])).sort((x,y)=>done(x)-done(y)||pbYmd(y.dateLogged).localeCompare(pbYmd(x.dateLogged)));
     group('Repairs',jobs.slice(0,6).map(j=>{ const p=PROPS.find(x=>pbJobCode_(x.clientCode)===pbJobCode_(j.clientCode));
-      return row(p?`pick('${escJs(p.clientCode)}')`:"location.href='./dashboard.html'",p?p.clientCode:'',String(j.issueDescription||'Repair').slice(0,90),[j.status||'Logged',j.contractorName,p?p.address:j.property].filter(Boolean).join(' · ')); }));
+      return row(p?`pick('${escJs(p.clientCode)}')`:`editRepair('${escJs(j.id)}')`,p?p.clientCode:'',String(j.issueDescription||'Repair').slice(0,90),[j.status||'Logged',j.contractorName,p?p.address:j.property].filter(Boolean).join(' · ')); }));
   }
   results.innerHTML=html||`<div class="res-none">Nothing matches "${esc(q)}". ${office?'Try a surname, a file code, a street or a contractor.':'Try a file code or a street.'}</div>`;
   results.classList.add('show');
@@ -2845,12 +2891,233 @@ function pbSearch_(){
   if(props.length&&props.length<4){ clearTimeout(PB_AHEAD_T); PB_AHEAD_T=setTimeout(()=>pbAheadGo_(props[0].clientCode),350); }
 }
 search.addEventListener('input',pbSearch_);
-search.addEventListener('focus',()=>{ if(search.value.trim()) pbSearch_(); });
+search.addEventListener('focus',()=>pbSearch_());
 function pick(code){ search.value=code; results.classList.remove('show'); openProfile(code); }
 function pbPickWho_(name){ results.classList.remove('show'); showLandlords(name); }
 search.addEventListener('keydown',e=>{ if(e.key==='Escape') results.classList.remove('show'); if(e.key==='Enter'){ const m=resolve(search.value); if(m.prop) pick(m.prop.clientCode); else if(SEARCH_ONE) SEARCH_ONE.click(); } });
 document.addEventListener('click',e=>{ if(!e.target.closest('.searchwrap')) results.classList.remove('show'); });
 
+/* ── Release 2, 25.12.2026 ─────────────────────────────────────
+   Today: one list of the office's open work, made from the lists already loaded. Nothing new is stored on the server
+   except who has an item (setPointOwner). "Tomorrow" only hides an item on this person's own computer. */
+let TD_WHO='all', TD_NEXT=null, JOB_CHIP='open';
+function pbStart_(){ if(isCandidate()) showUrgent(); else showToday(); }
+function pbJobsGo_(){ if(isCandidate()) location.href='./dashboard.html'; else showRepairs(); }
+function tdLater_(){ try{ const o=JSON.parse(localStorage.getItem('pb_today_later')||'{}')||{}, d=pbSastNow().today; Object.keys(o).forEach(k=>{ if(!(o[k]>d)) delete o[k]; }); return o; }catch(e){ return {}; } }
+function tdLaterSet_(key,on){ const o=tdLater_(); if(on) o[key]=pbAddDays(pbSastNow().today,1); else delete o[key]; try{ localStorage.setItem('pb_today_later',JSON.stringify(o)); return true; }catch(e){ return false; } }
+function tdJobOpen_(j){ return String(j.status||'').toLowerCase().indexOf('complete')<0; }
+function tdAddr_(code){ const p=resolve(code).prop; return p?String(p.address||''):''; }
+function tdOwner_(key,name){
+  const g=key&&PPX&&PPX.points.find(p=>p.pointKey===key);
+  if(g&&g.who) return g.who==='none'?{k:'',n:''}:{k:g.who,n:g.whoName||g.who};
+  const s=ppxStaff_(name); if(s) return {k:s.key,n:s.name};
+  return {k:'',n:String(name||'').trim()};
+}
+function tdLeaseGaps_(from,to){
+  const tn=pbTodayN_(), has={};
+  REN.filter(r=>ppxOpen_(r)).forEach(r=>{ has[pbJobCode_(r.clientCode)]=1; });
+  return PROPS.filter(p=>!propEnded(p)&&!has[pbJobCode_(p.clientCode)]).map(p=>{ const t=TENCY[p.currentTenancyCode], y=t&&pbYmd(t.leaseEnd);
+    return y?{p,t,y,d:pbDayNum(y)-tn,name:(TEN[t.tenantId]||{}).name||''}:null; })
+    .filter(x=>x&&x.d>=from&&x.d<=to&&!REN.some(r=>pbJobCode_(r.clientCode)===pbJobCode_(x.p.clientCode)&&pbYmd(r.leaseEnd)===x.y)).sort((a,b)=>a.d-b.d);
+}
+function tdItems_(){
+  const tn=pbTodayN_(), out=[], days=v=>{ const y=pbYmd(v); return y?pbDayNum(y)-tn:null; };
+  const late=n=>'<b>'+(n===1?'1 day late':n+' days late')+'</b>', inD=n=>n===0?'today':n===1?'tomorrow':'in '+n+' days';
+  const add=o=>{ o.own=tdOwner_(/^(UA|JOB|INS|REN):[A-Za-z0-9][A-Za-z0-9_.\/\-]{0,70}$/.test(o.key)?o.key:'',o.by); out.push(o); };
+  UA.filter(ppxOpen_).forEach(a=>{ const g=pbUaAge_(a);
+    add({key:'UA:'+a.actionId,kind:'Urgent',code:a.clientCode,t:a.issue||'Urgent action',lvl:g>=7?'r':g>=3?'a':'g',grp:'do',n:-g-1000,by:a.flaggedBy,
+      s:[a.whoToCall?'Call '+esc(a.whoToCall)+(a.contactName?', '+esc(a.contactName):''):'',g?'<b>open '+g+(g===1?' day':' days')+'</b>':'new today'],go:"tdUa_('"+escJs(a.actionId)+"')",done:'Done'}); });
+  JOBS.filter(tdJobOpen_).forEach(j=>{ const d=days(j.estCompletionDate), age=Math.max(0,-(days(j.dateLogged)||0)), fix=String(j.contractorName||'').trim();
+    const grp=(d!==null&&d<=0)||!fix||(d===null&&age>=7)?'do':'wait';
+    add({key:'JOB:'+j.id,kind:'Repair',code:j.clientCode,addr:j.property,t:j.issueDescription||j.taskRequired||'Repair',lvl:d!==null&&d<0?'r':d===null&&age>=30?'r':'a',grp,n:d!==null?d:-age,by:j.loggedBy,
+      s:[fix?'With '+esc(fix):'Nobody is fixing this yet',d===null?'<b>no finish date, logged '+age+(age===1?' day':' days')+' ago</b>':d<0?late(-d):'due '+inD(d)],go:"editRepair('"+escJs(j.id)+"')",done:'Fixed'}); });
+  INS.filter(ppxOpen_).forEach(i=>{ const d=days(i.dueDate); if(d!==null&&d>14) return;
+    add({key:'INS:'+i.inspectionId,kind:'Inspection',code:i.clientCode,t:pbInspType_(i)+(i.tenant?', '+i.tenant:''),lvl:d!==null&&d<0?'r':'a',grp:d!==null&&d<=0?'do':'soon',n:d===null?500:d,by:'',
+      s:[i.assignedTo?'Inspector: '+esc(i.assignedTo):'No inspector yet',d===null?'no date set':d<0?late(-d):'due '+inD(d)],go:"editInspection('"+escJs(i.inspectionId)+"')",done:'Done'}); });
+  REN.filter(ppxOpen_).forEach(r=>{ const d=days(r.leaseEnd), st=String(r.renewalStatus||'Pending'); if(st==='Renewed'||(d!==null&&d>90)) return;
+    const grp=d!==null&&d<=30&&st!=='Vacating'?'do':st==='Under negotiation'?'wait':'soon';
+    add({key:'REN:'+r.renewalId,kind:'Renewal',code:r.clientCode,t:(r.tenant||'Tenant')+(st==='Vacating'?', moving out':', renewal'),lvl:d!==null&&d<0?'r':'a',grp:d!==null&&d<0?'do':grp,n:d===null?500:d,by:'',
+      s:[esc(st),d===null?'no lease end date':d<0?'<b>lease ended '+ppxD_(r.leaseEnd)+'</b>':'lease ends '+ppxD_(r.leaseEnd)+', '+inD(d)],go:"editRenewal('"+escJs(r.renewalId)+"')",done:'Done'}); });
+  tdLeaseGaps_(0,90).forEach(x=>add({key:'LEASE:'+x.p.clientCode,kind:'Renewal',code:x.p.clientCode,t:(x.name||'Tenant')+', renewal not started',lvl:x.d<=30?'r':'a',grp:x.d<=30?'do':'soon',n:x.d,by:'',
+      s:['<b>lease ends '+ppxD_(x.y)+'</b>, '+inD(x.d)],go:"showRenewalForm('"+escJs(x.p.clientCode)+"')",start:1}));
+  if(Array.isArray(LEADS)){ const k=pbSastNow(); LEADS.forEach(l=>{ const s=pbLeadState(l,k.today,k.hhmm); if(s.closed||s.quiet||s.seenToday) return;
+    const d=s.due?pbDayNum(s.due)-tn:null, now=s.overdue||(d!==null&&d<=0)||s.needsDate; if(!now&&d!==null&&d>14) return;
+    add({key:'LEAD:'+l.leadId,kind:'Lead',code:l.clientCode,t:l.label||l.summary||'Lead',lvl:s.overdue?'r':now?'a':'g',grp:now?'do':'wait',n:s.overdue?-(s.daysLate||0):(d===null?0:d),by:l.loggedBy,
+      s:[esc(s.line||s.stage),s.daysLate>0?late(s.daysLate):''],go:"tdLead_('"+escJs(l.leadId)+"')"}); }); }
+  const o={r:0,a:1,g:2}; return out.sort((a,b)=>o[a.lvl]-o[b.lvl]||a.n-b.n);
+}
+function tdLead_(id){ LEAD_OPEN_ID=null; showLeads(); setTimeout(()=>{ const e=document.getElementById('lead-'+id); if(e) e.scrollIntoView({block:'center'}); },400); }
+function tdUa_(id){ UA_CHIP='all'; showUrgent(); setTimeout(()=>{ const e=document.getElementById('ua-'+id)||Array.from(main.querySelectorAll('.ua-card')).find(c=>c.innerHTML.indexOf(id)>-1); if(e) e.scrollIntoView({block:'center'}); },50); }
+function tdPick_(x){
+  if(x.kind==='Lead'||x.start) return x.own.n?'<span class="tag">'+esc(x.own.n)+'</span>':'';
+  if(!PPX) return x.own.n?'<span class="tag">'+esc(x.own.n)+'</span>':'';
+  const list=ppxPeople_().filter(p=>p.newWork!=='no'||p.key===x.own.k), left=x.own.k&&!list.some(p=>p.key===x.own.k);
+  return `<select class="td-who" aria-label="Who has this" data-key="${esc(x.key)}" data-code="${esc(x.code||'')}" onchange="tdGive_(this)">`+
+    `<option value="none"${x.own.k?'':' selected'}>${!x.own.k&&x.own.n?esc(x.own.n):'Nobody yet'}</option>`+(left?`<option value="${esc(x.own.k)}" selected disabled>${esc(x.own.n)}</option>`:'')+
+    list.map(p=>`<option value="${esc(p.key)}"${p.key===x.own.k?' selected':''}>${esc(p.name)}</option>`).join('')+'</select>';
+}
+async function tdGive_(sel){
+  const key=sel.dataset.key, code=pbJobCode_(sel.dataset.code), who=sel.value, nm=who==='none'?'':(ppxPeople_().find(x=>x.key===who)||{}).name;
+  sel.disabled=true; PPX_SEQ++; pbSay_('Saving\u2026','busy');
+  const res=await pbSaveCheck_({action:'setPointOwner',pointKey:key,clientCode:code,who},{get:'getPropertyPage',params:{code},list:'points',test:l=>l.find(p=>p.pointKey===key&&p.who===who&&(p.whoName||'')===nm)});
+  if(pbSaveOk_(res,'Nothing was changed.',false,{ok:who==='none'?'Saved. Nobody has this one now.':'Saved. '+nm+' has this one now.'})&&res.row&&PPX){ PPX.points=PPX.points.filter(p=>p.pointKey!==key).concat(res.row); pbTodayAgain_(); pbRepairsAgain_(); }
+  else await ppxLoad_();
+}
+function tdRow_(x){
+  const a=x.addr||tdAddr_(x.code), k=escJs(x.key);
+  return `<div class="td ${x.lvl}" data-key="${esc(x.key)}"><div><div class="td-k"><span class="tag">${x.kind}</span>${x.code?`<span class="code">${esc(x.code)}</span>`:''}<span>${esc(a)}</span></div>`+
+    `<button class="td-t" onclick="${x.go}">${esc(String(x.t).slice(0,150))}</button><div class="td-s">${x.s.filter(Boolean).join(' · ')}</div></div>`+
+    `<div class="td-b">${tdPick_(x)}<button class="btn btn-ghost btn-sm" onclick="tdTomorrow_('${k}')">Tomorrow</button>`+
+    (x.start?`<button class="btn btn-primary btn-sm" onclick="${x.go}">Start</button>`:x.done?`<button class="btn btn-primary btn-sm" onclick="tdDone_('${k}')">${x.done}</button>`:`<button class="btn btn-primary btn-sm" onclick="${x.go}">Open</button>`)+'</div></div>';
+}
+function showToday(){
+  setNav('nav-today');
+  const later=tdLater_(), all=tdItems_(), hid=all.filter(x=>later[x.key]), vis=all.filter(x=>!later[x.key]);
+  const me=ppxStaff_(session&&session.displayName), names={};
+  vis.forEach(x=>{ const k=x.own.k||(x.own.n?'n:'+x.own.n:'none'); (names[k]=names[k]||{n:x.own.n||'Nobody yet',c:0}).c++; });
+  if(TD_WHO==='me'&&!me) TD_WHO='all';
+  if(TD_WHO!=='all'&&TD_WHO!=='me'&&!names[TD_WHO]) TD_WHO='all';
+  const want=TD_WHO==='me'?me.key:TD_WHO, show=vis.filter(x=>want==='all'||(x.own.k||(x.own.n?'n:'+x.own.n:'none'))===want);
+  const ch=(k,l,n)=>pbChip_(TD_WHO===k,esc(l),n,'',"TD_WHO='"+esc(escJs(k))+"';showToday()");
+  const chips='<div class="chips">'+ch('all','Everyone',vis.length)+(me?ch('me','Mine',(names[me.key]||{c:0}).c):'')+
+    Object.keys(names).filter(k=>k!=='none'&&!(me&&k===me.key)).sort((a,b)=>names[b].c-names[a].c).map(k=>ch(k,names[k].n,names[k].c)).join('')+(names.none?ch('none','Nobody yet',names.none.c):'')+'</div>';
+  const h=+pbSastNow().hhmm.slice(0,2), hi=h<12?'Good morning':h<17?'Good afternoon':'Good evening', nDo=show.filter(x=>x.grp==='do').length;
+  const sec=(g,l,none)=>{ const r=show.filter(x=>x.grp===g); return r.length||none?`<div class="td-h">${l} <span class="n">${r.length}</span></div>`+(r.map(tdRow_).join('')||`<div class="td-none">${none}</div>`):''; };
+  const loading=!Array.isArray(LEADS)||!PROPS.length;
+  main.innerHTML=`<div class="td-top"><div><div class="page-title">${hi}. ${nDo===1?'1 thing':nDo+' things'} to do now.</div><div class="page-sub">Open work across the office, most urgent first.${loading?' Still loading the rest.':''}</div></div>
+    <div class="td-b"><button class="btn btn-ghost btn-sm" onclick="showUAForm()">Flag something urgent</button><button class="btn btn-primary btn-sm" onclick="showRepairForm()">Log a repair</button></div></div>${tdNext_()}${chips}`+
+    sec('do','Do now','Nothing to do now.')+sec('wait','Waiting on someone')+sec('soon','Coming up')+
+    (hid.length?`<div class="td-h">Left for tomorrow <span class="n">${hid.length}</span></div><div class="td-none">Hidden on this computer only. Everyone else still sees them. <button class="btn btn-ghost btn-sm" onclick="tdShowAll_()">Show them again</button></div>`:'');
+  if(!PPX&&!PPX_FAIL&&!showToday.asked){ showToday.asked=1; ppxLoad_(); }
+}
+function tdBusyPick_(){ const a=document.activeElement; return !!(a&&a.classList&&a.classList.contains('td-who')&&main.contains(a)&&!a.disabled); }
+function pbTodayAgain_(){ if(pbNavIs_('nav-today')&&!tdBusyPick_()) showToday(); }
+function tdShowAll_(){ try{ localStorage.removeItem('pb_today_later'); }catch(e){} showToday(); }
+function tdUndo_(msg,fn){
+  pbSay_(msg,'ok'); const el=document.getElementById('pb-say'); if(!el) return;
+  const b=document.createElement('button'); b.type='button'; b.id='td-undo'; b.textContent='Undo'; b.style.cssText='margin-left:12px;padding:6px 16px;border-radius:6px;border:0;background:#fff;color:#182048;font:inherit;font-weight:bold;cursor:pointer';
+  b.onclick=()=>{ pbSay_(''); fn(); }; el.appendChild(b);
+  clearTimeout(el._t); el._t=setTimeout(()=>{ el.style.display='none'; },12000);
+}
+function tdTomorrow_(key){
+  if(!tdLaterSet_(key,true)){ pbSay_('This browser would not keep it. Nothing was changed.','warn'); return; }
+  showToday(); tdUndo_('Off your list until tomorrow, on this computer only.',()=>{ tdLaterSet_(key,false); pbTodayAgain_(); });
+}
+async function tdDone_(key){
+  const i=key.indexOf(':'), kind=key.slice(0,i), id=key.slice(i+1), draw=()=>{ updateBadge(); pbTodayAgain_(); pbRepairsAgain_(); }, now=new Date().toISOString();
+  const M={UA:[UA,'actionId','updateUrgentAction',{status:'Done'},{completedAt:now}],JOB:[JOBS,'id','updateJob',{status:'Complete'},{}],INS:[INS,'inspectionId','updateInspection',{status:'Done'},{}],REN:[REN,'renewalId','updateRenewal',{status:'Done'},{}]}[kind];
+  const rec=M&&M[0].find(x=>String(x[M[1]])===id); if(!rec) return;
+  const was=rec.status||'Open', name=String(rec.issue||rec.issueDescription||rec.tenant||'').slice(0,60);
+  if(!await pbToggle_(rec,M[3],M[2],Object.assign({[M[1]]:id},M[3],M[4]),draw)) return;
+  TD_NEXT=kind==='JOB'?{t:'job',id}:null; if(TD_NEXT) draw();
+  tdUndo_((kind==='JOB'?'Marked fixed':'Done')+(name?': '+name:'')+'.',()=>{ TD_NEXT=null; const r2=(({UA,JOB:JOBS,INS,REN})[kind]).find(x=>String(x[M[1]])===id)||rec;
+    pbToggle_(r2,{status:was},M[2],Object.assign({[M[1]]:id,status:was},kind==='UA'?{completedAt:''}:{}),draw,{ok:'Put back on the list.'}); });
+}
+function tdNext_(){
+  if(!TD_NEXT) return ''; const j=JOBS.find(x=>x.id===TD_NEXT.id); if(!j) return '';
+  const first=String(j.tenantName||'').trim().split(/\s+/)[0]||'';
+  return `<div class="td-next"><div><b>What now?</b> Ask the tenant for a Google review. Only once the tenant has confirmed it is working, and never if they are in arrears, in a dispute or mid complaint.</div>
+    <a class="btn btn-primary btn-sm" style="text-decoration:none" href="./reviews.html?moment=4&who=Tenant&prop=${esc(encodeURIComponent(j.clientCode||''))}&first=${esc(encodeURIComponent(first))}&job=${esc(encodeURIComponent(j.id))}">Open the review message</a><button class="btn btn-ghost btn-sm" onclick="TD_NEXT=null;pbTodayAgain_();pbRepairsAgain_()">Not now</button></div>`;
+}
+/* ── Repairs in the Hub ── */
+function pbRepairsAgain_(){ if(pbNavIs_('nav-jobs')&&document.getElementById('rp-list')&&!tdBusyPick_()) showRepairs(); }
+function showRepairs(){
+  setNav('nav-jobs');
+  const items=tdItems_().filter(x=>x.key.indexOf('JOB:')===0), open=JOBS.filter(tdJobOpen_), tn=pbTodayN_();
+  const dd=j=>{ const y=pbYmd(j.estCompletionDate); return y?pbDayNum(y)-tn:null; };
+  const P={open, late:open.filter(j=>dd(j)!==null&&dd(j)<0), nodate:open.filter(j=>dd(j)===null), nofix:open.filter(j=>!String(j.contractorName||'').trim()), done:JOBS.filter(j=>!tdJobOpen_(j))};
+  if(!P[JOB_CHIP]) JOB_CHIP='open';
+  const ch=(k,l,dot)=>pbChip_(JOB_CHIP===k,l,P[k].length,dot,"JOB_CHIP='"+k+"';showRepairs()"), ymd=j=>pbYmd(j.dateLogged)||'9999';
+  const fin=JOB_CHIP==='done', list=P[JOB_CHIP].slice().sort((a,b)=>fin?(ymd(b)<ymd(a)?-1:1):(ymd(a)<ymd(b)?-1:ymd(a)>ymd(b)?1:0)).slice(0,fin?40:999);
+  const card=j=>{ const x=items.find(i=>i.key==='JOB:'+j.id), tel=String(j.contractorPhone||'').replace(/[^0-9+]/g,''), id=escJs(j.id);
+    return `<div class="td ${x?x.lvl:'g'}"><div><div class="td-k">${j.clientCode?`<span class="code">${esc(j.clientCode)}</span>`:''}<span>${esc(j.property||tdAddr_(j.clientCode))}</span></div><button class="td-t" onclick="editRepair('${id}')">${esc(String(j.issueDescription||j.taskRequired||'Repair').slice(0,220))}</button>
+      <div class="td-s">${[esc(j.status||'Logged'),j.dateLogged?'logged '+ppxD_(j.dateLogged):''].concat(x?x.s:[esc(j.contractorName||'')]).filter(Boolean).join(' · ')}</div></div><div class="td-b">${x?tdPick_(x):''}${tel&&x?`<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="tel:${esc(tel)}">Call ${esc(String(j.contractorName||'contractor').split(/\s+/)[0])}</a>`:''}<button class="btn btn-ghost btn-sm" onclick="editRepair('${id}')">Change</button>${x?`<button class="btn btn-primary btn-sm" onclick="tdDone_('JOB:${id}')">Fixed</button>`:''}</div></div>`; };
+  main.innerHTML=`${pbTiles_('jobs')}<div class="td-top"><div><div class="page-title">Repairs</div><div class="page-sub">${open.length} open, oldest first.</div></div><div class="td-b"><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./dashboard.html">Old Jobs page</a><button class="btn btn-primary" onclick="showRepairForm()">Log a repair</button></div></div>${tdNext_()}
+    <div class="chips">${ch('open','All open')}${ch('late','Late','red')}${ch('nodate','No finish date')}${ch('nofix','Nobody fixing it')}${ch('done','Finished')}</div><div id="rp-list">${list.map(card).join('')||'<div class="td-none">Nothing here.</div>'}</div>${fin&&P.done.length>40?'<div class="note">The 40 newest are shown. Older ones are on the old Jobs page.</div>':''}`;
+  if(!PPX&&!PPX_FAIL&&!showToday.asked){ showToday.asked=1; ppxLoad_(); }
+}
+/* One entry per contractor, however the name was typed before. The newest repair gives the phone and email. */
+function rpFixers_(){
+  const m={}, k=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  JOBS.slice().sort((a,b)=>(pbYmd(a.dateLogged)||'')<(pbYmd(b.dateLogged)||'')?-1:1).forEach(j=>{ const n=String(j.contractorName||'').replace(/\s+/g,' ').trim(), x=k(n); if(!x) return;
+    const o=m[x]=m[x]||{c:0}; o.n=n; o.c++; if(j.contractorPhone) o.phone=j.contractorPhone; if(j.contractorEmail) o.email=j.contractorEmail; });
+  return Object.keys(m).map(x=>Object.assign({k:x},m[x])).sort((a,b)=>b.c-a.c);
+}
+function editRepair(id){ const j=JOBS.find(x=>String(x.id)===String(id)); if(j) showRepairForm(j.clientCode,j); }
+function showRepairForm(prefill,edit){
+  setNav('nav-jobs');
+  const e=edit||{}, v=k=>esc(e[k]||''), dt=k=>esc(pbDateBox_(e[k])), sts=['Logged','In Progress','Awaiting Parts','Complete']; if(e.status&&sts.indexOf(e.status)<0) sts.unshift(e.status);
+  main.innerHTML=`<span class="back" onclick="showRepairs()">← Repairs</span><div class="page-title" style="margin-top:8px">${edit?'Change this repair':'Log a repair'}</div><div class="page-sub">${edit?'Logged '+ppxD_(e.dateLogged)+(e.loggedBy?' by '+esc(e.loggedBy):''):'The tenant and owner are filled in from the property.'}</div>
+    <div class="form"><label for="j-code">Property code</label><input id="j-code" type="text" list="dlHubCodes" autocomplete="off" placeholder="e.g. L002" value="${esc(edit?(e.clientCode||''):(prefill||''))}"><div id="j-known" class="jf-known"></div>
+    <label for="j-prop">Address</label><input id="j-prop" type="text" value="${v('property')}">
+    <label for="j-issue">What is wrong</label><textarea id="j-issue">${v('issueDescription')}</textarea>
+    <div class="row"><div><label for="j-fix">Who should fix it</label><input id="j-fix" type="text" list="dlFix" autocomplete="off" placeholder="Start typing a name" value="${v('contractorName')}"><datalist id="dlFix">${rpFixers_().map(f=>`<option value="${esc(f.n)}"></option>`).join('')}</datalist></div>
+      <div><label for="j-est">Should be finished by</label><input id="j-est" type="date" value="${dt('estCompletionDate')}"></div></div>
+    <div class="row"><div><label for="j-ph">Contractor phone</label><input id="j-ph" type="tel" value="${v('contractorPhone')}"></div><div><label for="j-em">Contractor email</label><input id="j-em" type="email" value="${v('contractorEmail')}"></div></div>
+    <div class="row"><div><label for="j-st">Status</label><select id="j-st">${sts.map(s=>`<option${s===(e.status||'Logged')?' selected':''}>${esc(s)}</option>`).join('')}</select></div><div><label for="j-out">Given to contractor on</label><input id="j-out" type="date" value="${dt('dateIssuedToContractor')}"></div></div>
+    <label for="j-task">Work needed (optional)</label><textarea id="j-task">${v('taskRequired')}</textarea>
+    <label for="j-notes">Notes (optional)</label><textarea id="j-notes">${v('notes')}</textarea>
+    <div class="actions"><button class="btn btn-primary" id="j-save" onclick="submitRepair('${edit?escJs(e.id):''}')">Save repair</button><button class="btn btn-ghost" onclick="showRepairs()">Cancel</button></div><div class="note">Saving records the repair. It does not send a message to the contractor, tenant or owner.</div></div>`;
+  pbCodeList();
+  const g=x=>document.getElementById(x), look=()=>{ const p=rpKnown_(g('j-code').value), k=g('j-known'); if(!p){ k.textContent=''; return; }
+    k.innerHTML=[p.t.name?'<b>Tenant:</b> '+esc(p.t.name)+(p.t.phone?', '+esc(p.t.phone):''):'No current tenant on file',p.o.name?'<b>Owner:</b> '+esc(p.o.name)+(p.o.phone?', '+esc(p.o.phone):''):''].filter(Boolean).join('<br>');
+    if(!edit||!g('j-prop').value) g('j-prop').value=p.prop.address||''; };
+  g('j-code').addEventListener('input',look); look();
+  g('j-fix').addEventListener('change',()=>{ const n=g('j-fix').value.toLowerCase().replace(/[^a-z0-9]/g,''), f=rpFixers_().find(x=>x.k===n); g('j-ph').value=f&&f.phone||''; g('j-em').value=f&&f.email||'';
+    if(n&&!g('j-out').value) g('j-out').value=pbSastNow().today; });
+}
+function rpKnown_(code){
+  const r=resolve(pbCodeOf(code)); if(!r.prop) return null;
+  return {prop:r.prop,t:(r.tcy&&TEN[r.tcy.tenantId])||{},o:String(r.prop.landlordIds||'').split(';').map(s=>LL[s.trim()]).filter(Boolean)[0]||{}};
+}
+let RP_TRY=null;
+async function submitRepair(editId){
+  const g=x=>document.getElementById(x).value.trim(), btn=document.getElementById('j-save'), old=editId?JOBS.find(x=>String(x.id)===editId):null, k=rpKnown_(g('j-code'));
+  if(!g('j-prop')||!g('j-issue')){ pbSay_(!g('j-issue')?'Please say what is wrong.':'Please fill in the property.','warn'); return; }
+  if(g('j-code')&&!k&&!(old&&pbJobCode_(old.clientCode)===pbCodeOf(g('j-code')))){ pbSay_('That property code is not on the Hub. Check it, or leave the code empty and type the address.','warn'); return; }
+  const d={clientCode:g('j-code')?pbCodeOf(g('j-code')):'',property:g('j-prop'),issueDescription:g('j-issue'),taskRequired:g('j-task'),contractorName:g('j-fix'),contractorPhone:g('j-ph'),contractorEmail:g('j-em'),estCompletionDate:g('j-est'),dateIssuedToContractor:g('j-out'),status:g('j-st'),notes:g('j-notes')};
+  /* the tenant and owner of the day are kept with the repair; they are only filled again when the property itself changes */
+  if(k&&(!old||pbJobCode_(old.clientCode)!==d.clientCode)) Object.assign(d,{tenantName:k.t.name||'',tenantPhone:k.t.phone||'',tenantEmail:k.t.email||'',tenantEmail2:k.t.email2||'',tenantEmail3:k.t.email3||'',landlordName:k.o.name||'',landlordPhone:k.o.phone||'',landlordEmail:k.o.email||'',landlordEmail2:k.o.email2||'',landlordEmail3:k.o.email3||''});
+  btn.disabled=true; btn.textContent='Saving\u2026';
+  const after=()=>{ RP_TRY=null; updateBadge(); JOB_CHIP='open'; if(d.status==='Complete'&&!(old&&!tdJobOpen_(old))) TD_NEXT={t:'job',id:d.id}; showRepairs(); };
+  if(old){ d.id=old.id; await pbFormSave_({btn,label:'Save repair',edit:true,action:'updateJob',data:d,arr:()=>JOBS,key:'id',after}); return; }
+  const same=JSON.stringify(d);
+  if(RP_TRY&&RP_TRY.same===same){ /* the last try got no clear answer: look first, so one repair is never logged twice */
+    let l=null; try{ l=await api('getJobs'); }catch(e){}
+    if(!l||!Array.isArray(l.jobs)){ pbSay_('Could not check whether the last try was saved. Try again in a moment.','warn'); btn.disabled=false; btn.textContent='Save repair'; return; }
+    const hit=l.jobs.find(x=>String(x.id)===RP_TRY.id); if(hit){ d.id=hit.id; if(!JOBS.some(x=>x.id===hit.id)) JOBS.push(hit); pbSay_('Saved.','ok'); after(); return; }
+    d.id=RP_TRY.id;
+  } else { const day=pbSastNow().today.replace(/-/g,''); do{ d.id='PB-'+day+'-'+String(Math.floor(1000+Math.random()*9000)); }while(JOBS.some(x=>x.id===d.id)); }
+  RP_TRY={same,id:d.id}; d.dateLogged=pbSastNow().today; d.loggedBy=session?(session.displayName||session.email):'';
+  await pbFormSave_({btn,label:'Save repair',edit:false,action:'addJob',data:d,arr:()=>JOBS,key:'id',after});
+}
+/* ── Renewals from the lease end date ── */
+function pbRenewals_(openR){
+  const tn=pbTodayN_(), gaps=tdLeaseGaps_(0,90), past=tdLeaseGaps_(-3650,-1).reverse();
+  const its=tdItems_(), row=r=>{ const y=pbYmd(r.leaseEnd), d=y?pbDayNum(y)-tn:null, st=r.renewalStatus||'Pending', id=escJs(r.renewalId), key='REN:'+r.renewalId, x=its.find(i=>i.key===key)||{key,code:r.clientCode,kind:'Renewal',own:tdOwner_(key,'')};
+    return `<div class="td ${st==='Renewed'?'g':d!==null&&d<0?'r':d!==null&&d<=30?'r':d!==null&&d<=90?'a':'g'}"><div><div class="td-k"><span class="tag">${esc(st)}</span><span class="code">${esc(r.clientCode)}</span><span>${esc(tdAddr_(r.clientCode))}</span></div><button class="td-t" onclick="editRenewal('${id}')">${esc(r.tenant||'Tenant')}</button><div class="td-s">${[y?(d<0?'<b>lease ended '+pbDmy(y)+'</b>':'lease ends '+pbDmy(y)+', '+d+(d===1?' day':' days')+' left'):'no lease end date',r.rentCurrent?'rent '+esc(r.rentCurrent)+(r.rentProposed?', proposed '+esc(r.rentProposed):''):'',esc(String(r.notes||'').slice(0,140))].filter(Boolean).join(' · ')}</div></div>
+      <div class="td-b">${tdPick_(x)}<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?prop=${esc(encodeURIComponent(r.clientCode||''))}">Inspect</a><button class="btn btn-ghost btn-sm" onclick="editRenewal('${id}')">Change</button><button class="btn btn-primary btn-sm" onclick="markRenewalDone('${id}')">Done</button></div></div>`; };
+  const gap=(x,p)=>`<div class="td ${p?'g':x.d<=30?'r':'a'}"><div><div class="td-k"><span class="code">${esc(x.p.clientCode)}</span><span>${esc(x.p.address)}</span></div><button class="td-t" onclick="openProfile('${escJs(x.p.clientCode)}')">${esc(x.name||'Tenant')}</button><div class="td-s">${p?'end date on the Hub was '+pbDmy(x.y):'<b>lease ends '+pbDmy(x.y)+'</b>, '+x.d+(x.d===1?' day':' days')+' left'}</div></div><div class="td-b"><button class="btn ${p?'btn-ghost':'btn-primary'} btn-sm" onclick="showRenewalForm('${escJs(x.p.clientCode)}')">Start the renewal</button></div></div>`;
+  main.innerHTML=`${pbTiles_('ren')}<div class="td-top"><div><div class="page-title">Renewals</div><div class="page-sub">${openR.length} open. Leases ending within 90 days are picked up from the lease end date.</div></div><button class="btn btn-primary" onclick="showRenewalForm()">Add a renewal</button></div>
+    <div class="td-h">Not started, lease ends soon <span class="n">${gaps.length}</span></div>${gaps.map(x=>gap(x)).join('')||'<div class="td-none">Every lease ending within 90 days has a renewal.</div>'}
+    <div class="td-h">Under way <span class="n">${openR.length}</span></div>${openR.map(row).join('')||'<div class="td-none">No renewals under way.</div>'}
+    ${past.length?`<details style="margin-top:20px"><summary style="cursor:pointer;font-weight:700;color:var(--navy);min-height:40px">Lease end date has passed, no renewal on the Hub (${past.length})</summary><div class="page-sub">The tenant may be month to month, or the date may need updating from the signed lease.</div>${past.map(x=>gap(x,1)).join('')}</details>`:''}`;
+}
+/* ── Fixed questions, shown when the search box is empty ── */
+function pbAsk_(){
+  if(document.activeElement!==search){ results.classList.remove('show'); return; }
+  const q=(l,go)=>`<div class="res-item" onclick="results.classList.remove('show');${go}"><div>${l}</div></div>`;
+  results.innerHTML='<div class="ask-h">Common questions</div>'+(isCandidate()?q('Which inspections are due?','showInspections()')+q('What is urgent?','showUrgent()'):
+    q('What must I do today?',"TD_WHO='me';showToday()")+q('What has nobody taken yet?',"TD_WHO='none';showToday()")+q('Which leases end soon?','showRenewals()')+q('Which repairs are open?',"JOB_CHIP='open';showRepairs()")+q('Which repairs are late?',"JOB_CHIP='late';showRepairs()")+q('Which inspections are due?','showInspections()')+q('Which leads are waiting for us?','showLeads()'));
+  results.classList.add('show');
+}
+/* ── Phone menu ── */
+function pbBot_(id){
+  const b=document.getElementById('pb-bot'), sb=document.querySelector('.sidebar'); if(!b) return; if(sb) sb.classList.remove('open');
+  const l=isCandidate()?[['nav-insp','Inspections'],['nav-urgent','Urgent'],['nav-props','Properties']]:[['nav-today','Today'],['nav-props','Properties'],['nav-jobs','Repairs'],['nav-leads','Leads']];
+  b.innerHTML=l.map(x=>`<button type="button" class="${x[0]===id?'on':''}" onclick="document.getElementById('${x[0]}').click()">${x[1]}</button>`).join('')+`<button type="button" id="pb-more" class="${l.some(x=>x[0]===id)?'':'on'}" onclick="event.stopPropagation();document.querySelector('.sidebar').classList.toggle('open')">More</button>`;
+}
+document.addEventListener('click',e=>{ if(!e.target.closest('.sidebar')&&!e.target.closest('#pb-more')) document.querySelector('.sidebar').classList.remove('open'); });
 init();
 </script>
 </body>
