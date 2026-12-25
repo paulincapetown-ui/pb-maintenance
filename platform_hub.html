@@ -199,6 +199,7 @@
     .res-item{min-height:46px}
     .chips{display:flex;flex-wrap:wrap}
   }
+  button.chip,select.chip{font-family:inherit} .ppx-row[hidden]{display:none}
   .results{top:48px;border-radius:14px;box-shadow:0 14px 34px rgba(24,32,72,.22)}
   .user .avatar{background:var(--indigo);box-shadow:0 0 0 2px var(--gold)}
   .signout{border-radius:999px}
@@ -458,15 +459,14 @@
     <a class="nav-item" href="./inspect.html">Inspection App</a>
     <a class="nav-item" href="./reviews.html">Reviews</a>
     <div class="nav-group-label">People</div>
-    <a class="nav-item" id="nav-landlords" onclick="showLandlords()">Landlords</a>
-    <a class="nav-item" id="nav-tenants" onclick="showTenants()">Tenants</a>
+    <a class="nav-item" id="nav-people" onclick="showPeople()">Landlords and tenants</a>
     <a class="nav-item" id="nav-seek" onclick="showSeekers()">Tenants looking <span class="badge calm" id="seek-badge" style="display:none">0</span></a>
     <a class="nav-item" id="nav-staff" onclick="showStaffAccess()" style="display:none">Staff access</a>
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026h · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026i · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -879,7 +879,7 @@ function pbApplyRole_(){
   if(!isCandidate()) api('getStaffList').then(r=>{ STAFF=(r&&r.staff)||[]; }).catch(()=>{});
   if(isAdmin()){ const sn=document.getElementById('nav-staff'); if(sn) sn.style.display=''; }
   if(!isCandidate()) return;
-  ['nav-today','nav-leads','nav-listings','nav-ren','nav-seek','nav-landlords','nav-tenants'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  ['nav-today','nav-leads','nav-listings','nav-ren','nav-seek','nav-people'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
   document.querySelectorAll('.nav-item[href="./reviews.html"]').forEach(el=>el.style.display='none');
 }
 
@@ -945,8 +945,7 @@ function pbRedraw_(){
   else if(pbNavIs_('nav-ren')) showRenewals();
   else if(pbNavIs_('nav-insp')&&main.querySelector('.page-title')&&!main.querySelector('.back')) showInspections();
   else if(pbNavIs_('nav-listings')) showListings();
-  else if(pbNavIs_('nav-landlords')) showLandlords(q);
-  else if(pbNavIs_('nav-tenants')) showTenants(q);
+  else if(pbNavIs_('nav-people')) showPeople(q);
   else if(pbNavIs_('nav-props')&&f) showList(q);
   else return;
   window.scrollTo(0,y);
@@ -1147,18 +1146,36 @@ function pbLeadTrack_(s){
 function openCount(){ return UA.filter(a=>(a.status||'').toLowerCase()!=='done').length; }
 function updateBadge(){ var b=document.getElementById('ua-badge'); var n=openCount(); if(n>0){ b.textContent=n; b.style.display='inline-block'; } else b.style.display='none'; pbSideB_(); pbTilesRefresh_(); }
 
+function ppxMore_(){ const b=document.getElementById('ppx-more'), x=document.getElementById('ppx-morebox'); x.hidden=!x.hidden; b.setAttribute('aria-expanded',String(!x.hidden)); b.textContent=x.hidden?'More':'Less'; }
 let SHOW_ENDED=false; /* Properties page: ended properties hidden unless asked for (03.10.2026) */
 function propEnded(p){ return /^ENDED\b/i.test(String((p&&p.notes)||'').trim()); }
 function toggleEnded(){ SHOW_ENDED=!SHOW_ENDED; const f=document.getElementById('flt'); showList(f?f.value:''); }
+let PROP_VIEW='all', PROP_AGENT='';
+function pbPropViews_(){
+  const tn=pbTodayN_(), jobs=new Set(JOBS.filter(j=>String(j.status||'').toLowerCase().indexOf('complete')<0).map(j=>String(j.clientCode||'').toUpperCase()));
+  const left=p=>{ const c=TENCY[p.currentTenancyCode], y=c&&pbYmd(c.leaseEnd); return y?pbDayNum(y)-tn:null; };
+  return {all:()=>true, none:p=>!propEnded(p)&&!p.currentTenancyCode, end:p=>{ const d=left(p); return !propEnded(p)&&d!==null&&d>=0&&d<=90; }, past:p=>{ const d=left(p); return !propEnded(p)&&d!==null&&d<0; }, rep:p=>!propEnded(p)&&jobs.has(String(p.clientCode||'').toUpperCase())};
+}
+function pbPropView_(v){ PROP_VIEW=v; const f=document.getElementById('flt'); showList(f?f.value:''); }
+function pbPropAgent_(v){ PROP_AGENT=v; const f=document.getElementById('flt'); showList(f?f.value:''); }
+function pbPropChips_(){
+  if(isCandidate()) return '';
+  const V=pbPropViews_(), base=PROPS.filter(p=>(SHOW_ENDED||!propEnded(p))&&(!PROP_AGENT||(p.assignedAgent||'')===PROP_AGENT));
+  const ch=(k,l)=>`<button type="button" class="chip${PROP_VIEW===k?' on':''}" aria-pressed="${PROP_VIEW===k}" onclick="pbPropView_('${k}')">${l} <span class="n">${base.filter(V[k]).length}</span></button>`;
+  const ag=[...new Set(PROPS.filter(p=>!propEnded(p)).map(p=>p.assignedAgent||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  return `<div class="chips" style="margin-top:14px">${ch('all','All')}${ch('rep','Repair open')}${ch('end','Lease ends within 90 days')}${ch('past','Lease date has passed')}${ch('none','No tenant on file')}${ag.length>1?`<select id="prop-agent" class="chip" aria-label="Show one agent's properties" onchange="pbPropAgent_(this.value)"><option value="">Every agent</option>${ag.map(a=>`<option value="${esc(a)}"${a===PROP_AGENT?' selected':''}>${esc(a)}</option>`).join('')}</select>`:''}</div>`;
+}
 function showList(filter){
   setNav('nav-props');
+  const cand=isCandidate(), inView=cand?()=>true:pbPropViews_()[PROP_VIEW];
   const endedN = PROPS.filter(propEnded).length;
-  const rows = PROPS.filter(p=>SHOW_ENDED||!propEnded(p)).filter(p=>{ if(!filter) return true; const q=filter.toLowerCase();
+  const rows = PROPS.filter(p=>SHOW_ENDED||!propEnded(p)).filter(p=>inView(p)&&(cand||!PROP_AGENT||(p.assignedAgent||'')===PROP_AGENT)).filter(p=>{ if(!filter) return true; const q=filter.toLowerCase();
     return (p.clientCode||'').toLowerCase().includes(q)||(p.address||'').toLowerCase().includes(q)||(p.portfolioLabel||'').toLowerCase().includes(q)||(p.assignedAgent||'').toLowerCase().includes(q); });
   main.innerHTML = `
     <div class="page-title">Properties</div>
     <div class="page-sub">${PROPS.length-endedN} current properties${endedN?' · '+endedN+' ended':''}. Type a code in the search bar above to jump straight to one.</div>
     ${isCandidate()?'':'<button class="btn btn-primary" id="btn-add-prop" onclick="showPropertyForm()">+ Add property</button>'}${endedN?` <button class="btn btn-ghost" onclick="toggleEnded()">${SHOW_ENDED?'Hide ended':'Show ended ('+endedN+')'}</button>`:''}
+    ${pbPropChips_()}
     <div class="toolbar" style="margin-top:14px"><input id="flt" type="text" placeholder="Filter by code, address, portfolio or agent…" value="${esc(filter||'')}"></div>
     <div class="table-wrap"><table>
       <thead><tr><th>Code</th><th>Address</th><th>Portfolio</th><th>Agent</th><th>Tenancy</th></tr></thead>
@@ -1169,7 +1186,7 @@ function showList(filter){
           <td><span class="tag portfolio">${esc(p.portfolio)} ${esc(p.portfolioLabel)}</span></td>
           <td>${esc(p.assignedAgent)||'<span class="muted">Unassigned</span>'}</td>
           <td>${p.currentTenancyCode?('<span class="tcode">'+esc(p.currentTenancyCode)+'</span>'):'<span class="muted">—</span>'}</td>
-        </tr>`).join('')}</tbody>
+        </tr>`).join('')||'<tr><td colspan="5"><span class="muted">No property matches. Choose All or clear the filter.</span></td></tr>'}</tbody>
     </table></div>`;
   const flt = document.getElementById('flt');
   flt.addEventListener('input', ()=>showList(flt.value));
@@ -1181,9 +1198,13 @@ function pbHas_(q,parts){ const s=parts.join(' ').toLowerCase(); return q.toLowe
 function pbPhoneHas_(q,x){ const d=q.replace(/\D/g,''); return d.length>=5&&/^[\d\s+()]+$/.test(q)&&[x.phone,x.phoneWork,x.phoneAlt].some(p=>String(p||'').replace(/\D/g,'').replace(/^27/,'0').includes(d.replace(/^27/,'0'))); }
 function pbLandlordProps_(){ const m={}; PROPS.forEach(p=>String(p.landlordIds||'').split(';').map(s=>s.trim()).filter(Boolean).forEach(i=>{ (m[i]=m[i]||[]).push(p); })); return m; }
 function pbReach_(x){ return [x.phone||x.phoneAlt||x.phoneWork,x.email].filter(Boolean).map(esc).join('<br>')||'<span class="muted">Not on file</span>'; }
-function pbPeopleScreen_(nav,title,sub,ph,filter,head,rows,again){
-  setNav(nav);
+let PPL_VIEW='l'; /* 25.12.2026: landlords and tenants share one screen and one menu item */
+function showPeople(filter){ PPL_VIEW==='t'?showTenants(filter):showLandlords(filter); }
+function pbPeopleView_(v){ PPL_VIEW=v; const f=document.getElementById('flt'); showPeople(f?f.value:''); }
+function pbPeopleScreen_(view,title,sub,ph,filter,head,rows,again){
+  PPL_VIEW=view; setNav('nav-people');
   main.innerHTML=`<div class="page-title">${title}</div><div class="page-sub">${sub}</div>
+    <div class="chips" style="margin-top:12px"><button type="button" class="chip${view==='l'?' on':''}" aria-pressed="${view==='l'}" onclick="pbPeopleView_('l')">Landlords</button><button type="button" class="chip${view==='t'?' on':''}" aria-pressed="${view==='t'}" onclick="pbPeopleView_('t')">Tenants</button></div>
     <div class="toolbar" style="margin-top:14px"><input id="flt" type="text" placeholder="${ph}" value="${esc(filter)}"></div>
     <div class="table-wrap"><table><thead><tr>${head.map(x=>'<th>'+x+'</th>').join('')}</tr></thead>
     <tbody>${rows.join('')||`<tr><td colspan="${head.length}"><span class="muted">Nobody matches. Try a surname, a file code or a phone number.</span></td></tr>`}</tbody></table></div>`;
@@ -1199,7 +1220,7 @@ function showLandlords(filter){
     .sort((a,b)=>String(a.l.name||'').localeCompare(String(b.l.name||'')))
     .map(x=>`<tr><td><b>${esc(x.l.name)||'<span class="muted">No name on file</span>'}</b></td>
       <td class="plinks">${x.ps.map(p=>`<a onclick="openProfile('${escJs(p.clientCode)}')" title="${esc(p.address)}">${esc(p.clientCode)}</a>`).join('')||'<span class="muted">No current property</span>'}</td><td>${pbReach_(x.l)}</td></tr>`);
-  pbPeopleScreen_('nav-landlords','Landlords',cur+' landlords with a current property. Past landlords show when you search for them.','Filter by name, file code, address, phone or email',filter,['Landlord','Properties','Contact'],rows,showLandlords);
+  pbPeopleScreen_('l','Landlords',cur+' landlords with a current property. Past landlords show when you search for them.','Filter by name, file code, address, phone or email',filter,['Landlord','Properties','Contact'],rows,showLandlords);
 }
 function pbTenantRows_(){
   const byId={}; PROPS.forEach(p=>{ byId[p.propertyId]=p; });
@@ -1213,7 +1234,7 @@ function showTenants(filter){
     .map(r=>{ const e=pbYmd(r.t.leaseEnd);
       return `<tr${r.p?` class="clickable" onclick="openProfile('${escJs(r.p.clientCode)}')"`:''}><td><b>${esc(r.x.name)||'<span class="muted">No name on file</span>'}</b>${r.now?'':' <span class="tag ended">Past</span>'}</td>
       <td>${r.p?'<span class="code">'+esc(r.p.clientCode)+'</span> '+esc(r.p.address):'<span class="muted">Not linked</span>'}</td><td>${e?pbDmy(e):'<span class="muted">Not on file</span>'}</td><td>${pbReach_(r.x)}</td></tr>`; });
-  pbPeopleScreen_('nav-tenants','Tenants',cur+' current tenancies. Past tenants show when you search for them.','Filter by name, file code, address, phone or email',filter,['Tenant','Property','Lease ends','Contact'],rows,showTenants);
+  pbPeopleScreen_('t','Tenants',cur+' current tenancies. Past tenants show when you search for them.','Filter by name, file code, address, phone or email',filter,['Tenant','Property','Lease ends','Contact'],rows,showTenants);
 }
 
 function resolve(code){
@@ -1489,9 +1510,12 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
     <div id="ppx-msgs" style="margin-bottom:12px"></div>
     <div class="ppx-row"><button class="ppx-jump" onclick="ppxJump_('ppx-s-points')">Open points</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-papers')">Papers</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-photos')">Photos</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-history')">History</button></div>
     <div class="ppx-row">
-      <button class="btn btn-ghost btn-sm" onclick="showUAForm('${c}')">Flag urgent action</button>
-      <button class="btn btn-ghost btn-sm" onclick="showRepairForm('${c}')">Log a repair</button>
+      <button class="btn btn-primary btn-sm" onclick="showRepairForm('${c}')">Log a repair</button>
       <button class="btn btn-ghost btn-sm" onclick="showInspectionForm('${c}')">Book an inspection</button>
+      <button class="btn btn-ghost btn-sm" id="ppx-more" aria-expanded="false" aria-controls="ppx-morebox" onclick="ppxMore_()">More</button>
+    </div>
+    <div class="ppx-row" id="ppx-morebox" hidden>
+      <button class="btn btn-ghost btn-sm" onclick="showUAForm('${c}')">Flag urgent action</button>
       <button class="btn btn-ghost btn-sm" onclick="showRenewalForm('${c}')">Start the renewal</button>
       <button class="btn btn-ghost btn-sm" id="btn-edit" onclick="showEditPanel('${c}')">Edit details</button>
       ${ended?`<button class="btn btn-ghost btn-sm" id="btn-reinstate" onclick="reinstateProperty('${c}')">Reinstate as current</button>`:`<button class="btn btn-ghost btn-sm" id="btn-end" onclick="showEndPanel('${c}')">Mark as ended</button>`}
