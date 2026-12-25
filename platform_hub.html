@@ -310,7 +310,12 @@
   }
   /* ── Property page (24.12.2026) ── */
   .ppx{--c:#8a90a0}
-  .ppx [data-w=ra],.ppx-dlg [data-w=ra]{--c:#0F766E}.ppx [data-w=rq]{--c:#B4236A}.ppx [data-w=t]{--c:#1D6FB8}.ppx [data-w=h1],.ppx-dlg [data-w=h1]{--c:#7A5230}.ppx [data-w=h2],.ppx-dlg [data-w=h2]{--c:#5B6B1F}.ppx [data-w=p]{--c:#2D297D}
+  .ppx [data-w=ra],.ppx-dlg [data-w=ra]{--c:#0F766E}.ppx [data-w=rq]{--c:#B4236A}.ppx [data-w=t]{--c:#1D6FB8}.ppx [data-w=h1],.ppx-dlg [data-w=h1]{--c:#7A5230}.ppx [data-w=h2],.ppx-dlg [data-w=h2]{--c:#5B6B1F}.ppx [data-w=p]{--c:#2D297D}.ppx [data-w=bc],.ppx-dlg [data-w=bc]{--c:#B45309}
+  .ppx-dlg.ppx-hist{width:min(720px,94vw);max-width:720px}.ppx-hist h4{margin:0 0 6px}.ppx-hist textarea{width:100%;box-sizing:border-box}
+  .ppx-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:6px}.ppx-cats div{border:1px solid #d9dce8;border-left:4px solid #2D297D;border-radius:8px;padding:8px 10px}.ppx-cats span{display:block;font-size:13px}
+  .ppx-reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}.ppx-reps button{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid #d9dce8;border-radius:8px;padding:6px;cursor:zoom-in}.ppx-reps img{width:72px;height:54px;object-fit:cover;border-radius:6px;flex:none}.ppx-reps span{min-width:0;overflow-wrap:anywhere}.ppx-reps small{display:block;color:#5b6178}
+  #ppx-pv{display:block;max-width:100%;max-height:200px;border-radius:8px;margin-top:8px}#ppx-pv[hidden],#ppx-pcw[hidden]{display:none}
+  .ldx-who .ppx-bc{border:1px solid #d9dce8;border-radius:10px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}.ppx-bc>small{display:block}.ppx-bc .ppx-bcm{padding:4px 0}.ppx-bc .ppx-bcm small{display:block}
   .ppx-hero{background:linear-gradient(120deg,#182048,#2D297D);color:#fff;border-radius:18px;padding:34px 28px 26px;margin:10px 0 14px}
   .ppx-hero h1{font-size:30px;line-height:1.2;margin:6px 0 12px;overflow-wrap:anywhere}
   .ppx-hero .pp-code{color:#fff;opacity:.85}
@@ -477,7 +482,7 @@
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026o · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026p · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -1337,6 +1342,7 @@ function ppxFill_(){
   document.getElementById('ppx-points').innerHTML=ppxPointsHtml_(root.dataset.code);
   const r=resolve(root.dataset.code), hi=document.getElementById('ppx-history'); if(hi&&r.prop) hi.innerHTML=ppxHistory_(r.prop,r.tcy);
   ppxPapersDraw_(root.dataset.code);
+  if(r.prop&&PPX_MSGS[root.dataset.code]) ppxMsgs_(root.dataset.code,r.prop,r.tcy);
   ppxDim_();
 }
 async function ppxLoad_(){
@@ -1354,9 +1360,11 @@ async function ppxPhotos_(code){
   if(!l){
     let d=null; try{ d=await pbTakeAhead_('getPropertyPhotos',code); }catch(e){ d=null; }
     if(!d||!d.success||!Array.isArray(d.photos)) return;
+    if(Array.isArray(d.repairs)){ const k=Object.keys(PPX_REPS); if(k.length>15) delete PPX_REPS[k[0]]; PPX_REPS[code]=d.repairs; }
     l=d.photos.filter(x=>typeof x==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(x));
     if(l.length){ const k=Object.keys(PPX_PICS); if(k.length>15) delete PPX_PICS[k[0]]; PPX_PICS[code]=l; }
   }
+  if((document.getElementById('ppx')||{dataset:{}}).dataset.code===code) ppxReps_(code);
   const root=document.getElementById('ppx'), hero=document.getElementById('ppx-hero'), gal=document.getElementById('ppx-gal');
   if(!root||root.dataset.code!==code||!hero||!gal||hero.classList.contains('pic')) return;
   if(!l.length){ gal.innerHTML='<div class="none">No photo yet</div>'; return; }
@@ -1386,7 +1394,7 @@ async function ppxMsgs_(code,prop,tcy){
   }
   const root=document.getElementById('ppx'), box=document.getElementById('ppx-msgs'); if(!root||!box||root.dataset.code!==code) return;
   const d=PPX_MSGS[code], m=d.messages, on=pbYmd(d.asOf), h=pbHm(d.asOf);
-  box.innerHTML=`<div class="ldx-who">${ppxMsg_('owner',m.owner,String(m.ownerIds||'')===String(prop.landlordIds||''))}${ppxMsg_('tenant',m.tenant,String(m.tenantId||'')===String(tcy&&tcy.tenantId||''))}</div>${on?`<div class="note">Mailboxes last checked ${pbDmy(on)}${h?' '+h:''}. One person can have several properties, so read the subject.</div>`:''}`;
+  box.innerHTML=`<div class="ldx-who">${ppxMsg_('owner',m.owner,String(m.ownerIds||'')===String(prop.landlordIds||''))}${ppxMsg_('tenant',m.tenant,String(m.tenantId||'')===String(tcy&&tcy.tenantId||''))}${ppxBc_(code,m.bodycorp)}</div>${on?`<div class="note">Mailboxes last checked ${pbDmy(on)}${h?' '+h:''}. One person can have several properties, so read the subject.</div>`:''}`;
 }
 /* 25.12.2026 The rent from the signed lease. It comes from the office only backend action and is never part of this public
    file. An older backend, a failed read or no rent on the tenancy leaves the page as it was. */
@@ -1437,6 +1445,7 @@ function ppxPapersDraw_(code){
   const at=x=>{ const w=x.w?(ppxHandy_(x.w)||ppxStaff_(x.w)):null, pic=typeof x.i==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(x.i);
     return a(ppxPath_('Inspection Photos/'+x.f+'/'+x.n),'ppx-alb',w?w.key:'',`${pic?`<img alt="" src="${x.i}">`:'<span class="no"></span>'}<b>${esc(x.n)}</b><small>${[ppxDay_(x.d),Number(x.c)?Number(x.c)+(Number(x.c)===1?' file':' files'):''].filter(Boolean).join(' · ')}</small>${w?`<small><em class="who">${esc(w.name)}</em></small>`:''}`); };
   const l=d.albums; alb.innerHTML=l.length?`<div class="ppx-albs">${l.slice(0,8).map(at).join('')}</div>`+(l.length>8?`<details><summary>Show ${l.length-8} older album${l.length>9?'s':''}</summary><div class="ppx-albs">${l.slice(8).map(at).join('')}</div></details>`:''):'<div class="ppx-gap">No inspection photo albums matched to this property yet.</div>';
+  ppxLastRep_(code);
   const le=of('lease')[0], g=document.getElementById('ppx-leaselink'); if(g&&le) g.innerHTML=` <a target="_blank" rel="noopener" href="${esc(ppxPath_(le.p))}">Open the newest signed lease</a>`;
 }
 function ppxBig_(code,i){
@@ -1561,6 +1570,165 @@ async function ppxSaveHandymen_(){
   else msg.textContent=res.state==='auth'?'Your sign in has ended. Sign in again, then save.':res.state==='unknown'?'The Hub could not confirm the save. Close this and check the names on the page.':'Not saved. Someone else may have changed the names. Close this, check the names and try again.';
   await ppxLoad_();
 }
+/* 25.12.2026 The last inspection report and the last emails with the body corporate. */
+function ppxLastRep_(code){
+  const e=document.getElementById('ppx-lastrep'), d=PPX_PAPERS[code]; if(!e) return;
+  if(!d){ e.innerHTML=''; return; }
+  const l=d.papers.filter(x=>x.k==='report'), x=l[0];
+  e.innerHTML=x?`<a href="${esc(ppxPath_(x.p))}" target="_blank" rel="noopener noreferrer"><small>Last inspection report</small>${ppxDay_(x.d)||'Date not in the file name'}<small>${esc(String(x.p).split('/').pop())}</small><small>${l.length>1?'Opens in SharePoint. '+(l.length-1)+' older under Papers.':'Opens in SharePoint'}</small></a>`
+    :'<div class="none"><small>Last inspection report</small>None filed on the Hub for this property yet.</div>';
+}
+function ppxBc_(code,m){
+  const given=ppxPoints_(code).filter(p=>{ const g=ppxGiven_(p.key); return g&&g.who==='bc'; }).length;
+  const none=t=>`<div class="none"><small>Body corporate</small>${t}${given?`<small>${given} open ${given===1?'point is':'points are'} with the body corporate</small>`:''}</div>`;
+  if(!m||typeof m!=='object'||m.none==='email') return given?none('No email address for the body corporate or managing agent is known yet.'):'';
+  const l=[m].concat(Array.isArray(m.more)?m.more:[]).filter(x=>x&&pbYmd(x.at)); if(m.none||!l.length) return none('No email found with the managing agent.');
+  const where=b=>b==='paul'?"Paul's":b==='admin'?'the office':b?String(b).charAt(0).toUpperCase()+String(b).slice(1)+"'s":'an office';
+  const line=x=>{ const h=pbHm(x.at), u=String(x.link||''), t=`${esc(x.from||'Unknown sender')}, ${pbDmy(pbYmd(x.at))}${h?' '+h:''}<small>${esc(x.subject||'No subject')}</small>`;
+    return /^https:\/\/[^\s"'<>]+$/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}<small>Opens in ${where(x.box)} mailbox</small></a>`:`<div class="ppx-bcm">${t}<small>In ${where(x.box)} mailbox</small></div>`; };
+  return `<div class="ppx-bc"><small>Last message with the body corporate</small>${line(l[0])}${l.length>1?`<details><summary>Show ${l.length-1} earlier</summary>${l.slice(1).map(line).join('')}</details>`:''}${given?`<small>${given} open ${given===1?'point is':'points are'} with the body corporate</small>`:''}</div>`;
+}
+/* 25.12.2026 History of the property, of the tenant and of the owner, with what keeps coming up and the notes the office adds. */
+const PPX_CATS=[
+  ['Drains and blockages',/\b(drain\w*|blocked|blockages?|sewer\w*|sewage|manholes?)\b/i],
+  ['Water meter or water bill',/\bwater\s+(meters?|bills?|accounts?|usage|consumption|readings?)\b|\bmeter\b[^.]{0,30}\bwater\b/i],
+  ['Geyser and hot water',/\bgeysers?\b|\bhot water\b/i],
+  ['Leaks and plumbing',/\bleak\w*|\bplumb\w*|\btaps?\b|\btoilets?\b|\bcisterns?\b|\bshowers?\b|\bbasins?\b|\bburst\b|\bpipes?\b/i],
+  ['Damp and mould',/\bdamp\w*|\bmould\w*|\bmold\w*|\bwaterproof\w*/i],
+  ['Electrical',/\belectric\w*|\bplugs?\b|\bdb board\b|\btripp\w*|\blights?\b|\bprepaid\b/i],
+  ['Gate, garage and intercom',/\bgates?\b|\bgarage\b|\bintercom\b|\bremotes?\b/i],
+  ['Doors, locks and windows',/(^|[^e]\s|[^g]e\s)doors?\b|\blocks?\b|\bwindows?\b|\bkeys?\b/i],
+  ['Roof and ceiling',/\broof\w*|\bceilings?\b|\bgutters?\b/i],
+  ['Appliances',/\bstoves?\b|\bovens?\b|\bhobs?\b|\bdishwashers?\b|\bfridges?\b|\bwashing machines?\b|\bextractors?\b|\bappliances?\b|\bair ?cons?\b/i],
+  ['Pests',/\brats?\b|\bmice\b|\bcockroach\w*|\bants?\b|\bpests?\b|\btermites?\b|\bfumigat\w*/i],
+  ['Noise and neighbours',/\bnois[ey]\w*|\bneighbours?\b/i],
+  ['Rent and payment',/\barrears\b|\blate (rent|payments?)\b|\brent (is )?(late|outstanding|unpaid)\b|\boutstanding rent\b|\bshort.?paid\b/i]];
+let PPX_HSEQ=0;
+function ppxIds_(v){ return String(v||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean); }
+function ppxNote1_(n){ return {y:pbYmd(n.createdAt),t:n.text,s:'Note',n:n.savedBy||'',k:n.text}; }
+/* Everything on one property between two dates. from and to may be empty. mine(job) says a repair is this tenant's by name or email. */
+function ppxHistItems_(prop,o){
+  o=o||{}; const code=prop.clientCode, out=[], ad=o.address?prop.address||code:'';
+  const fits=y=>!o.from&&!o.to?true:!!y&&(!o.from||y>=o.from)&&(!o.to||y<=o.to);
+  const add=(v,t,s,n,k,mine)=>{ const y=pbYmd(v); if(!mine&&!fits(y)){ if(!y||(o.from&&y<o.from)) o.left=(o.left||0)+1; return; } out.push({y,t,s:[s,ad].filter(Boolean).join(' \u00b7 '),n:String(n||'').trim(),k}); };
+  ppxMine_(JOBS,code).forEach(j=>{ const done=String(j.status||'').toLowerCase().indexOf('complete')>=0;
+    add(j.dateLogged||j.createdAt,j.issueDescription||j.taskRequired||'Repair',done?'Repair, done'+(j.completedAt?' '+ppxD_(j.completedAt):''):'Repair, still open'+(j.status?' ('+j.status+')':''),j.contractorName,[j.issueDescription,j.taskRequired].join(' '),o.mine&&o.mine(j)); });
+  ppxMine_(UA,code).forEach(a=>add(a.dateFlagged||a.createdAt,a.issue||'Urgent action',ppxOpen_(a)?'Urgent action, still open':'Urgent action, done'+(a.completedAt?' '+ppxD_(a.completedAt):''),a.flaggedBy?'Flagged by '+a.flaggedBy:'',a.issue));
+  ppxMine_(INS,code).forEach(i=>{ if(!ppxOpen_(i)) add(i.dueDate,'Inspection',(/^(scheduled)?$/i.test(String(i.inspectionStatus||'').trim())?'Marked done':i.inspectionStatus)+(i.dueDate?', date is when it was due':''),i.assignedTo,''); });
+  if(!o.address) ppxMine_(REN,code).forEach(r=>{ if(!ppxOpen_(r)) add(r.leaseEnd,'Lease renewal',(r.renewalStatus||'Done')+', date is the lease end','',''); });
+  return out;
+}
+function ppxHistData_(kind,code){
+  const r=resolve(code), prop=r.prop; if(!prop) return null;
+  const notes=PPX&&Array.isArray(PPX.notes)?PPX.notes:null, mineN=f=>(notes||[]).filter(f).map(ppxNote1_), stays=f=>Object.values(TENCY).filter(f);
+  if(kind==='property'){
+    const it=ppxHistItems_(prop).concat(mineN(n=>n.about==='property'&&pbJobCode_(n.clientCode)===pbJobCode_(code)));
+    stays(t=>t.propertyId===prop.propertyId&&t.leaseStart).forEach(t=>it.push({y:pbYmd(t.leaseStart),t:'Lease started: '+((TEN[t.tenantId]||{}).name||'tenant name not on the Hub'),s:t.leaseEnd?'Lease end '+ppxD_(t.leaseEnd):'',n:'',k:''}));
+    return {title:'Property history',name:prop.address||code,id:'',items:it,ready:!!notes,foot:''};
+  }
+  if(kind==='tenant'){
+    const id=String((r.tcy&&r.tcy.tenantId)||''), ten=TEN[id]; if(!id||!ten) return {title:'Tenant history',name:'No current tenant on the Hub',id:'',items:[],ready:!!notes,foot:''};
+    const words=v=>String(v||'').toLowerCase().split(/[^a-z\u00c0-\u024f'-]+/).filter(w=>w.length>2&&w!=='and'), nm=words(ten.name), em=[ten.email,ten.email2,ten.email3].map(x=>String(x||'').trim().toLowerCase()).filter(Boolean);
+    const mine=j=>{ const e=String(j.tenantEmail||'').trim().toLowerCase(), w=words(j.tenantName), hit=new Set(w.filter(x=>nm.includes(x))).size; return !!(e&&em.includes(e))||hit>1||(hit===1&&w.length===1); };
+    let it=[], left=0; const st=stays(t=>String(t.tenantId)===id);
+    /* One tenant can have several leases on the same property, so each property is read once, from the first start to the last end. */
+    [...new Set(st.map(t=>t.propertyId))].forEach(pid=>{ const p=PROPS.find(x=>x.propertyId===pid), l=st.filter(t=>t.propertyId===pid); if(!p) return;
+      const cur=l.some(t=>String(t.current).toUpperCase()==='TRUE'), from=l.map(t=>pbYmd(t.leaseStart)).filter(Boolean).sort()[0]||'', to=cur?'':l.map(t=>pbYmd(t.endedAt)||pbYmd(t.leaseEnd)).filter(Boolean).sort().pop()||'';
+      const o={from:from||'9999',to,mine,address:st.length>1&&pid!==prop.propertyId}; it=it.concat(ppxHistItems_(p,o)); left+=o.left||0;
+      l.filter(t=>t.leaseStart).forEach(t=>it.push({y:pbYmd(t.leaseStart),t:'Lease started: '+(p.address||p.clientCode),s:t.leaseEnd?'Lease end '+ppxD_(t.leaseEnd):'',n:'',k:''})); });
+    it=it.concat(mineN(n=>n.about==='tenant'&&String(n.subjectId)===id));
+    return {title:'Tenant history',name:ten.name||'Tenant name not on the Hub',id,items:it,ready:!!notes,foot:left?left+(left===1?' older item is':' older items are')+' not shown, because the Hub cannot tell whether this tenant was living there. Property history has '+(left===1?'it.':'them.'):''};
+  }
+  const ids=ppxIds_(prop.landlordIds), has=v=>ppxIds_(v).some(x=>ids.includes(x)), all=PROPS.filter(p=>has(p.landlordIds)), it=[];
+  if(!ids.length) return {title:'Owner history',name:'No owner on the Hub',id:'',items:[],ready:!!notes,foot:''};
+  all.forEach(p=>it.push(...ppxHistItems_(p,{address:all.length>1})));
+  it.push(...mineN(n=>n.about==='owner'&&has(n.subjectId)));
+  return {title:'Owner history',name:ids.map(i=>(LL[i]||{}).name).filter(Boolean).join(' and ')||'Owner name not on the Hub',id:ids.join(';'),items:it,ready:!!notes,foot:'',props:all};
+}
+function ppxHist_(kind,code){
+  const x=ppxHistData_(kind,code); if(!x) return;
+  let d=document.getElementById('ppx-dlg'); if(d) d.remove(); d=document.createElement('dialog'); d.id='ppx-dlg'; d.className='ppx-dlg ppx-hist'; d.setAttribute('aria-label',x.title);
+  const seq=++PPX_HSEQ, l=x.items.sort((a,b)=>String(b.y).localeCompare(String(a.y))), cats=PPX_CATS.map(c=>{ const h=l.filter(i=>i.k&&c[1].test(i.k)); return {n:c[0],c:h.length,y:h.length?h[0].y:''}; }).filter(c=>c.c>1).sort((a,b)=>b.c-a.c||String(b.y).localeCompare(String(a.y)));
+  const row=i=>`<div class="ppx-tl"><span>${i.y?ppxD_(i.y):'No date'}</span><div><b>${esc(i.t)}</b>${i.s?`<div class="muted">${esc(i.s)}</div>`:''}${i.n?`<em class="who">${esc(i.n)}</em>`:''}</div></div>`;
+  const can=!isCandidate()&&x.ready&&(kind==='property'||!!x.id), who=kind==='property'?'this property':kind==='tenant'?'this tenant':'this owner';
+  d.innerHTML=`<h3 style="margin:0">${x.title}</h3><div class="muted" style="margin:4px 0 12px">${esc(x.name)}</div>
+    ${x.props&&x.props.length>1?`<div class="note" style="margin-bottom:12px">${x.props.length} properties: ${x.props.map(p=>esc(p.address||p.clientCode)).join('; ')}</div>`:''}
+    <h4>What keeps coming up</h4>${cats.length?`<div class="ppx-cats">${cats.map(c=>`<div><b>${c.n}</b><span>${c.c} times, last ${c.y?ppxD_(c.y):'date not known'}</span></div>`).join('')}</div><div class="note">Counted from the words in repairs, urgent actions and notes. Read the list below before you rely on it.</div>`:'<div class="muted">Nothing has come up more than once on the Hub so far.</div>'}
+    ${can?`<h4 style="margin-top:16px">Add a note</h4><textarea id="ppx-ntext" rows="3" maxlength="500" aria-label="Note about ${who}" placeholder="What happened, in plain words"></textarea><div class="note">Keep it factual. No ID numbers, bank details or health information. The date and your name are added for you, and a note cannot be changed afterwards.</div><div id="ppx-dlg-msg" role="alert" style="color:var(--red);margin-top:8px"></div><button class="btn btn-primary btn-sm" id="ppx-nsave" style="margin-top:8px">Save the note</button>`:x.ready?'':'<div class="note" style="margin-top:12px">Notes could not be loaded just now.</div>'}
+    <h4 style="margin-top:16px">Everything, newest first</h4>${l.length?l.slice(0,25).map(row).join('')+(l.length>25?`<details><summary>Show ${l.length-25} older</summary>${l.slice(25).map(row).join('')}</details>`:''):'<div class="muted">Nothing recorded on the Hub yet.</div>'}
+    ${x.foot?`<div class="note" style="margin-top:10px">${esc(x.foot)}</div>`:''}
+    <div style="display:flex;margin-top:14px;justify-content:flex-end"><button class="btn btn-ghost" id="ppx-hclose">Close</button></div>`;
+  d.querySelector('#ppx-hclose').onclick=()=>d.close();
+  const sv=d.querySelector('#ppx-nsave'); if(sv){ const id=ppxNewId_(); sv.onclick=()=>ppxNoteSave_(d,seq,kind,code,x,id); }
+  document.body.appendChild(d); d.showModal(); d.scrollTop=0;
+}
+function ppxNewId_(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,10).padEnd(8,'0'); }
+async function ppxNoteSave_(d,seq,kind,code,x,id){
+  const box=d.querySelector('#ppx-ntext'), msg=d.querySelector('#ppx-dlg-msg'), b=d.querySelectorAll('button'), text=box.value.trim();
+  if(!text){ msg.textContent='Type the note first.'; box.focus(); return; }
+  msg.textContent=''; const hold=e=>e.preventDefault(); d.addEventListener('cancel',hold); b.forEach(e=>e.disabled=true); box.readOnly=true; d.querySelector('#ppx-nsave').textContent='Saving...';
+  let res; try{ res=await pbSaveCheck_({action:'setPointOwner',note:{code,id,about:kind,subjectId:x.id,subjectName:kind==='property'?'':x.name,text}},{get:'getPropertyPage',params:{code},list:'notes',test:l=>l.find(n=>n.noteId===id)}); }catch(e){ res={state:'unknown'}; }
+  d.removeEventListener('cancel',hold); b.forEach(e=>e.disabled=false); box.readOnly=false; d.querySelector('#ppx-nsave').textContent='Save the note';
+  const ok=res.state==='saved'; pbSaveOk_(res,'Your note is still in the box.',false,{ok:'Note saved.'});
+  if(!ok){ msg.textContent=res.state==='auth'?'Not saved. Sign in again, then save. Copy the note first.':'The Hub could not confirm that the note was saved. Your words are still here. Press Save again: it is never saved twice.'; return; }
+  if(PPX&&Array.isArray(PPX.notes)&&res.row&&!PPX.notes.some(n=>n.noteId===id)) PPX.notes.unshift(res.row);
+  if(seq===PPX_HSEQ&&d.isConnected&&d.open){ d.close(); ppxHist_(kind,code); }
+}
+/* 25.12.2026 Add a photo, from the phone or the computer. The browser makes it small first, which also drops the place and time
+   the phone hides inside a picture. The photo goes to the private store, never to this public site. */
+let PPX_REPS={};
+function ppxReps_(code){
+  const e=document.getElementById('ppx-reps'), l=PPX_REPS[code]; if(!e) return;
+  const ok=(l||[]).filter(x=>x&&/^[a-z0-9]{8,24}$/.test(x.id)&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(x.t));
+  e.innerHTML=ok.length?'<h4 style="margin-top:14px">Repairs and problems</h4><div class="ppx-reps">'+ok.map(x=>`<button onclick="ppxRepBig_(this,'${escJs(code)}','${x.id}')"><img alt="" src="${x.t}"><span><b>${esc(x.cap)}</b><small>${ppxD_(x.d)}${x.by?', '+esc(x.by):''}</small></span></button>`).join('')+'</div>':'';
+}
+async function ppxRepBig_(b,code,id){
+  b.disabled=true; let d=null; try{ d=await api('getPropertyPhotos',{code,id}); }catch(e){ d=null; } b.disabled=false;
+  const p=d&&d.success?String(d.photo||''):''; if(!/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(p)){ pbSay_('That photo could not be opened just now. Try again.','warn'); return; }
+  PPX_PICS['~rep']=[p]; ppxBig_('~rep',0); delete PPX_PICS['~rep'];
+}
+function ppxJpeg_(img,side,limit){
+  let s=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight));
+  for(let n=0;n<5;n++,s*=.75){ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.naturalWidth*s)); c.height=Math.max(1,Math.round(img.naturalHeight*s));
+    const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+    for(const q of [.82,.7,.55,.42]){ const u=c.toDataURL('image/jpeg',q); if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/]{200,}=*$/.test(u)&&u.length<=limit) return u; } }
+  return '';
+}
+function ppxPhotoAdd_(code){
+  let d=document.getElementById('ppx-dlg'); if(d) d.remove(); d=document.createElement('dialog'); d.id='ppx-dlg'; d.className='ppx-dlg'; d.setAttribute('aria-label','Add a photo');
+  d.innerHTML=`<h3 style="margin:0 0 10px">Add a photo</h3>
+    <label for="ppx-pf">Photo</label><input type="file" id="ppx-pf" accept="image/jpeg,image/png,image/webp"><img id="ppx-pv" alt="The photo you chose" hidden>
+    <label for="ppx-pk">What is it?</label><select id="ppx-pk"><option value="repair">A repair or a problem</option><option value="front">The front of the property</option></select>
+    <div id="ppx-pcw"><label for="ppx-pc">What does it show?</label><input type="text" id="ppx-pc" maxlength="140" placeholder="For example: water under the kitchen sink"></div>
+    <div class="note" id="ppx-pn"></div><div id="ppx-dlg-msg" role="alert" style="color:var(--red);margin-top:10px"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button class="btn btn-ghost" id="ppx-pcan">Cancel</button><button class="btn btn-primary" id="ppx-dlg-save">Save the photo</button></div>`;
+  const q=s=>d.querySelector(s), f=q('#ppx-pf'), k=q('#ppx-pk'), v=q('#ppx-pv'), msg=q('#ppx-dlg-msg'), id=ppxNewId_(); let im=null, url='', pick=0, out=null;
+  const note=()=>{ q('#ppx-pcw').hidden=k.value==='front'; q('#ppx-pn').textContent=k.value==='front'?'This becomes the main picture of the property on the Hub.':'It is kept with this property, with the date and your name. No faces, papers or number plates, please.'; };
+  k.onchange=note; note(); q('#ppx-pcan').onclick=()=>d.close(); d.onclose=()=>{ if(url) URL.revokeObjectURL(url); };
+  f.onchange=()=>{ const n=++pick, file=f.files[0]; im=null; out=null; v.hidden=true; msg.textContent=''; if(url){ URL.revokeObjectURL(url); url=''; } if(!file) return;
+    url=URL.createObjectURL(file); const i=new Image();
+    i.onload=()=>{ if(n!==pick) return; im=i; v.src=i.src; v.hidden=false; }; i.onerror=()=>{ if(n===pick) msg.textContent='This file cannot be read as a photo. Use a JPG or PNG.'; }; i.src=url; };
+  q('#ppx-dlg-save').onclick=async()=>{
+    const kind=k.value, cap=q('#ppx-pc').value.trim();
+    if(!f.files[0]){ msg.textContent='Choose a photo first.'; return; } if(!im){ msg.textContent=msg.textContent||'The photo is still loading. Try again in a moment.'; return; }
+    if(kind==='repair'&&!cap){ msg.textContent='Say what the photo shows.'; q('#ppx-pc').focus(); return; }
+    msg.textContent=''; const all=d.querySelectorAll('button,input,select'), hold=e=>e.preventDefault(), sv=q('#ppx-dlg-save'); d.addEventListener('cancel',hold); all.forEach(e=>e.disabled=true); sv.textContent='Saving...';
+    const free=()=>{ d.removeEventListener('cancel',hold); all.forEach(e=>e.disabled=false); sv.textContent='Save the photo'; };
+    try{ out=out||{img:ppxJpeg_(im,1600,1400000),t:ppxJpeg_(im,320,58000)}; }catch(e){ out=null; }
+    if(!out||!out.img||!out.t){ out=null; free(); msg.textContent='This photo could not be made ready. Try another one.'; return; }
+    let res; try{ res=await pbSaveCheck_({action:'setPointOwner',photo:{code,kind,id,img:out.img,thumb:out.t,cap:kind==='front'?'':cap}},{get:'getPropertyPhotos',params:{code},list:kind==='front'?'photos':'repairs',test:l=>kind==='front'?l.includes(out.img):l.find(x=>x&&x.id===id)}); }catch(e){ res={state:'unknown'}; }
+    free(); const ok=res.state==='saved'; pbSaveOk_(res,'The photo was not saved.',false,{ok:'Photo saved.'});
+    if(!ok){ msg.textContent=res.state==='auth'?'Not saved. Sign in again, then add the photo.':'The Hub could not confirm that the photo was saved. Press Save again: it is never saved twice.'; return; }
+    if(kind==='front'){
+      PPX_PICS[code]=[out.img].concat((PPX_PICS[code]||[]).filter(x=>x!==out.img)).slice(0,8);
+      if(PB_TH) PB_TH[code]=out.t;
+      const root=document.getElementById('ppx'), hero=document.getElementById('ppx-hero'), gal=document.getElementById('ppx-gal');
+      if(root&&hero&&gal&&root.dataset.code===code){ const o=hero.querySelector('img'); if(o) o.remove(); hero.classList.remove('pic'); gal.innerHTML=''; }
+    } else PPX_REPS[code]=[res.row&&res.row.t?res.row:{id,d:new Date().toLocaleDateString('en-CA'),by:'',cap,t:out.t}].concat((PPX_REPS[code]||[]).filter(x=>x&&x.id!==id));
+    d.close(); if((document.getElementById('ppx')||{dataset:{}}).dataset.code===code){ ppxPhotos_(code); ppxReps_(code); }
+  };
+  document.body.appendChild(d); d.showModal();
+}
 function ppxHistory_(prop,tcy){
   const code=prop.clientCode, h=[], add=(v,t,s,p,name)=>{ const y=pbYmd(v); h.push({y,t,s,w:p?p.key:'',n:p&&!name?p.name:String(name||'').trim()}); };
   const given=key=>{ const g=ppxGiven_(key); return g?{p:ppxPeople_().find(x=>x.key===g.who&&x.name===g.whoName)||null,n:g.whoName||''}:null; };
@@ -1612,10 +1780,13 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
       <div><span>Open points</span><b>${pts.length}</b><span>${pts.filter(p=>p.c==='r').length} red</span></div>
     </div>
     <div id="ppx-msgs" style="margin-bottom:12px"></div>
-    <div class="ppx-row"><button class="ppx-jump" onclick="ppxJump_('ppx-s-points')">Open points</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-papers')">Papers</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-photos')">Photos</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-history')">History</button></div>
+    <div class="ldx-who" id="ppx-lastrep" style="margin-bottom:12px"></div>
+    <div class="ppx-row"><button class="ppx-jump" onclick="ppxJump_('ppx-s-points')">Open points</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-papers')">Papers</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-photos')">Photos</button></div>
+    <div class="ppx-row" role="group" aria-label="History"><button class="ppx-jump" onclick="ppxHist_('property','${c}')">Property history</button><button class="ppx-jump" onclick="ppxHist_('tenant','${c}')">Tenant history</button><button class="ppx-jump" onclick="ppxHist_('owner','${c}')">Owner history</button></div>
     <div class="ppx-row">
       <button class="btn btn-primary btn-sm" onclick="showRepairForm('${c}')">Log a repair</button>
       <button class="btn btn-ghost btn-sm" onclick="showInspectionForm('${c}')">Book an inspection</button>
+      ${isCandidate()?'':`<button class="btn btn-ghost btn-sm" onclick="ppxPhotoAdd_('${c}')">Add a photo</button>`}
       <button class="btn btn-ghost btn-sm" id="ppx-more" aria-expanded="false" aria-controls="ppx-morebox" onclick="ppxMore_()">More</button>
     </div>
     <div class="ppx-row" id="ppx-morebox" hidden>
@@ -1643,7 +1814,7 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
       <div class="panel"><h4>Current tenant</h4>${tenHtml}<div class="note">Only the current tenant is held. The next tenant becomes /02.</div></div>
       <div class="panel"><h4>Landlord(s)</h4>${llHtml}</div>
       </div></div>
-    <div class="panel" id="ppx-s-photos" style="margin-bottom:16px"><h4>Photos</h4><div class="ppx-gal" id="ppx-gal"></div><div id="ppx-albs"></div><div class="note">Pictures and albums open in SharePoint. <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Advertising Photos'))}">Advertising photos</a> · <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Inspection Photos'))}">Inspection photos</a></div></div>
+    <div class="panel" id="ppx-s-photos" style="margin-bottom:16px"><h4>Photos</h4><div class="ppx-gal" id="ppx-gal"></div><div id="ppx-reps"></div>${isCandidate()?'':`<button class="btn btn-ghost" style="margin:10px 0" onclick="ppxPhotoAdd_('${c}')">Add a photo</button>`}<div id="ppx-albs"></div><div class="note">Pictures and albums open in SharePoint. <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Advertising Photos'))}">Advertising photos</a> · <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Inspection Photos'))}">Inspection photos</a></div></div>
     <div class="panel" id="ppx-s-history" style="margin-bottom:16px"><h4>History</h4><div id="ppx-history">${ppxHistory_(prop,tcy)}</div></div>
     <div class="grid">${pbAccessPanel(prop)}</div></div>`;
   ppxLoad_(); ppxPhotos_(code); ppxPapers_(code); ppxMsgs_(code,prop,tcy); ppxRent_(code,tcy);
@@ -3220,7 +3391,7 @@ function tdPick_(x){
   if(x.key.indexOf('MOVE:')===0) return '';
   if(x.start) return x.own.n?'<span class="tag">'+esc(x.own.n)+'</span>':'';
   if(!PPX) return x.own.n?'<span class="tag">'+esc(x.own.n)+'</span>':'';
-  const list=(x.key.indexOf('LEAD:')===0?PPX.staff:ppxPeople_()).filter(p=>p.newWork!=='no'||p.key===x.own.k), left=x.own.k&&!list.some(p=>p.key===x.own.k);
+  const list=(x.key.indexOf('LEAD:')===0?PPX.staff.filter(p=>p.key!=='bc'):ppxPeople_()).filter(p=>p.newWork!=='no'||p.key===x.own.k), left=x.own.k&&!list.some(p=>p.key===x.own.k);
   return `<select class="td-who" aria-label="Who has this" data-key="${esc(x.key)}" data-code="${esc(x.code||'')}" onchange="tdGive_(this)">`+
     `<option value="none"${x.own.k?'':' selected'}>${!x.own.k&&x.own.n?esc(x.own.n):'Nobody yet'}</option>`+(left?`<option value="${esc(x.own.k)}" selected disabled>${esc(x.own.n)}</option>`:'')+
     list.map(p=>`<option value="${esc(p.key)}"${p.key===x.own.k?' selected':''}>${esc(p.name)}</option>`).join('')+'</select>';
