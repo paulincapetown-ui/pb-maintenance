@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://propertybureau.co.za; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.4/lib/msal-browser.min.js; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://propertybureau.co.za; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://graph.microsoft.com https://login.microsoftonline.com https://thepropertybureaucpt1.sharepoint.com; frame-src 'self' https://login.microsoftonline.com; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Property Bureau Platform — Hub</title>
 <!-- home-screen icon (26.09.2026, Paul's request): bright yellow "P", for his own
@@ -355,7 +355,7 @@
   .ppx-dlg{border:0;border-radius:16px;padding:22px;width:min(460px,calc(100vw - 32px));margin:auto;color:var(--ink)}
   .ppx-dlg::backdrop{background:rgba(24,32,72,.5)}
   .ppx-dlg .box{border:1px solid var(--line);border-left:7px solid var(--c);border-radius:10px;padding:12px;margin-top:12px}
-  .ppx-dlg input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0 9px}
+  .ppx-dlg input[type=text],.ppx-dlg input[type=date],.ppx-dlg input[type=file],.ppx-dlg select{width:100%;box-sizing:border-box;background:#fff;color:var(--ink);font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0 9px}
   @media(max-width:880px){.ppx-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.ppx-grid{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:640px){.ppx-hero.pic{min-height:250px}.ppx-gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.ppx-gal button{flex:0 0 44%;scroll-snap-align:start}.ppx-gal .none{flex:1}.ppx-hero{padding:22px 18px;border-radius:14px}.ppx-hero h1{font-size:23px}.ppx-docs{grid-template-columns:minmax(0,1fr)}.ppx-tl{grid-template-columns:minmax(0,1fr);gap:0}}
   /* 25.12.2026 The colourful property page Paul approved on the Longwood sample. Colour always means a person. */
@@ -469,7 +469,7 @@
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026k · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026l · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -943,7 +943,7 @@ function pbRedraw_(){
   const y=window.scrollY, x=document.getElementById('ppx'), f=document.getElementById('flt'), q=f?f.value:'';
   if(x) openProfile(x.dataset.code);
   else if(pbNavIs_('nav-urgent')) showUrgent();
-  else if(pbNavIs_('nav-today')) showToday();
+  else if(pbNavIs_('nav-today')) pbTodayAgain_();
   else if(pbNavIs_('nav-jobs')) showRepairs();
   else if(pbNavIs_('nav-ren')) showRenewals();
   else if(pbNavIs_('nav-insp')&&main.querySelector('.page-title')&&!main.querySelector('.back')) showInspections();
@@ -1448,6 +1448,89 @@ async function ppxGive_(sel,key,code){
   if(pbSaveOk_(res,'Nothing was changed.',false,{ok:who==='none'?'Saved. Nobody has this one now.':'Saved.'}) && res.row && PPX){ PPX.points=PPX.points.filter(p=>p.pointKey!==key).concat(res.row); ppxFill_(); }
   else await ppxLoad_();
 }
+/* 25.12.2026 Add a paper: the file goes to the right SharePoint folder with the person's own Microsoft sign in (the one the
+   inspection app uses), then its name goes on this property's list. A name already there is never replaced; nothing here deletes. */
+const PPX_MS={app:null,acc:null,client:'bacb0a06-013c-4a2c-b256-a269a80b35d5',tenant:'515596ce-b14a-4e8a-bb12-eac214dbbde5',drive:'b!Go1iWc9qkUuSYrVBBlsRtA0blynq7stGsw_e1wY-UoUm8F1UuRM_TZtzpTaBrdg5',root:'Property Bureau Business June 2026/Property Bureau MASTER docs/',scopes:['Files.ReadWrite.All']};
+const PPX_DIRS={lease:'Signed documents/Leases/',addendum:'Signed documents/Leases/',rules_signed:'Signed documents/Leases/',mandate:'Signed documents/Mandates/',disclosure:'Signed documents/Disclosures/',report:'Inspection reports/',rules:'BC Rules/'};
+let PPX_UP=null;   // a file already in SharePoint whose name is not on the list yet, so a second Save never sends it twice
+function ppxMsLoad_(){
+  if(PPX_MS.app) return Promise.resolve();
+  return new Promise((ok,no)=>{ if(window.msal) return ok(); const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.4/lib/msal-browser.min.js'; s.integrity='sha384-FyFWjaUFP9q0tLEvcwV9UloGlRNkfP3l+vmNCjwLpji7ChADDrvdXXXNIufO0sEw'; s.crossOrigin='anonymous';
+    s.onload=ok; s.onerror=()=>{ s.remove(); no(new Error('load')); }; document.head.appendChild(s); })
+  .then(async()=>{ const app=new msal.PublicClientApplication({auth:{clientId:PPX_MS.client,authority:'https://login.microsoftonline.com/'+PPX_MS.tenant,redirectUri:location.origin+'/inspect.html'},cache:{cacheLocation:'localStorage'}});
+    const r=await app.handleRedirectPromise(); PPX_MS.acc=(r&&r.account)||app.getAllAccounts()[0]||null; if(PPX_MS.acc) app.setActiveAccount(PPX_MS.acc); PPX_MS.app=app; });
+}
+async function ppxMsToken_(){
+  if(!PPX_MS.acc) throw new Error('auth');
+  try{ return (await PPX_MS.app.acquireTokenSilent({scopes:PPX_MS.scopes,account:PPX_MS.acc})).accessToken; }
+  catch(e){ if(/network|timeout|fetch/i.test(String(e&&(e.errorCode||e.message)))&&!/monitor_window/i.test(String(e.errorCode))) throw new Error('net'); PPX_MS.acc=null; throw new Error('auth'); }
+}
+function ppxMsConnect_(code){
+  let hint=''; try{ hint=JSON.parse(localStorage.getItem('pb_session')||'{}').email||''; }catch(e){}
+  try{ sessionStorage.setItem('pb_paper_open',JSON.stringify({code,at:Date.now()})); }catch(e){}
+  const q={scopes:PPX_MS.scopes}; if(hint) q.loginHint=hint;
+  PPX_MS.app.loginRedirect(q).catch(()=>{ const m=document.getElementById('ppx-dlg-msg'); if(m) m.textContent='Microsoft could not be opened. Try again.'; });
+}
+function ppxPaperBack_(){
+  let f=null; try{ f=JSON.parse(sessionStorage.getItem('pb_paper_open')||'null'); }catch(e){}
+  if(!f||!f.code) return;
+  const old=!(Date.now()-f.at<1200000); if(!old&&!resolve(f.code).prop) return;   // the lists are not in yet: the next start tries again
+  sessionStorage.removeItem('pb_paper_open'); if(old) return;
+  openProfile(f.code); ppxPaperAdd_(f.code);
+}
+async function ppxPaperAdd_(code){
+  let d=document.getElementById('ppx-dlg'); if(d) d.remove(); PPX_UP=null;
+  d=document.createElement('dialog'); d.id='ppx-dlg'; d.className='ppx-dlg';
+  const prop=resolve(code).prop||{}, close='<button class="btn btn-ghost" onclick="document.getElementById(\'ppx-dlg\').close()">Cancel</button>', foot=b=>`<div id="ppx-dlg-msg" role="alert" style="color:var(--red);margin-top:10px"></div><div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">${close}${b}</div>`;
+  const head=`<h3>Add a paper</h3><div class="muted" style="margin-top:4px">${esc(code)}${prop.address?', '+esc(prop.address):''}</div>`;
+  d.innerHTML=head+'<p>Checking your Microsoft sign in...</p>'+foot(''); document.body.appendChild(d); d.showModal();
+  let why=''; try{ await ppxMsLoad_(); await ppxMsToken_(); }catch(e){ why=String(e.message)==='auth'?'auth':'net'; }
+  if(!d.isConnected||!d.open) return;
+  if(why){ d.innerHTML=head+(why==='auth'?'<p>Papers are kept in SharePoint, so connect your work Microsoft account first. You come straight back here.</p>':'<p>Microsoft could not be reached. Check your internet and try again.</p>')+foot(`<button class="btn btn-primary" onclick="${why==='auth'?'ppxMsConnect_':'ppxPaperAdd_'}('${escJs(code)}')">${why==='auth'?'Connect Microsoft':'Try again'}</button>`); return; }
+  const t=pbTodayYmd_();
+  d.innerHTML=head+`<div style="margin-top:12px"><label for="ppx-pk"><b>What is it?</b></label><select id="ppx-pk"><option value="">Choose one</option>${PPX_KINDS.filter(k=>PPX_DIRS[k[0]]).map(k=>`<option value="${k[0]}">${esc(k[1])}</option>`).join('')}</select>
+    <label for="ppx-pd"><b>Date on the paper</b></label><input type="date" id="ppx-pd" max="${t}" value="${t}">
+    <label for="ppx-pf"><b>File</b></label><input type="file" id="ppx-pf" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><div class="muted">PDF, Word or a photo. The Hub names it and files it for you.</div></div>`
+    +foot(`<button class="btn btn-primary" id="ppx-dlg-save" onclick="ppxPaperSave_('${escJs(code)}')">Save</button>`);
+}
+function pbTodayYmd_(){ const n=new Date(), z=v=>String(v).padStart(2,'0'); return n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate()); }
+async function ppxPaperSend_(dir,name,file,say){
+  const g='https://graph.microsoft.com/v1.0/drives/'+PPX_MS.drive, enc=p=>p.split('/').map(encodeURIComponent).join('/'), tok=await ppxMsToken_(), au={Authorization:'Bearer '+tok};
+  const go=async(u,o)=>{ let r; try{ r=await fetch(u,o); }catch(e){ throw new Error('net'); } if(r.status===401){ PPX_MS.acc=null; throw new Error('auth'); } if(r.status===403) throw new Error('denied'); return r; };
+  const f=await go(g+'/root:/'+enc((PPX_MS.root+dir).replace(/\/$/,''))+'?$select=id',{headers:au}); if(f.status===404) throw new Error('folder'); if(!f.ok) throw new Error('net');
+  const at=g+'/items/'+(await f.json()).id+':/'+encodeURIComponent(name)+':'; let r;
+  if(file.size<3800000) r=await go(at+'/content?@microsoft.graph.conflictBehavior=rename',{method:'PUT',headers:{...au,'Content-Type':file.type||'application/octet-stream'},body:file});
+  else {
+    const s=await go(at+'/createUploadSession',{method:'POST',headers:{...au,'Content-Type':'application/json'},body:JSON.stringify({item:{'@microsoft.graph.conflictBehavior':'rename'}})}); if(!s.ok) throw new Error('net');
+    const url=(await s.json()).uploadUrl;
+    for(let p=0;p<file.size;p+=6553600){ const e=Math.min(p+6553600,file.size); r=await go(url,{method:'PUT',headers:{'Content-Range':`bytes ${p}-${e-1}/${file.size}`},body:file.slice(p,e)}); if(!r.ok) throw new Error('net'); say(Math.round(e/file.size*100)); }
+  }
+  if(!r.ok) throw new Error('net');
+  const j=await r.json(); if(!j||!j.name) throw new Error('net'); return j.name;
+}
+async function ppxPaperSave_(code){
+  const d=document.getElementById('ppx-dlg'), $=i=>document.getElementById(i), msg=$('ppx-dlg-msg'), btn=$('ppx-dlg-save'), k=$('ppx-pk').value, day=$('ppx-pd').value, file=$('ppx-pf').files[0];
+  const say=t=>{ msg.textContent=t; };
+  if(!k) return say('Choose what the paper is.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>pbTodayYmd_()) return say('Give the date on the paper, today or earlier.');
+  if(!file) return say('Choose the file.');
+  const ext=(file.name.match(/\.(pdf|docx?|jpe?g|png)$/i)||[])[1]; if(!ext) return say('Use a PDF, a Word document or a photo (JPG or PNG).');
+  if(!file.size||file.size>104857600) return say(file.size?'That file is over 100 MB. Make it smaller first.':'That file is empty.');
+  const label=(PPX_KINDS.find(x=>x[0]===k)||[])[1], addr=pbSpSan_((resolve(code).prop||{}).address).replace(/\.{2,}/g,'.').slice(0,90).trim();
+  const name=`${code} - ${addr?addr+' - ':''}${label} ${day.split('-').reverse().join('.')}.${ext.toLowerCase()}`, key=[code,k,day,file.name,file.size,file.lastModified].join('|');
+  const lock=v=>{ btn.disabled=v; btn.textContent=v?'Saving...':'Save'; ['ppx-pk','ppx-pd','ppx-pf'].forEach(i=>{ $(i).disabled=v; }); };
+  say(''); lock(true); const hold=e=>e.preventDefault(); d.addEventListener('cancel',hold); const cx=d.querySelector('.btn-ghost'); cx.disabled=true;
+  try{
+    if(!PPX_UP||PPX_UP.key!==key){ const real=await ppxPaperSend_(PPX_DIRS[k],name,file,p=>{ btn.textContent='Saving '+p+'%'; }); PPX_UP={key,p:PPX_DIRS[k]+real}; }
+    const paper={code,k,p:PPX_UP.p,d:day.replace(/-/g,'')};
+    const res=await pbSaveCheck_({action:'setPointOwner',paper},{get:'getPropertyPapers',params:{code},list:'papers',test:l=>l.find(x=>x&&x.p===paper.p)});
+    if(res.state==='saved'){ PPX_UP=null; d.close(); delete PPX_PAPERS[code]; PB_AHEAD.delete('getPropertyPapers|'+code); pbSay_('Saved. The paper is on this property and in SharePoint.','ok'); await ppxPapers_(code); return; }
+    say(res.state==='auth'?'The file is in SharePoint, but your Hub sign in has ended. Sign in again, then use the search on this property to find it.':'The file is in SharePoint, but the Hub could not add it to this property yet. Press Save again; it will not be sent twice.');
+  }catch(e){ const w=String(e&&e.message);
+    say(w==='auth'?'Your Microsoft sign in has ended. Close this, press Add a paper again and connect.':w==='denied'?'Your Microsoft account may not save in this folder. Ask Paul to give you access.':w==='folder'?'The SharePoint folder for this paper could not be found. Nothing was saved. Tell Paul.':'The file could not be sent. Check your internet and press Save again.');
+  }finally{ if(d.isConnected&&d.open){ lock(false); cx.disabled=false; } d.removeEventListener('cancel',hold); }
+}
 function ppxHandymen_(){
   if(!PPX||!isAdmin()) return;
   let d=document.getElementById('ppx-dlg'); if(d) d.remove();
@@ -1538,7 +1621,7 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
     <div class="ppx-none" id="ppx-none" role="status"></div>
     <div class="ppx-grid"><div>
       <div class="panel" id="ppx-s-points"><h4>Open points</h4><div id="ppx-points">${ppxPointsHtml_(code)}</div></div>
-      <div class="panel" id="ppx-s-papers"><h4>Papers</h4><div id="ppx-papers"></div><details id="ppx-find" open><summary>Search SharePoint for this property</summary><div class="ppx-docs">
+      <div class="panel" id="ppx-s-papers"><h4>Papers</h4><div id="ppx-papers"></div>${isCandidate()?'':`<button class="btn btn-ghost" style="margin:10px 0" onclick="ppxPaperAdd_('${escJs(code)}')">Add a paper</button>`}<details id="ppx-find" open><summary>Search SharePoint for this property</summary><div class="ppx-docs">
         ${find('Advertising Photos','Advertising photos')}
         ${find('Inspection Photos','Inspection photos')}
         ${find('Inspection reports','Inspection reports')}
@@ -2940,7 +3023,7 @@ document.addEventListener('click',e=>{ if(!e.target.closest('.searchwrap')) resu
    Today: one list of the office's open work, made from the lists already loaded. Nothing new is stored on the server
    except who has an item (setPointOwner). "Tomorrow" only hides an item on this person's own computer. */
 let TD_WHO='all', TD_NEXT=null, JOB_CHIP='open';
-function pbStart_(){ if(isCandidate()) showUrgent(); else showToday(); }
+function pbStart_(){ if(isCandidate()) showUrgent(); else { showToday(); ppxPaperBack_(); } }
 function pbJobsGo_(){ if(isCandidate()) location.href='./dashboard.html'; else showRepairs(); }
 function tdLater_(){ try{ const o=JSON.parse(localStorage.getItem('pb_today_later')||'{}')||{}, d=pbSastNow().today; Object.keys(o).forEach(k=>{ if(!(o[k]>d)) delete o[k]; }); return o; }catch(e){ return {}; } }
 function tdLaterSet_(key,on){ const o=tdLater_(); if(on) o[key]=pbAddDays(pbSastNow().today,1); else delete o[key]; try{ localStorage.setItem('pb_today_later',JSON.stringify(o)); return true; }catch(e){ return false; } }
@@ -3027,14 +3110,15 @@ function showToday(){
   const h=+pbSastNow().hhmm.slice(0,2), hi=h<12?'Good morning':h<17?'Good afternoon':'Good evening', nDo=show.filter(x=>x.grp==='do').length;
   const sec=(g,l,none)=>{ const r=show.filter(x=>x.grp===g); return r.length||none?`<div class="td-h">${l} <span class="n">${r.length}</span></div>`+(r.map(tdRow_).join('')||`<div class="td-none">${none}</div>`):''; };
   const loading=!Array.isArray(LEADS)||!PROPS.length;
-  main.innerHTML=`<div class="td-top"><div><div class="page-title">${hi}. ${nDo===1?'1 thing':nDo+' things'} to do now.</div><div class="page-sub">Open work across the office, most urgent first.${loading?' Still loading the rest.':''}</div></div>
+  main.innerHTML=`<div class="td-top" id="td-today"><div><div class="page-title">${hi}. ${nDo===1?'1 thing':nDo+' things'} to do now.</div><div class="page-sub">Open work across the office, most urgent first.${loading?' Still loading the rest.':''}</div></div>
     <div class="td-b"><button class="btn btn-ghost btn-sm" onclick="showUAForm()">Flag something urgent</button><button class="btn btn-primary btn-sm" onclick="showRepairForm()">Log a repair</button></div></div>${tdNext_()}${chips}`+
     sec('do','Do now','Nothing to do now.')+sec('wait','Waiting on someone')+sec('soon','Coming up')+
     (hid.length?`<div class="td-h">Left for tomorrow <span class="n">${hid.length}</span></div><div class="td-none">Hidden on this computer only. Everyone else still sees them. <button class="btn btn-ghost btn-sm" onclick="tdShowAll_()">Show them again</button></div>`:'');
   if(!PPX&&!PPX_FAIL&&!showToday.asked){ showToday.asked=1; ppxLoad_(); }
 }
 function tdBusyPick_(){ const a=document.activeElement; return !!(a&&a.classList&&a.classList.contains('td-who')&&main.contains(a)&&!a.disabled); }
-function pbTodayAgain_(){ if(pbNavIs_('nav-today')&&!tdBusyPick_()) showToday(); }
+/* Only when Today is really on screen: a property or a form opened from Today must never be drawn over. */
+function pbTodayAgain_(){ if(document.getElementById('td-today')&&!tdBusyPick_()) showToday(); }
 function tdShowAll_(){ try{ localStorage.removeItem('pb_today_later'); }catch(e){} showToday(); }
 function tdUndo_(msg,fn){
   pbSay_(msg,'ok'); const el=document.getElementById('pb-say'); if(!el) return;
