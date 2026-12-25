@@ -61,6 +61,8 @@
   tr.clickable:hover{background:#f8f9fb;cursor:pointer}
   .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--navy)}
   .tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;display:inline-block}
+  .pthumb{display:inline-block;vertical-align:middle;width:64px;height:48px;margin-right:12px;border-radius:8px;overflow:hidden;background:#e9eaf5}.pthumb img{display:block;width:64px;height:48px;object-fit:cover}
+  .ld-has{display:flex;align-items:center;gap:10px;margin-top:12px}.ld-has small{color:var(--muted);font-weight:600}
   .tag.portfolio{background:var(--navy);color:#fff}.tag.agent{background:var(--purple-bg);color:var(--purple)}
   .tag.agent.none{background:#fff3cd;color:#92760a}
   .tag.ended{background:#e5e7eb;color:#4b5563}
@@ -467,7 +469,7 @@
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026j · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026k · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -1166,6 +1168,15 @@ function pbPropChips_(){
   const ag=[...new Set(PROPS.filter(p=>!propEnded(p)).map(p=>p.assignedAgent||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   return `<div class="chips" style="margin-top:14px">${ch('all','All')}${ch('rep','Repair open')}${ch('end','Lease ends within 90 days')}${ch('past','Lease date has passed')}${ch('none','No tenant on file')}${ag.length>1?`<select id="prop-agent" class="chip" aria-label="Show one agent's properties" onchange="pbPropAgent_(this.value)"><option value="">Every agent</option>${ag.map(a=>`<option value="${esc(a)}"${a===PROP_AGENT?' selected':''}>${esc(a)}</option>`).join('')}</select>`:''}</div>`;
 }
+/* 25.12.2026 A small front picture per property in the list. Office only, read once per visit, never kept on the computer. */
+let PB_TH=null, PB_TH_BUSY=false;
+function pbThumb_(code){ const s=PB_TH&&Object.prototype.hasOwnProperty.call(PB_TH,code)?String(PB_TH[code]):''; return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)?'<img src="'+s+'" alt="" width="64" height="48">':''; }
+async function pbThumbs_(){
+  if(PB_TH||PB_TH_BUSY) return; PB_TH_BUSY=true;
+  let d=null; try{ d=await api('getPropertyPhotos',{thumbs:'1'}); }catch(e){}
+  PB_TH_BUSY=false; if(!d||!d.success||!d.thumbs) return;
+  PB_TH=d.thumbs; main.querySelectorAll('.pthumb').forEach(e=>{ e.innerHTML=pbThumb_(e.dataset.c); });
+}
 function showList(filter){
   setNav('nav-props');
   const cand=isCandidate(), inView=cand?()=>true:pbPropViews_()[PROP_VIEW];
@@ -1182,13 +1193,14 @@ function showList(filter){
       <thead><tr><th>Code</th><th>Address</th><th>Portfolio</th><th>Agent</th><th>Tenancy</th></tr></thead>
       <tbody>${rows.map(p=>`
         <tr class="clickable${propEnded(p)?' ended-row':''}" onclick="openProfile('${escJs(p.clientCode)}')">
-          <td><span class="code">${esc(p.clientCode)}</span>${propEnded(p)?' <span class="tag ended">Ended</span>':''}</td>
+          <td>${cand?'':'<span class="pthumb" data-c="'+esc(p.clientCode)+'">'+pbThumb_(p.clientCode)+'</span>'}<span class="code">${esc(p.clientCode)}</span>${propEnded(p)?' <span class="tag ended">Ended</span>':''}</td>
           <td>${esc(p.address)||'<span class="muted">—</span>'}</td>
           <td><span class="tag portfolio">${esc(p.portfolio)} ${esc(p.portfolioLabel)}</span></td>
           <td>${esc(p.assignedAgent)||'<span class="muted">Unassigned</span>'}</td>
           <td>${p.currentTenancyCode?('<span class="tcode">'+esc(p.currentTenancyCode)+'</span>'):'<span class="muted">—</span>'}</td>
         </tr>`).join('')||'<tr><td colspan="5"><span class="muted">No property matches. Choose All or clear the filter.</span></td></tr>'}</tbody>
     </table></div>`;
+  if(!cand) pbThumbs_();
   const flt = document.getElementById('flt');
   flt.addEventListener('input', ()=>showList(flt.value));
   if(filter){ flt.focus(); flt.setSelectionRange(flt.value.length,flt.value.length); }
@@ -1324,7 +1336,7 @@ async function ppxLoad_(){
   try{ d=await api('getPropertyPage'); }catch(e){ d=null; }
   if(n!==PPX_SEQ) return;
   if(d&&d.success&&Array.isArray(d.handymen)&&Array.isArray(d.points)&&Array.isArray(d.staff)){ PPX=d; PPX_FAIL=false; } else if(!PPX) PPX_FAIL=true;
-  ppxFill_(); pbTodayAgain_(); pbRepairsAgain_();
+  ppxFill_(); pbTodayAgain_(); pbRepairsAgain_(); pbLeadWho_();
 }
 /* 24.12.2026 Advertising photos. They come from the office only backend action, never from this public site's files.
    An older backend, or a failed read, simply leaves the page as it was without photos. */
@@ -2351,6 +2363,7 @@ function leadCard(r){
     ${l.label&&l.summary?`<div class="ua-issue" style="margin-top:10px">${esc(l.summary)}</div>`:''}
     ${leadHist(l)}
     <div class="ua-foot">Logged ${fmtD(l.dateLogged)}${l.loggedBy?' by '+esc(l.loggedBy):''}${notes?' · '+esc(notes):''}</div>
+    ${s.closed?'':`<div class="ld-has"><small>Who has this</small><span class="ld-own" data-id="${id}">${pbLeadPick_(l)}</span></div>`}
     <div class="lead-btns">${leadButtons(l,s)}</div>${panel}</div>`;
 }
 /* The colour of a lead card: red only when there is something to do now. */
@@ -2949,7 +2962,7 @@ function tdLeaseGaps_(from,to){
 function tdItems_(){
   const tn=pbTodayN_(), out=[], days=v=>{ const y=pbYmd(v); return y?pbDayNum(y)-tn:null; };
   const late=n=>'<b>'+(n===1?'1 day late':n+' days late')+'</b>', inD=n=>n===0?'today':n===1?'tomorrow':'in '+n+' days';
-  const add=o=>{ o.own=tdOwner_(/^(UA|JOB|INS|REN):[A-Za-z0-9][A-Za-z0-9_.\/\-]{0,70}$/.test(o.key)?o.key:'',o.by); out.push(o); };
+  const add=o=>{ o.own=tdOwner_(/^(UA|JOB|INS|REN|LEAD):[A-Za-z0-9][A-Za-z0-9_.\/\-]{0,70}$/.test(o.key)?o.key:'',o.by); out.push(o); };
   UA.filter(ppxOpen_).forEach(a=>{ const g=pbUaAge_(a);
     add({key:'UA:'+a.actionId,kind:'Urgent',code:a.clientCode,t:a.issue||'Urgent action',lvl:g>=7?'r':g>=3?'a':'g',grp:'do',n:-g-1000,by:a.flaggedBy,
       s:[a.whoToCall?'Call '+esc(a.whoToCall)+(a.contactName?', '+esc(a.contactName):''):'',g?'<b>open '+g+(g===1?' day':' days')+'</b>':'new today'],go:"tdUa_('"+escJs(a.actionId)+"')",done:'Done'}); });
@@ -2974,10 +2987,14 @@ function tdItems_(){
 }
 function tdLead_(id){ LEAD_OPEN_ID=null; showLeads(); setTimeout(()=>{ const e=document.getElementById('lead-'+id); if(e) e.scrollIntoView({block:'center'}); },400); }
 function tdUa_(id){ UA_CHIP='all'; showUrgent(); setTimeout(()=>{ const e=document.getElementById('ua-'+id)||Array.from(main.querySelectorAll('.ua-card')).find(c=>c.innerHTML.indexOf(id)>-1); if(e) e.scrollIntoView({block:'center'}); },50); }
+/* 25.12.2026 Who has this lead: the person who logged it, until it is handed to someone by name. */
+function pbLeadPick_(l){ const key='LEAD:'+l.leadId, ok=/^LEAD:[A-Za-z0-9][A-Za-z0-9_.\/\-]{0,70}$/.test(key);
+  return tdPick_({key,code:l.clientCode,start:!ok,own:tdOwner_(ok?key:'',l.loggedBy)}); }
+function pbLeadWho_(){ if(!Array.isArray(LEADS)) return; main.querySelectorAll('.ld-own').forEach(e=>{ const l=LEADS.find(x=>x.leadId===e.dataset.id); if(l) e.innerHTML=pbLeadPick_(l); }); }
 function tdPick_(x){
-  if(x.kind==='Lead'||x.start) return x.own.n?'<span class="tag">'+esc(x.own.n)+'</span>':'';
+  if(x.start) return x.own.n?'<span class="tag">'+esc(x.own.n)+'</span>':'';
   if(!PPX) return x.own.n?'<span class="tag">'+esc(x.own.n)+'</span>':'';
-  const list=ppxPeople_().filter(p=>p.newWork!=='no'||p.key===x.own.k), left=x.own.k&&!list.some(p=>p.key===x.own.k);
+  const list=(x.key.indexOf('LEAD:')===0?PPX.staff:ppxPeople_()).filter(p=>p.newWork!=='no'||p.key===x.own.k), left=x.own.k&&!list.some(p=>p.key===x.own.k);
   return `<select class="td-who" aria-label="Who has this" data-key="${esc(x.key)}" data-code="${esc(x.code||'')}" onchange="tdGive_(this)">`+
     `<option value="none"${x.own.k?'':' selected'}>${!x.own.k&&x.own.n?esc(x.own.n):'Nobody yet'}</option>`+(left?`<option value="${esc(x.own.k)}" selected disabled>${esc(x.own.n)}</option>`:'')+
     list.map(p=>`<option value="${esc(p.key)}"${p.key===x.own.k?' selected':''}>${esc(p.name)}</option>`).join('')+'</select>';
@@ -2986,7 +3003,7 @@ async function tdGive_(sel){
   const key=sel.dataset.key, code=pbJobCode_(sel.dataset.code), who=sel.value, nm=who==='none'?'':(ppxPeople_().find(x=>x.key===who)||{}).name;
   sel.disabled=true; PPX_SEQ++; pbSay_('Saving\u2026','busy');
   const res=await pbSaveCheck_({action:'setPointOwner',pointKey:key,clientCode:code,who},{get:'getPropertyPage',params:{code},list:'points',test:l=>l.find(p=>p.pointKey===key&&p.who===who&&(p.whoName||'')===nm)});
-  if(pbSaveOk_(res,'Nothing was changed.',false,{ok:who==='none'?'Saved. Nobody has this one now.':'Saved. '+nm+' has this one now.'})&&res.row&&PPX){ PPX.points=PPX.points.filter(p=>p.pointKey!==key).concat(res.row); pbTodayAgain_(); pbRepairsAgain_(); }
+  if(pbSaveOk_(res,'Nothing was changed.',false,{ok:who==='none'?'Saved. Nobody has this one now.':'Saved. '+nm+' has this one now.'})&&res.row&&PPX){ PPX.points=PPX.points.filter(p=>p.pointKey!==key).concat(res.row); pbTodayAgain_(); pbRepairsAgain_(); pbLeadWho_(); }
   else await ppxLoad_();
 }
 function tdRow_(x){
