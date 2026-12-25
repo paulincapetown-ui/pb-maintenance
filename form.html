@@ -307,8 +307,10 @@ function pbRkWrap_(of){
   function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
   function json(o){ return new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}}); }
   async function ask(sid){ var ticket=pbRkTicket_();
-    try{ await of(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'readKey',session:sid,ticket:ticket})}); }catch(e){ return null; }
-    for(var i=0;i<12;i++){ await wait(i?600:250);
+    /* 25.12.2026 (first opening): collect while the request is still running, not after it. Saves about 2 seconds. */
+    var sent=0, late=0, t0=Date.now();
+    of(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'readKey',session:sid,ticket:ticket})}).then(function(){ sent=1; },function(){ sent=-1; });
+    for(var i=0; sent>=0 && late<12 && Date.now()-t0<60000; i++){ await wait(i?(late>2?600:200):500); if(sent>0) late++;
       try{ var r=await of(GAS_URL+'?action=collect&ticket='+ticket,{redirect:'follow'}); var j=await r.json();
         if(j && j.authRequired) return {auth:true};
         if(j && j.success && /^[0-9a-f]{64}$/.test(j.rk||'')) return {k:j.rk, secs:Number(j.rkSecs)||900};
@@ -760,6 +762,6 @@ function toggleExtra(id, btn) {
   btn.textContent = visible ? '+ Add more contacts' : '− Hide extra contacts';
 }
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Log a job · build 25.12.2026a</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Log a job · build 25.12.2026b</div>
 </body>
 </html>

@@ -425,7 +425,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026e · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026f · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -449,8 +449,10 @@ function pbRkWrap_(of){
   function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
   function json(o){ return new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}}); }
   async function ask(sid){ var ticket=pbRkTicket_();
-    try{ await of(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'readKey',session:sid,ticket:ticket})}); }catch(e){ return null; }
-    for(var i=0;i<12;i++){ await wait(i?600:250);
+    /* 25.12.2026 (first opening): collect while the request is still running, not after it. Saves about 2 seconds. */
+    var sent=0, late=0, t0=Date.now();
+    of(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'readKey',session:sid,ticket:ticket})}).then(function(){ sent=1; },function(){ sent=-1; });
+    for(var i=0; sent>=0 && late<12 && Date.now()-t0<60000; i++){ await wait(i?(late>2?600:200):500); if(sent>0) late++;
       try{ var r=await of(GAS_URL+'?action=collect&ticket='+ticket,{redirect:'follow'}); var j=await r.json();
         if(j && j.authRequired) return {auth:true};
         if(j && j.success && /^[0-9a-f]{64}$/.test(j.rk||'')) return {k:j.rk, secs:Number(j.rkSecs)||900};
@@ -948,6 +950,28 @@ document.addEventListener('pointerover',e=>{
   clearTimeout(PB_AHEAD_T); if(m) PB_AHEAD_T=setTimeout(()=>pbAheadGo_(m[1]),160);
 });
 
+/* 25.12.2026 (first opening): the ten lists asked for together. Google answers them side by side, so this takes about
+   as long as the slowest one, where the single call reads the sheets one after another. All ten or nothing: if any
+   list is missing this gives null and init uses the single call, so the screen is never drawn from part of the data. */
+const PB_LISTS={urgentActions:'getUrgentActions',replies:'getActionReplies',properties:'getProperties',landlords:'getLandlords',tenants:'getTenants',
+  tenancies:'getTenancies',jobs:'getJobs',renewals:'getRenewals',inspections:'getInspections',activeListings:'getActiveListings'};
+async function pbAskLists_(){
+  try{
+    const b={success:true};
+    await Promise.all(Object.keys(PB_LISTS).map(async k=>{ const r=await api(PB_LISTS[k]); if(!r||!Array.isArray(r[k])) throw new Error('no '+k); b[k]=r[k]; }));
+    return b;
+  }catch(e){ return null; }
+}
+/* One stalled list must not hold up the screen: if the ten are not in after 8 seconds the single call goes out as well and
+   the first full answer is used. Candidate logins only ever use the single call, which holds what they may see. */
+async function pbFirstLists_(){
+  if(isCandidate()) return api('getBootstrap');
+  const full=b=>!!(b && b.success && b.urgentActions), ten=pbAskLists_();
+  const early=await Promise.race([ten, new Promise(r=>setTimeout(()=>r('late'),8000))]);
+  if(early!=='late') return early || api('getBootstrap');
+  const single=api('getBootstrap').catch(()=>null);
+  return Promise.race([ten.then(b=>b||single), single.then(b=>full(b)?b:ten)]);
+}
 async function init(){
   if(session){ document.getElementById('userName').textContent = session.displayName || session.email;
     document.getElementById('userAv').textContent = (session.displayName||session.email).slice(0,2).toUpperCase(); }
@@ -964,7 +988,7 @@ async function init(){
   // 10-request load — audit item 4 (07.07.2026). Falls back to the legacy
   // two-stage load if the backend can't answer it (blip or old deploy).
   try{
-    const b = await api('getBootstrap');
+    const b = await pbFirstLists_();
     if(b && b.success && b.urgentActions){
       pbUseLists_(b); PB_COPY_AT=at0; pbLeadsBoot_(); pbSeekersBoot_();
       updateBadge(); showUrgent(); pbCopySoon_();
