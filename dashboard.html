@@ -843,17 +843,27 @@ function pbTicket_(){ var a=new Uint8Array(24); crypto.getRandomValues(a); retur
 async function pbSignIn_(body, oldUrl){
   var ticket=pbTicket_(), dev=''; try{ dev=localStorage.getItem('pb_device')||''; }catch(e){}
   body.ticket=ticket; if(dev) body.device=dev;
-  await fetch(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(body)});
-  var data=null;
-  for(var i=0;i<14 && !data;i++){
-    await new Promise(function(r){ setTimeout(r, i?700:300); });
-    var res=await fetch(GAS_URL+'?action=collect&ticket='+ticket,{redirect:'follow',pbQuiet:true});
-    var j=await res.json();
+  /* 25.12.2026 (faster sign in): collect while the sign in is still running, not after it. One collect at a time, as the
+     server deletes the answer when it hands it over. A collect that fails is tried again; three in a row after the post has finished is an error. */
+  var data=null, sent=0, late=0, bad=0, lost=0, why=null, t0=Date.now();
+  fetch(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(body)}).then(function(){ sent=1; },function(e){ sent=-1; why=e; });
+  for(var i=0; !data && late<14 && Date.now()-t0<60000; i++){
+    await new Promise(function(r){ setTimeout(r, i?(late>2||bad?700:250):600); });
+    if(sent<0) throw why;
+    if(sent>0) late++;
+    var j=null;
+    try{ var res=await fetch(GAS_URL+'?action=collect&ticket='+ticket,{redirect:'follow',pbQuiet:true}); j=await res.json(); bad=lost=0; }
+    catch(e){ bad++; if(sent>0 && ++lost>2) throw e; continue; }
     if(j && j.authRequired){ var r2=await fetch(oldUrl,{redirect:'follow',pbQuiet:true}); data=await r2.json(); break; }   // an older backend after a rollback: the old route, so nobody is locked out
     if(j && !j.pending) data=j;
   }
   if(!data) data={success:false,noAnswer:true,error:'The sign in service did not answer. Please try again.'};
   try{ if(data.success && data.device) localStorage.setItem('pb_device',data.device); }catch(e){}
+  /* The read key comes with the answer. Kept in the same form as the PB-RK block keeps it, tied to this session.
+     No key in the answer (older backend): any old one is left to lapse and the page asks for a key as before. */
+  try{ if(data.success && data.session && /^[0-9a-f]{64}$/.test(data.rk||'')){
+    localStorage.setItem('pb_rk',JSON.stringify({t:String(data.session).slice(-12),k:data.rk,exp:Date.now()+Math.max(60,(Number(data.rkSecs)||900)-60)*1000}));
+    sessionStorage.removeItem('pb_rk_old'); } }catch(e){}
   return data;
 }
 async function loginWithPassword() {
@@ -1611,6 +1621,6 @@ document.addEventListener('visibilitychange', function() {
   }
 });
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 25.12.2026b</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 25.12.2026g</div>
 </body>
 </html>

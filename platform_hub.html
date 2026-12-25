@@ -425,7 +425,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026f · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026g · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -962,14 +962,12 @@ async function pbAskLists_(){
     return b;
   }catch(e){ return null; }
 }
-/* One stalled list must not hold up the screen: if the ten are not in after 8 seconds the single call goes out as well and
-   the first full answer is used. Candidate logins only ever use the single call, which holds what they may see. */
+/* 25.12.2026 (faster sign in): the single call goes out at the same moment as the ten lists and the first full answer is
+   used. The single call wins when Google still has a ready copy (45 seconds), the ten lists win when it has not. It also
+   covers a stalled list. Candidate logins only ever use the single call, which holds what they may see. */
 async function pbFirstLists_(){
   if(isCandidate()) return api('getBootstrap');
-  const full=b=>!!(b && b.success && b.urgentActions), ten=pbAskLists_();
-  const early=await Promise.race([ten, new Promise(r=>setTimeout(()=>r('late'),8000))]);
-  if(early!=='late') return early || api('getBootstrap');
-  const single=api('getBootstrap').catch(()=>null);
+  const full=b=>!!(b && b.success && b.urgentActions), ten=pbAskLists_(), single=api('getBootstrap').catch(()=>null);
   return Promise.race([ten.then(b=>b||single), single.then(b=>full(b)?b:ten)]);
 }
 async function init(){
