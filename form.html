@@ -424,7 +424,7 @@ async function pbSignOut_(sid){
   try{ if(String(u).indexOf('script.google.com/macros')>-1 && !(o&&(o.mode==='no-cors'||o.pbQuiet))){
     pr.then(function(r){ try{ r.clone().json().then(function(j){ if(j&&j.authRequired) pbAuthExpired_(); }).catch(function(){}); }catch(e){} }).catch(function(){}); } }catch(e){}
   return pr; }; })();
-function pbAuthExpired_(){ var had=false; try{ had=!!localStorage.getItem('pb_session'); localStorage.removeItem('pb_session'); }catch(e){} if(window.__pbAuthGone) return; window.__pbAuthGone=true; if(had){ location.reload(); } }
+function pbAuthExpired_(){ var had=false; try{ had=!!localStorage.getItem('pb_session'); localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy'); }catch(e){} if(window.__pbAuthGone) return; window.__pbAuthGone=true; if(had){ location.reload(); } }
 /* PB-SAVE-CHECK-START (28.11.2026, audit A1): a save is confirmed by reading the record back with a GET.
    The reply to a send is still never read. The same block sits in dashboard.html, form.html, reviews.html
    and platform_hub.html: change all four together. */
@@ -528,7 +528,7 @@ function getSession() {
     const s = localStorage.getItem('pb_session');
     if (!s) return null;
     const p = JSON.parse(s);
-    if (Date.now() > p.expiry || !p.sid) { localStorage.removeItem('pb_session'); return null; }
+    if (Date.now() > p.expiry || !p.sid) { localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy'); return null; }
     return p;
   } catch(e) { return null; }
 }
@@ -546,7 +546,7 @@ function saveSession(email, displayName, role, sid) {
 }
 async function doLogout() {
   try{ await pbSignOut_(GAS_TOKEN || pbSid_()); }catch(e){}   // N12: waits for the answer
-  localStorage.removeItem('pb_session');
+  localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy');
   try{ sessionStorage.removeItem('pb_rk'); sessionStorage.removeItem('pb_rk_old'); localStorage.removeItem('pb_rk'); }catch(e){}
   location.reload();
 }
@@ -760,6 +760,6 @@ function toggleExtra(id, btn) {
   btn.textContent = visible ? '+ Add more contacts' : '− Hide extra contacts';
 }
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Log a job · build 24.12.2026a</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Log a job · build 25.12.2026a</div>
 </body>
 </html>

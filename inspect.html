@@ -658,7 +658,7 @@ function pbRole_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'n
   try{ if(String(u).indexOf('script.google.com/macros')>-1 && !(o&&o.mode==='no-cors')){
     pr.then(function(r){ try{ r.clone().json().then(function(j){ if(j&&j.authRequired) pbAuthExpired_(); }).catch(function(){}); }catch(e){} }).catch(function(){}); } }catch(e){}
   return pr; }; })();
-function pbAuthExpired_(){ var had=false; try{ had=!!localStorage.getItem('pb_session'); localStorage.removeItem('pb_session'); }catch(e){} if(window.__pbAuthGone) return; window.__pbAuthGone=true; if(had){ pbSignInBanner_('Your platform sign-in has ended. Sign in again to load property details. Work on this phone is kept.'); } }
+function pbAuthExpired_(){ var had=false; try{ had=!!localStorage.getItem('pb_session'); localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy'); }catch(e){} if(window.__pbAuthGone) return; window.__pbAuthGone=true; if(had){ pbSignInBanner_('Your platform sign-in has ended. Sign in again to load property details. Work on this phone is kept.'); } }
 function pbSignInBanner_(msg){
   try{ if(document.getElementById('pb-signin')) return;
     var d=document.createElement('div'); d.id='pb-signin';

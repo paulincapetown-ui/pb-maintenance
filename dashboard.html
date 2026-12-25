@@ -303,7 +303,7 @@
   </div>
   <div class="stat-card" id="card-overdue" onclick="setStatusFilter('Overdue')" title="Show overdue jobs">
     <div class="stat-icon overdue"></div>
-    <div><div class="stat-label">Overdue</div><div class="stat-value" id="stat-overdue">—</div></div>
+    <div><div class="stat-label">Overdue</div><div class="stat-value" id="stat-overdue">—</div><div id="stat-nodate" style="font-size:11.5px;color:#4b5468;text-decoration:underline;cursor:pointer" onclick="event.stopPropagation();setStatusFilter('NoDate')"></div></div>
   </div>
   <div class="stat-card" id="card-complete" onclick="setStatusFilter('Complete')" title="Show completed jobs">
     <div class="stat-icon complete"></div>
@@ -321,6 +321,7 @@
     <option value="Awaiting Parts">Awaiting Parts</option>
     <option value="Complete">Complete</option>
     <option value="Overdue">Overdue</option>
+    <option value="NoDate">No completion date</option>
   </select>
   <select id="filter-property" onchange="applyFilters()">
     <option value="">All Properties</option>
@@ -704,7 +705,7 @@ function pbSaveMsgA8_(res, kept, words){
 var jobsLoadedOnce=false, pbSubText_=null;
 function pbSignInAgain_(){
   var had=false;
-  try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); had=!!s; if(s&&s.email) window.__pbPrevUser=String(s.email).toLowerCase(); localStorage.removeItem('pb_session'); }catch(e){}
+  try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); had=!!s; if(s&&s.email) window.__pbPrevUser=String(s.email).toLowerCase(); localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy'); }catch(e){}
   var ov=document.getElementById('login-overlay'); if(!ov) return;
   if(getComputedStyle(ov).display!=='none') return;
   resetLogin();
@@ -728,7 +729,7 @@ function getSession() {
     const s = localStorage.getItem('pb_session');
     if (!s) return null;
     const p = JSON.parse(s);
-    if (Date.now() > p.expiry || !p.sid) { localStorage.removeItem('pb_session'); return null; }
+    if (Date.now() > p.expiry || !p.sid) { localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy'); return null; }
     return p;
   } catch(e) { return null; }
 }
@@ -746,7 +747,7 @@ function saveSession(email, displayName, role, sid) {
 }
 async function doLogout() {
   try{ await pbSignOut_(GAS_TOKEN || pbSid_()); }catch(e){}   // N12: waits for the answer
-  localStorage.removeItem('pb_session');
+  localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy');
   try{ sessionStorage.removeItem('pb_rk'); sessionStorage.removeItem('pb_rk_old'); localStorage.removeItem('pb_rk'); }catch(e){}
   location.reload();
 }
@@ -975,6 +976,8 @@ function isOverdue(j){
   const today = new Date(); today.setHours(0,0,0,0);
   return d < today;
 }
+/* Release 1: a repair with no completion date can never show as overdue, so say how many there are. */
+function pbNoDate_(j){ return j.status!=='Complete' && (!j.estCompletionDate || isNaN(new Date(j.estCompletionDate))); }
 function statusBadge(j){
   const over = isOverdue(j);
   const cls = {Logged:'badge-logged','In Progress':'badge-progress','Awaiting Parts':'badge-parts',Complete:'badge-complete'}[j.status]||'badge-logged';
@@ -1027,6 +1030,7 @@ function updateStats(){
   document.getElementById('stat-total').textContent    = allJobs.length;
   document.getElementById('stat-progress').textContent = allJobs.filter(j=>j.status==='In Progress').length;
   document.getElementById('stat-overdue').textContent  = allJobs.filter(j=>isOverdue(j)).length;
+  const nd=allJobs.filter(pbNoDate_).length; document.getElementById('stat-nodate').textContent = nd ? nd+' with no date set' : '';
   document.getElementById('stat-complete').textContent = allJobs.filter(j=>j.status==='Complete').length;
 }
 
@@ -1043,7 +1047,8 @@ function applyFilters(){
   const prop   = document.getElementById('filter-property').value;
   filteredJobs = allJobs.filter(j=>{
     if(status==='Overdue' && !isOverdue(j)) return false;
-    if(status && status!=='Overdue' && j.status!==status) return false;
+    if(status==='NoDate' && !pbNoDate_(j)) return false;
+    if(status && status!=='Overdue' && status!=='NoDate' && j.status!==status) return false;
     if(prop && j.property!==prop) return false;
     if(q){ const hay=[j.id,j.property,j.clientCode,j.issueDescription,j.contractorName,j.tenantName,j.landlordName,j.status,j.notes].join(' ').toLowerCase(); if(!hay.includes(q)) return false; }
     return true;
@@ -1106,7 +1111,7 @@ function renderTable(){
 }
 
 // Cards (look release c, 05.12.2026): same jobs, same order and same filters as the table.
-const PB_JOB_CHIPS = [['','All'],['Overdue','Overdue'],['Logged','Logged'],['Awaiting Parts','Awaiting parts'],['In Progress','In progress'],['Complete','Complete']];
+const PB_JOB_CHIPS = [['','All'],['Overdue','Overdue'],['NoDate','No date'],['Logged','Logged'],['Awaiting Parts','Awaiting parts'],['In Progress','In progress'],['Complete','Complete']];
 function pbJobTone_(j){ if(isOverdue(j)) return 'r'; return {Logged:'a','Awaiting Parts':'a','In Progress':'g',Complete:'x'}[j.status]||'a'; }
 function pbJobsView_(v){
   v = v==='table' ? 'table' : 'cards';
@@ -1122,7 +1127,7 @@ function pbCardSend_(jobId, kind){
 }
 function renderCards(list){
   const status = document.getElementById('filter-status').value;
-  const n = v => v==='' ? allJobs.length : v==='Overdue' ? allJobs.filter(isOverdue).length : allJobs.filter(j=>j.status===v).length;
+  const n = v => v==='' ? allJobs.length : v==='Overdue' ? allJobs.filter(isOverdue).length : v==='NoDate' ? allJobs.filter(pbNoDate_).length : allJobs.filter(j=>j.status===v).length;
   const tone = {'Overdue':'r','Logged':'a','Awaiting Parts':'a','In Progress':'g','Complete':'x'};
   const view = document.body.classList.contains('jv-cards') ? 'cards' : 'table';
   document.getElementById('jobs-chips').innerHTML = PB_JOB_CHIPS.map(([v,l])=>
@@ -1604,6 +1609,6 @@ document.addEventListener('visibilitychange', function() {
   }
 });
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 20.12.2026a</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 25.12.2026a</div>
 </body>
 </html>

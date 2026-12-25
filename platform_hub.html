@@ -155,6 +155,11 @@
   .brand .sub{color:#c4c8e4}
   .searchwrap input{border-radius:999px;padding-left:40px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
   .searchwrap .ico{left:16px}
+  .res-h{padding:8px 13px 4px;font-size:11px;font-weight:700;color:var(--muted);background:#f6f8fb}
+  .res-none{padding:14px 13px;font-size:13px;color:#374151}
+  #pb-fresh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:none;background:#182048;color:#fff;font-size:12.5px;padding:8px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(24,32,72,.25);max-width:92vw;text-align:center}
+  #pb-fresh a{color:#fff;text-decoration:underline;cursor:pointer;font-weight:700}
+  .plinks a{color:var(--blue);cursor:pointer;margin-right:8px;white-space:nowrap}
   .results{top:48px;border-radius:14px;box-shadow:0 14px 34px rgba(24,32,72,.22)}
   .user .avatar{background:var(--indigo);box-shadow:0 0 0 2px var(--gold)}
   .signout{border-radius:999px}
@@ -393,7 +398,7 @@
     <div><div class="name">Property Bureau Platform</div><div class="sub">Internal operations hub</div></div></div>
   <div class="searchwrap">
     <span class="ico">⌕</span>
-    <input id="search" type="text" autocomplete="off" placeholder="Search a file code or name —  L002, F038, C051, Daniels…">
+    <input id="search" type="text" autocomplete="off" placeholder="Search a file code, street, person or repair">
     <div class="results" id="results"></div>
   </div>
   <div class="user"><span id="userName">—</span><div class="avatar" id="userAv">PB</div><button class="signout" id="signout-btn" onclick="doLogout()">Sign out</button></div>
@@ -413,14 +418,14 @@
     <a class="nav-item" href="./inspect.html">Inspection App</a>
     <a class="nav-item" href="./reviews.html">Reviews</a>
     <div class="nav-group-label">People</div>
-    <a class="nav-item" onclick="showList()">Landlords</a>
-    <a class="nav-item" onclick="showList()">Tenants</a>
+    <a class="nav-item" id="nav-landlords" onclick="showLandlords()">Landlords</a>
+    <a class="nav-item" id="nav-tenants" onclick="showTenants()">Tenants</a>
     <a class="nav-item" id="nav-seek" onclick="showSeekers()">Tenants looking <span class="badge calm" id="seek-badge" style="display:none">0</span></a>
     <a class="nav-item" id="nav-staff" onclick="showStaffAccess()" style="display:none">Staff access</a>
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026d · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026e · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -561,7 +566,7 @@ async function pbSignOut_(sid){
   try{ if(String(u).indexOf('script.google.com/macros')>-1 && !(o&&(o.mode==='no-cors'||o.pbQuiet))){
     pr.then(function(r){ try{ r.clone().json().then(function(j){ if(j&&j.authRequired) pbAuthExpired_(); }).catch(function(){}); }catch(e){} }).catch(function(){}); } }catch(e){}
   return pr; }; })();
-function pbAuthExpired_(){ var had=false; try{ had=!!localStorage.getItem('pb_session'); localStorage.removeItem('pb_session'); }catch(e){} if(window.__pbAuthGone) return; window.__pbAuthGone=true; if(had){ location.href='./dashboard.html?next=platform_hub.html'; } }
+function pbAuthExpired_(){ var had=false; try{ had=!!localStorage.getItem('pb_session'); localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy'); }catch(e){} if(window.__pbAuthGone) return; window.__pbAuthGone=true; if(had){ location.href='./dashboard.html?next=platform_hub.html'; } }
 /* PB-SAVE-CHECK-START (28.11.2026, audit A1): a save is confirmed by reading the record back with a GET.
    The reply to a send is still never read. The same block sits in dashboard.html, form.html, reviews.html
    and platform_hub.html: change all four together. */
@@ -675,6 +680,7 @@ function pbSaveMsgA8_(res, kept, words){
 function checkSession(){
   try{ const s = JSON.parse(localStorage.getItem('pb_session') || 'null');
     if(s && s.email && s.sid && (!s.expiry || s.expiry > Date.now())) return s; }catch(e){}
+  try{ localStorage.removeItem('pb_hub_copy'); }catch(e){}
   return null;
 }
 const session = checkSession();
@@ -682,7 +688,7 @@ if(!session){ location.href = './dashboard.html?next=platform_hub.html'; }
 // 02.11.2026: Sign out on the Hub, same as Jobs. keepalive so the server call survives leaving the page.
 async function doLogout(){
   try{ await pbSignOut_(GAS_TOKEN || pbSid_()); }catch(e){}   // N12: waits for the answer
-  localStorage.removeItem('pb_session');
+  localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy');
   try{ sessionStorage.removeItem('pb_rk'); sessionStorage.removeItem('pb_rk_old'); localStorage.removeItem('pb_rk'); }catch(e){}
   location.href='./dashboard.html?next=platform_hub.html';
 }
@@ -728,7 +734,14 @@ const PB_SAVE_MAP={
 };
 const PB_SAVE_ENUM=['status','renewalStatus','inspectionStatus','listingStatus','role','active','assignedTo','assignedAgent'];
 const PB_SAVE_TEXT=['issue','whoToCall','contactName','flaggedBy'];
+let PB_SAVES=0, PB_SAVE_SEQ=0;
+/* Release 1: every save goes through here. The kept copy is dropped while a save is on its way and stored again after. */
 async function postApi(action, data, base){
+  PB_SAVES++; PB_SAVE_SEQ++; pbCopyDrop_();
+  try{ return await postApi0_(action, data, base); }
+  finally{ PB_SAVES--; PB_SAVE_SEQ++; pbCopySoon_(); }
+}
+async function postApi0_(action, data, base){
   const payload=Object.assign({action:action}, data), m=PB_SAVE_MAP[action];
   if(!m){ const r0=await pbSaveCheck_(payload, null); return (r0.state==='unknown')?{state:'unchecked'}:r0; }
   const idField=m[2], id=payload[idField]; let test;
@@ -822,27 +835,139 @@ function pbApplyRole_(){
   if(!isCandidate()) api('getStaffList').then(r=>{ STAFF=(r&&r.staff)||[]; }).catch(()=>{});
   if(isAdmin()){ const sn=document.getElementById('nav-staff'); if(sn) sn.style.display=''; }
   if(!isCandidate()) return;
-  ['nav-leads','nav-listings','nav-ren','nav-seek'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  ['nav-leads','nav-listings','nav-ren','nav-seek','nav-landlords','nav-tenants'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
   document.querySelectorAll('.nav-item[href="./reviews.html"]').forEach(el=>el.style.display='none');
 }
+
+/* PB-HUB-COPY, release 1, 25.12.2026. The last lists are kept in this browser so the Hub opens at once; the platform is
+   always read behind it. Office only. Leads and tenants looking are never kept. Tied to this sign in, removed at sign out,
+   when the sign in ends, and four hours after it was read. */
+const PB_COPY_KEY='pb_hub_copy', PB_COPY_MS=4*60*60*1000;
+let PB_COPY_AT=0, PB_COPY_T=null, PB_TOUCHED=null;
+function pbCopyDrop_(){ try{ localStorage.removeItem(PB_COPY_KEY); }catch(e){} }
+function pbCopyTag_(){ try{ const s=JSON.parse(localStorage.getItem('pb_session')||'null'); return s&&s.sid?String(s.sid).slice(-12):''; }catch(e){ return ''; } }
+function pbCopySave_(){
+  const tag=pbCopyTag_(), age=Date.now()-PB_COPY_AT;
+  if(!PB_COPY_AT||age>=PB_COPY_MS||!tag||!session||String(session.sid||'').slice(-12)!==tag||isCandidate()||PB_SAVES) return;
+  try{ localStorage.setItem(PB_COPY_KEY, JSON.stringify({v:1,tag:tag,at:PB_COPY_AT,UA:UA,REPLIES:REPLIES,PROPS:PROPS,LL:LL,TEN:TEN,TENCY:TENCY,JOBS:JOBS,REN:REN,INS:INS,AL:AL})); }
+  catch(e){ pbCopyDrop_(); }
+}
+function pbCopySoon_(){ clearTimeout(PB_COPY_T); PB_COPY_T=setTimeout(pbCopySave_,1500); }
+function pbCopyRead_(){
+  let c=null; try{ c=JSON.parse(localStorage.getItem(PB_COPY_KEY)||'null'); }catch(e){}
+  const age=c?Date.now()-c.at:-1;
+  if(!c||c.v!==1||!c.tag||c.tag!==pbCopyTag_()||!(age>=0&&age<PB_COPY_MS)||isCandidate()||!Array.isArray(c.PROPS)||!Array.isArray(c.UA)){ pbCopyDrop_(); return null; }
+  return c;
+}
+setInterval(()=>{ if(PB_COPY_AT&&Date.now()-PB_COPY_AT>=PB_COPY_MS) pbCopyDrop_(); },60000);
+function pbFreshNote_(html,ms){
+  let el=document.getElementById('pb-fresh');
+  if(!el){ el=document.createElement('div'); el.id='pb-fresh'; el.setAttribute('role','status'); document.body.appendChild(el); }
+  clearTimeout(el._t); el.innerHTML=html; el.style.display=html?'block':'none';
+  if(ms) el._t=setTimeout(()=>{ el.style.display='none'; },ms);
+}
+function pbNavIs_(id){ const n=document.getElementById(id); return !!(n&&n.classList.contains('active')); }
+/* True while someone is filling something in. New lists wait: swapping them under an open form would defeat the check that stops one person overwriting another. */
+main.addEventListener('input',e=>{ if(e.target.id!=='flt') PB_TOUCHED=e.target; });
+main.addEventListener('change',e=>{ if(e.target.id!=='flt') PB_TOUCHED=e.target; });
+function pbInForm_(){
+  if(main.querySelector('#al-save,#ed-save,#f-save,#i-save,#lf-save,#np-save,#r-save,#s-save,#sk-save,#u-save')) return true;
+  if(PB_TOUCHED&&main.contains(PB_TOUCHED)) return true;
+  const a=document.activeElement;
+  return !!(a&&a.id!=='flt'&&main.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+function pbUseLists_(b){
+  UA=b.urgentActions||[]; REPLIES=b.replies||[]; PROPS=b.properties||[];
+  LL={}; TEN={}; TENCY={};
+  (b.landlords||[]).forEach(x=>LL[x.landlordId]=x);
+  (b.tenants||[]).forEach(x=>TEN[x.tenantId]=x);
+  (b.tenancies||[]).forEach(x=>TENCY[x.tenancyCode]=x);
+  JOBS=b.jobs||[]; REN=b.renewals||[]; INS=b.inspections||[]; AL=b.activeListings||[];
+}
+/* Everything the open screen is drawn from, so it is redrawn only when something on it really changed. */
+function pbScreenSig_(){
+  const x=document.getElementById('ppx');
+  if(!x) return JSON.stringify([UA,REPLIES,PROPS,LL,TEN,TENCY,JOBS,REN,INS,AL]);
+  const code=x.dataset.code, r=resolve(code), p=r.prop||{};
+  return JSON.stringify([p,r.tcy,r.tcy&&TEN[r.tcy.tenantId],String(p.landlordIds||'').split(';').map(i=>LL[i.trim()]),
+    [UA,JOBS,REN,INS,AL].map(a=>ppxMine_(a,code)),REPLIES]);
+}
+function pbRedraw_(){
+  const y=window.scrollY, x=document.getElementById('ppx'), f=document.getElementById('flt'), q=f?f.value:'';
+  if(x) openProfile(x.dataset.code);
+  else if(pbNavIs_('nav-urgent')) showUrgent();
+  else if(pbNavIs_('nav-ren')) showRenewals();
+  else if(pbNavIs_('nav-insp')&&main.querySelector('.page-title')&&!main.querySelector('.back')) showInspections();
+  else if(pbNavIs_('nav-listings')) showListings();
+  else if(pbNavIs_('nav-landlords')) showLandlords(q);
+  else if(pbNavIs_('nav-tenants')) showTenants(q);
+  else if(pbNavIs_('nav-props')&&f) showList(q);
+  else return;
+  window.scrollTo(0,y);
+}
+const pbHhmm_=t=>pbHm(new Date(t).toString());
+/* Reads the platform behind the kept copy. An answer that crossed with a save is thrown away and read again. */
+async function pbFreshen_(){
+  for(let k=0;k<4;k++){
+    const seq=PB_SAVE_SEQ, at=Date.now();
+    const b=await api('getBootstrap');
+    if(!b||!b.success||!b.urgentActions) throw new Error('no lists');
+    while(PB_SAVES||pbInForm_()) await new Promise(r=>setTimeout(r,700));
+    if(seq!==PB_SAVE_SEQ) continue;
+    const was=pbScreenSig_(); pbUseLists_(b); PB_COPY_AT=at;
+    updateBadge(); if(was!==pbScreenSig_()) pbRedraw_();
+    pbCopySave_(); return;
+  }
+}
+function pbFreshenNow_(){
+  pbFreshNote_('Showing your copy from '+pbHhmm_(PB_COPY_AT)+'. Checking for changes.');
+  return pbFreshen_().then(()=>pbFreshNote_('Up to date',1800))
+    .catch(()=>pbFreshNote_('Could not check for changes. This is your copy from '+pbHhmm_(PB_COPY_AT)+'. <a onclick="pbFreshenNow_()">Try again</a>'));
+}
+/* Fetch ahead: resting the mouse on a property, or finding one in the search, starts its photo, papers, messages and lease. Held in memory only. */
+const PB_AHEAD=new Map(); let PB_AHEAD_N=0, PB_AHEAD_T=null;
+function pbTakeAhead_(action,code){
+  const k=action+'|'+code, e=PB_AHEAD.get(k); PB_AHEAD.delete(k);
+  return e&&Date.now()-e.at<300000 ? e.p.then(d=>d&&d.success?d:api(action,{code}),()=>api(action,{code})) : api(action,{code});
+}
+function pbAheadGo_(raw){
+  if(isCandidate()||PB_AHEAD_N>=3) return;
+  const m=resolve(raw); if(!m.prop||document.getElementById('ppx')&&document.getElementById('ppx').dataset.code===m.prop.clientCode) return;
+  const code=m.prop.clientCode, want=[['getPropertyPhotos',PPX_PICS],['getPropertyPapers',PPX_PAPERS],['getPropertyMessages',PPX_MSGS]];
+  if(m.tcy) want.push(['getPropertyLease',PPX_RENT]);
+  const jobs=want.filter(w=>{ const e=PB_AHEAD.get(w[0]+'|'+code); return !w[1][code]&&!(e&&Date.now()-e.at<300000); });
+  if(!jobs.length) return;
+  PB_AHEAD_N++;
+  Promise.all(jobs.map(w=>{ const p=pbQuietGet_(w[0],{code}), k=w[0]+'|'+code;
+    PB_AHEAD.set(k,{at:Date.now(),p:p}); if(PB_AHEAD.size>40) PB_AHEAD.delete(PB_AHEAD.keys().next().value);
+    return p.then(d=>{ if(!d||!d.success) PB_AHEAD.delete(k); },()=>{ PB_AHEAD.delete(k); }); })).then(()=>{ PB_AHEAD_N--; });
+}
+document.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse'||!e.target.closest) return;
+  const t=e.target.closest('[onclick]'), m=t&&/(?:openProfile|pick)\('([^'\\]+)'\)/.exec(t.getAttribute('onclick')||'');
+  clearTimeout(PB_AHEAD_T); if(m) PB_AHEAD_T=setTimeout(()=>pbAheadGo_(m[1]),160);
+});
 
 async function init(){
   if(session){ document.getElementById('userName').textContent = session.displayName || session.email;
     document.getElementById('userAv').textContent = (session.displayName||session.email).slice(0,2).toUpperCase(); }
   pbApplyRole_();
+  const kept=pbCopyRead_();
+  if(kept){
+    UA=kept.UA; REPLIES=kept.REPLIES||[]; PROPS=kept.PROPS; LL=kept.LL||{}; TEN=kept.TEN||{}; TENCY=kept.TENCY||{};
+    JOBS=kept.JOBS||[]; REN=kept.REN||[]; INS=kept.INS||[]; AL=kept.AL||[]; PB_COPY_AT=kept.at;
+    updateBadge(); showUrgent(); pbLeadsBoot_(); pbSeekersBoot_(); pbFreshenNow_();
+    return;
+  }
+  const at0=Date.now();
   // ONE aggregate call (getBootstrap, cached 45s server-side) replaces the old
   // 10-request load — audit item 4 (07.07.2026). Falls back to the legacy
   // two-stage load if the backend can't answer it (blip or old deploy).
   try{
     const b = await api('getBootstrap');
     if(b && b.success && b.urgentActions){
-      UA=b.urgentActions||[]; REPLIES=b.replies||[];
-      PROPS=b.properties||[];
-      (b.landlords||[]).forEach(x=>LL[x.landlordId]=x);
-      (b.tenants||[]).forEach(x=>TEN[x.tenantId]=x);
-      (b.tenancies||[]).forEach(x=>TENCY[x.tenancyCode]=x);
-      JOBS=b.jobs||[]; REN=b.renewals||[]; INS=b.inspections||[]; AL=b.activeListings||[]; pbLeadsBoot_(); pbSeekersBoot_();
-      updateBadge(); showUrgent();
+      pbUseLists_(b); PB_COPY_AT=at0; pbLeadsBoot_(); pbSeekersBoot_();
+      updateBadge(); showUrgent(); pbCopySoon_();
       return;
     }
   }catch(e){ /* fall through to the legacy load below */ }
@@ -906,14 +1031,14 @@ function pbJobsB_(){
   const isOver=j=>{ const y=pbYmd(j.estCompletionDate); return !!y && y<t; };
   const rest=open.filter(j=>!isOver(j));
   const wait=rest.filter(j=>/^(logged|awaiting parts)?$/i.test(String(j.status||'').trim())).length;
-  return {open:open.length, over:open.length-rest.length, wait:wait, ok:rest.length-wait};
+  return {open:open.length, over:open.length-rest.length, wait:wait, ok:rest.filter(j=>pbYmd(j.estCompletionDate)&&!/^(logged|awaiting parts)?$/i.test(String(j.status||'').trim())).length, none:open.filter(j=>!pbYmd(j.estCompletionDate)).length};
 }
 function pbRenB_(){
   const tn=pbTodayN_(); const open=REN.filter(r=>(r.status||'').toLowerCase()!=='done');
-  let r=0,a=0,g=0;
+  let r=0,a=0,g=0,s=0,n=0;
   open.forEach(x=>{ if(String(x.renewalStatus||'')==='Renewed'){ g++; return; }
-    const y=pbYmd(x.leaseEnd); if(!y) return; const d=pbDayNum(y)-tn; if(d<0) r++; else if(d<=30) a++; });
-  return {open:open.length, r:r, a:a, g:g};
+    const y=pbYmd(x.leaseEnd); if(!y){ n++; return; } const d=pbDayNum(y)-tn; if(d<0) r++; else if(d<=30) a++; else if(d<=90) s++; });
+  return {open:open.length, r:r, a:a, g:g, s:s, n:n};
 }
 function pbLeadB_(){
   if(!Array.isArray(LEADS)) return null; const t=pbSastNow();
@@ -930,9 +1055,9 @@ function pbTilesHtml_(on){
   let h=pbTile_('urgent',on,'Urgent actions',u.open,pbLt_('r',u.r,'over a week')+pbLt_('a',u.a,'waiting')+pbLt_('g',u.g,'new'),'showUrgent()');
   if(!cand){ const l=pbLeadB_();
     h+=pbTile_('leads',on,'Leads',l?l.open:'…',l?pbLt_('r',l.r,'for you now')+pbLt_('a',l.a,'waiting on the owner')+pbLt_('g',l.g,'our move')+pbLt_('x',l.q,'booked, parked or signed'):'','showLeads()'); }
-  h+=pbTile_('jobs',on,'Jobs open',j.open,pbLt_('r',j.over,'overdue')+pbLt_('a',j.wait,'waiting')+pbLt_('g',j.ok,'on track'),"location.href='./dashboard.html'");
+  h+=pbTile_('jobs',on,'Jobs open',j.open,pbLt_('r',j.over,'overdue')+pbLt_('a',j.wait,'waiting')+pbLt_('g',j.ok,'on track')+pbLt_('x',j.none,'with no date set'),"location.href='./dashboard.html'");
   if(!cand){ const r=pbRenB_();
-    h+=pbTile_('ren',on,'Renewals',r.open,pbLt_('r',r.r,'lease ended')+pbLt_('a',r.a,'end within 30 days')+pbLt_('g',r.g,'renewed'),'showRenewals()'); }
+    h+=pbTile_('ren',on,'Renewals',r.open,pbLt_('r',r.r,'lease ended')+pbLt_('a',r.a,'end within 30 days')+pbLt_('x',r.s,'end in 31 to 90 days')+pbLt_('x',r.n,'with no lease date')+pbLt_('g',r.g,'renewed'),'showRenewals()'); }
   return h;
 }
 function pbTiles_(on){ pbSideB_(); return '<div class="tiles" id="pb-tiles" data-on="'+on+'">'+pbTilesHtml_(on)+'</div>'; }
@@ -982,6 +1107,46 @@ function showList(filter){
   const flt = document.getElementById('flt');
   flt.addEventListener('input', ()=>showList(flt.value));
   if(filter){ flt.focus(); flt.setSelectionRange(flt.value.length,flt.value.length); }
+}
+
+/* Release 1: Landlords and Tenants have their own screens. Office only. */
+function pbHas_(q,parts){ const s=parts.join(' ').toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>s.includes(w)); }
+function pbPhoneHas_(q,x){ const d=q.replace(/\D/g,''); return d.length>=5&&/^[\d\s+()]+$/.test(q)&&[x.phone,x.phoneWork,x.phoneAlt].some(p=>String(p||'').replace(/\D/g,'').replace(/^27/,'0').includes(d.replace(/^27/,'0'))); }
+function pbLandlordProps_(){ const m={}; PROPS.forEach(p=>String(p.landlordIds||'').split(';').map(s=>s.trim()).filter(Boolean).forEach(i=>{ (m[i]=m[i]||[]).push(p); })); return m; }
+function pbReach_(x){ return [x.phone||x.phoneAlt||x.phoneWork,x.email].filter(Boolean).map(esc).join('<br>')||'<span class="muted">Not on file</span>'; }
+function pbPeopleScreen_(nav,title,sub,ph,filter,head,rows,again){
+  setNav(nav);
+  main.innerHTML=`<div class="page-title">${title}</div><div class="page-sub">${sub}</div>
+    <div class="toolbar" style="margin-top:14px"><input id="flt" type="text" placeholder="${ph}" value="${esc(filter)}"></div>
+    <div class="table-wrap"><table><thead><tr>${head.map(x=>'<th>'+x+'</th>').join('')}</tr></thead>
+    <tbody>${rows.join('')||`<tr><td colspan="${head.length}"><span class="muted">Nobody matches. Try a surname, a file code or a phone number.</span></td></tr>`}</tbody></table></div>`;
+  const f=document.getElementById('flt'); f.addEventListener('input',()=>again(f.value));
+  if(filter){ f.focus(); f.setSelectionRange(f.value.length,f.value.length); }
+}
+function showLandlords(filter){
+  if(isCandidate()) return showList(); filter=typeof filter==='string'?filter:'';
+  const by=pbLandlordProps_(), q=filter.trim();
+  const all=Object.values(LL).map(l=>({l:l,ps:(by[l.landlordId]||[]).filter(p=>!propEnded(p))}));
+  const cur=all.filter(x=>x.ps.length).length;
+  const rows=all.filter(x=>q?(pbHas_(q,[x.l.name,x.l.email,x.l.email2,x.l.email3].concat(x.ps.map(p=>p.clientCode+' '+p.address)))||pbPhoneHas_(q,x.l)):x.ps.length)
+    .sort((a,b)=>String(a.l.name||'').localeCompare(String(b.l.name||'')))
+    .map(x=>`<tr><td><b>${esc(x.l.name)||'<span class="muted">No name on file</span>'}</b></td>
+      <td class="plinks">${x.ps.map(p=>`<a onclick="openProfile('${escJs(p.clientCode)}')" title="${esc(p.address)}">${esc(p.clientCode)}</a>`).join('')||'<span class="muted">No current property</span>'}</td><td>${pbReach_(x.l)}</td></tr>`);
+  pbPeopleScreen_('nav-landlords','Landlords',cur+' landlords with a current property. Past landlords show when you search for them.','Filter by name, file code, address, phone or email',filter,['Landlord','Properties','Contact'],rows,showLandlords);
+}
+function pbTenantRows_(){
+  const byId={}; PROPS.forEach(p=>{ byId[p.propertyId]=p; });
+  return Object.values(TENCY).map(t=>{ const p=byId[t.propertyId]; return {t:t,p:p,x:TEN[t.tenantId],now:!!(p&&!propEnded(p)&&p.currentTenancyCode===t.tenancyCode)}; }).filter(r=>r.x);
+}
+function showTenants(filter){
+  if(isCandidate()) return showList(); filter=typeof filter==='string'?filter:'';
+  const q=filter.trim(), all=pbTenantRows_(), cur=all.filter(r=>r.now).length;
+  const rows=all.filter(r=>q?(pbHas_(q,[r.x.name,r.x.email,r.x.email2,r.x.email3,r.t.tenancyCode,r.p&&r.p.address])||pbPhoneHas_(q,r.x)):r.now)
+    .sort((a,b)=>(b.now-a.now)||String(a.x.name||'').localeCompare(String(b.x.name||'')))
+    .map(r=>{ const e=pbYmd(r.t.leaseEnd);
+      return `<tr${r.p?` class="clickable" onclick="openProfile('${escJs(r.p.clientCode)}')"`:''}><td><b>${esc(r.x.name)||'<span class="muted">No name on file</span>'}</b>${r.now?'':' <span class="tag ended">Past</span>'}</td>
+      <td>${r.p?'<span class="code">'+esc(r.p.clientCode)+'</span> '+esc(r.p.address):'<span class="muted">Not linked</span>'}</td><td>${e?pbDmy(e):'<span class="muted">Not on file</span>'}</td><td>${pbReach_(r.x)}</td></tr>`; });
+  pbPeopleScreen_('nav-tenants','Tenants',cur+' current tenancies. Past tenants show when you search for them.','Filter by name, file code, address, phone or email',filter,['Tenant','Property','Lease ends','Contact'],rows,showTenants);
 }
 
 function resolve(code){
@@ -1078,7 +1243,7 @@ let PPX_PICS={};
 async function ppxPhotos_(code){
   let l=PPX_PICS[code];
   if(!l){
-    let d=null; try{ d=await api('getPropertyPhotos',{code}); }catch(e){ d=null; }
+    let d=null; try{ d=await pbTakeAhead_('getPropertyPhotos',code); }catch(e){ d=null; }
     if(!d||!d.success||!Array.isArray(d.photos)) return;
     l=d.photos.filter(x=>typeof x==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(x));
     if(l.length){ const k=Object.keys(PPX_PICS); if(k.length>15) delete PPX_PICS[k[0]]; PPX_PICS[code]=l; }
@@ -1105,7 +1270,7 @@ function ppxMsg_(who,m,same){
 }
 async function ppxMsgs_(code,prop,tcy){
   if(!PPX_MSGS[code]){
-    let d=null; try{ d=await api('getPropertyMessages',{code}); }catch(e){ d=null; }
+    let d=null; try{ d=await pbTakeAhead_('getPropertyMessages',code); }catch(e){ d=null; }
     if(!d||!d.success||!d.messages||typeof d.messages!=='object') return;
     const k=Object.keys(PPX_MSGS); if(k.length>15) delete PPX_MSGS[k[0]];
     PPX_MSGS[code]=d;
@@ -1121,7 +1286,7 @@ function ppxRand_(n){ const p=Number(n).toFixed(2).split('.'); return 'R'+p[0].r
 async function ppxRent_(code,tcy){
   if(!tcy) return;
   if(!PPX_RENT[code]){
-    let d=null; try{ d=await api('getPropertyLease',{code}); }catch(e){ d=null; }
+    let d=null; try{ d=await pbTakeAhead_('getPropertyLease',code); }catch(e){ d=null; }
     if(!d||!d.success||!(d.rent>0)) return;
     const k=Object.keys(PPX_RENT); if(k.length>15) delete PPX_RENT[k[0]];
     PPX_RENT[code]=d;
@@ -1140,7 +1305,7 @@ function ppxPath_(p){ return PB_SP_MASTER+String(p).split('/').map(encodeURIComp
 function ppxDay_(d){ d=String(d||''); if(!/^\d{8}$/.test(d)||d.slice(0,4)==='0000') return ''; return (d.slice(6)!=='00'?d.slice(6)+'.':'')+(d.slice(4,6)!=='00'?d.slice(4,6)+'.':'')+d.slice(0,4); }
 async function ppxPapers_(code){
   if(!PPX_PAPERS[code]){
-    let d=null; try{ d=await api('getPropertyPapers',{code}); }catch(e){ d=null; }
+    let d=null; try{ d=await pbTakeAhead_('getPropertyPapers',code); }catch(e){ d=null; }
     if(!d||!d.success||!Array.isArray(d.papers)||!Array.isArray(d.albums)) return;
     const ok=x=>x&&typeof x==='object', k=Object.keys(PPX_PAPERS); if(k.length>15) delete PPX_PAPERS[k[0]];
     PPX_PAPERS[code]={papers:d.papers.filter(x=>ok(x)&&typeof x.p==='string'&&PPX_KINDS.some(y=>y[0]===x.k)),albums:d.albums.filter(x=>ok(x)&&typeof x.n==='string'&&typeof x.f==='string')};
@@ -1299,7 +1464,7 @@ function openProfile(code){
       <div class="pp-tags"><span class="tag agent">INSPECTION ONLY</span></div></div></div>
       <div class="grid"><div class="panel full"><h4>Tenant</h4><div class="ent"><div class="nm">${esc((t0&&t0.name)||'')||'<span class="muted">Name not on file</span>'}</div>
       <div class="ct">${esc(prop.tenantPhone||'')||'<span class="muted">No phone on file. Ask the office.</span>'}</div></div>
-      <div style="margin-top:12px"><a class="btn btn-primary btn-sm" style="text-decoration:none" href="./inspect.html?type=Routine&code=${encodeURIComponent(prop.clientCode||'')}&tenant=${encodeURIComponent((t0&&t0.name)||'')}">Start the inspection</a></div>
+      <div style="margin-top:12px"><a class="btn btn-primary btn-sm" style="text-decoration:none" href="./inspect.html?type=${pbInspNext_(prop.clientCode)}&code=${encodeURIComponent(prop.clientCode||'')}&tenant=${encodeURIComponent((t0&&t0.name)||'')}">Start the inspection</a></div>
       <div class="note">Your access to this property closes when you submit the report.</div></div></div>`;
     return;
   }
@@ -1991,8 +2156,8 @@ async function showLeads(){
   setNav('nav-leads');
   if(!Array.isArray(LEADS)){
     main.innerHTML='<div class="loading">Loading leads…</div>';
-    try{ await pbLoadLeads_(); if(!Array.isArray(LEADS)) throw new Error('no leads'); }
-    catch(e){ main.innerHTML='<div class="loading">Could not load leads just now. <a onclick="showLeads()" style="color:var(--blue);cursor:pointer;text-decoration:underline">Retry</a>.</div>'; return; }
+    try{ await pbLoadLeads_(); if(!Array.isArray(LEADS)) throw new Error('no leads'); if(!pbNavIs_('nav-leads')) return; }
+    catch(e){ if(!pbNavIs_('nav-leads')) return; main.innerHTML='<div class="loading">Could not load leads just now. <a onclick="showLeads()" style="color:var(--blue);cursor:pointer;text-decoration:underline">Retry</a>.</div>'; return; }
   }
   renderLeads();
 }
@@ -2331,7 +2496,7 @@ function pbSeekStatus_(s){
   const st=SEEK_STATUS.indexOf(s.status)>-1?s.status:'Looking', u=SEEK_UNTIL[s.seekerId];
   return (st==='Looking'&&u&&u.until&&u.until<pbSastNow().today)?'Expired':st;
 }
-function pbSeekMonth_(v){ const m=/^(\d{4})-(\d{2})$/.exec(String(v||'').trim()); if(!m) return esc(v);
+function pbSeekMonth_(v){ const m=/^(\d{4})-(\d{2})$/.exec(String(v||'').trim()); if(!m){ const y=pbYmd(v); return y?pbSeekMonth_(y.slice(0,7)):esc(v); }
   return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]+' '+m[1]; }
 /* Possible matches for one person, as the server worked them out: live To let listings and leases where the
    tenant is vacating, in or within 5 km of an area they named, at most 10% over budget. pbSeekSoon_: leases
@@ -2365,9 +2530,11 @@ function pbSeekBadge_(){
 async function showSeekers(){
   setNav('nav-seek');
   // Read fresh each time, so a listing added since shows up as a match.
-  if(!Array.isArray(SEEKERS)) main.innerHTML='<div class="loading">Loading tenants looking…</div>';
+  if(Array.isArray(SEEKERS)) renderSeekers(); else main.innerHTML='<div class="loading">Loading tenants looking…</div>';
+  const before=main.innerHTML;
   try{ await pbLoadSeekers_(); }
-  catch(e){ if(!Array.isArray(SEEKERS)){ main.innerHTML='<div class="loading">Could not load the list just now. <a onclick="showSeekers()" style="color:var(--blue);cursor:pointer;text-decoration:underline">Retry</a>.</div>'; return; } }
+  catch(e){ if(!Array.isArray(SEEKERS)&&pbNavIs_('nav-seek')){ main.innerHTML='<div class="loading">Could not load the list just now. <a onclick="showSeekers()" style="color:var(--blue);cursor:pointer;text-decoration:underline">Retry</a>.</div>'; return; } }
+  if(!pbNavIs_('nav-seek')||!pbSameScreen_(before)) return;
   renderSeekers();
 }
 function pbSeekBeds_(s){
@@ -2431,7 +2598,7 @@ function showSeekerForm(id, again){
       <div class="row"><div><label>Bedrooms, at least</label><select id="sk-bmin">${beds('bedsMin')}</select></div><div><label>Bedrooms, at most</label><select id="sk-bmax">${beds('bedsMax')}</select></div></div>
       <label>Must haves</label><input type="text" id="sk-must" maxlength="200" placeholder="For example: garden, pets allowed" value="${v('mustHave')}">
       <label>Would like</label><input type="text" id="sk-nice" maxlength="200" placeholder="For example: swimming pool" value="${v('niceToHave')}">
-      <label>Move in by (month)</label><input type="month" id="sk-move" value="${again||!/^\d{4}-\d{2}$/.test(String(e.moveIn||''))?'':esc(e.moveIn)}">
+      <label>Move in by (month)</label><input type="month" id="sk-move" value="${again?'':esc(/^\d{4}-\d{2}$/.test(String(e.moveIn||''))?e.moveIn:pbYmd(e.moveIn).slice(0,7))}">
       <div style="font-size:12px;color:var(--muted);margin:-4px 0 8px">They stay on the list until the end of this month. Leave it blank and they stay for 3 months from the date of the call.${again?' They called again: check the date and the month.':''}</div>
       <label>Notes</label><textarea id="sk-notes" maxlength="1000">${v('notes')}</textarea>
       <div class="err" id="sk-err"></div>
@@ -2463,7 +2630,7 @@ function pbSeekNote_(){
 }
 function showRenewals(){
   setNav('nav-ren');
-  const openR = REN.filter(r=>(r.status||'').toLowerCase()!=='done').sort((a,b)=>String(a.leaseEnd).localeCompare(String(b.leaseEnd)));
+  const openR = REN.filter(r=>(r.status||'').toLowerCase()!=='done').sort((a,b)=>(pbYmd(a.leaseEnd)||'9999').localeCompare(pbYmd(b.leaseEnd)||'9999'));
   const cards = openR.length ? '<div class="table-wrap"><table><thead><tr><th>Code</th><th>Tenant</th><th>Lease end</th><th>Rent</th><th>Status</th><th></th></tr></thead><tbody>'+
     openR.map(r=>`<tr><td><span class="code">${esc(r.clientCode)}</span></td><td>${esc(r.tenant)||'—'}</td><td>${fmtD(r.leaseEnd)}</td><td>${esc(r.rentCurrent)||'—'}${r.rentProposed?(' → '+esc(r.rentProposed)):''}</td><td>${esc(r.renewalStatus)||'—'}</td><td><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${encodeURIComponent(r.clientCode||'')}&tenant=${encodeURIComponent(r.tenant||'')}&rent=${encodeURIComponent(r.rentCurrent||'')}&newrent=${encodeURIComponent(r.rentProposed||'')}&rid=${encodeURIComponent(r.renewalId||'')}">Inspect</a> <button class="btn btn-ghost btn-sm" onclick="editRenewal('${escJs(r.renewalId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markRenewalDone('${escJs(r.renewalId)}')">Done</button></td></tr>`).join('')+'</tbody></table></div>'
     : '<div class="empty">No upcoming renewals logged yet. Add the leases coming up for renewal.</div>';
@@ -2496,14 +2663,27 @@ async function submitRenewal(editId){
 async function markRenewalDone(id){ await pbToggle_(REN.find(x=>x.renewalId===id), {status:'Done'}, 'updateRenewal', {renewalId:id,status:'Done'}, showRenewals); }
 
 // ── Inspections ──
+function pbInspType_(i){
+  const n=String((i&&i.notes)||'').toLowerCase();
+  if(/\b(ingoing|incoming)\b/.test(n)) return 'Ingoing';
+  if(/\boutgoing\b|terminat|cancel|vacat|\bnotice\b|\bsold\b|(can.?t|cannot|can not|not) be renewed/.test(n)) return 'Outgoing';
+  const due=pbYmd(i&&i.dueDate); if(!due) return 'Routine';
+  const code=pbJobCode_(i.clientCode), who=String(i.tenant||'').trim().toLowerCase(), dn=pbDayNum(due);
+  let ts=Object.values(TENCY).filter(t=>{ const p=PROPS.find(x=>x.propertyId===t.propertyId); return p&&pbJobCode_(p.clientCode)===code; });
+  const named=who?ts.filter(t=>String((TEN[t.tenantId]||{}).name||'').trim().toLowerCase()===who):[]; if(named.length) ts=named;
+  let best=8, type='Routine';
+  ts.forEach(t=>{ [['leaseEnd','Outgoing'],['leaseStart','Ingoing']].forEach(k=>{ const y=pbYmd(t[k[0]]); if(!y) return; const d=Math.abs(pbDayNum(y)-dn); if(d<best){ best=d; type=k[1]; } }); });
+  return type;
+}
+function pbInspNext_(code){ const c=pbJobCode_(code), l=INS.filter(i=>(i.status||'').toLowerCase()!=='done'&&pbJobCode_(i.clientCode)===c).sort((a,b)=>(pbYmd(a.dueDate)||'9999').localeCompare(pbYmd(b.dueDate)||'9999')); return l.length?pbInspType_(l[0]):'Routine'; }
 function showInspections(){
   setNav('nav-insp');
   const cand=isCandidate(), adm=isAdmin();
   const CANDS=STAFF.filter(x=>x.role==='candidate'&&x.active!==false);
   const nameOf=em=>{ const x=STAFF.find(y=>y.email===String(em||'').toLowerCase()); return x?x.displayName:String(em||''); };
-  const openI = INS.filter(i=>(i.status||'').toLowerCase()!=='done').sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));
+  const openI = INS.filter(i=>(i.status||'').toLowerCase()!=='done').sort((a,b)=>(pbYmd(a.dueDate)||'9999').localeCompare(pbYmd(b.dueDate)||'9999'));
   const btns=i=>{
-    const insp=`<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Routine&code=${encodeURIComponent(i.clientCode||'')}&tenant=${encodeURIComponent(i.tenant||'')}">Inspect</a>`;
+    const insp=`<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=${pbInspType_(i)}&code=${encodeURIComponent(i.clientCode||'')}&tenant=${encodeURIComponent(i.tenant||'')}">Inspect${pbInspType_(i)==='Routine'?'':', '+pbInspType_(i).toLowerCase()}</a>`;
     if(cand) return insp+` <button class="btn btn-ghost btn-sm" onclick="openProfile('${escJs(i.clientCode)}')">Details</button>`;
     let h=insp+` <button class="btn btn-ghost btn-sm" onclick="editInspection('${escJs(i.inspectionId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markInspectionDone('${escJs(i.inspectionId)}')">Done</button>`;
     if(CANDS.length) h+=(i.assignedTo && !i.accessClosedAt)
@@ -2616,16 +2796,37 @@ async function markListingDone(id){ await pbToggle_(AL.find(z=>z.listingId===id)
 
 // ── Search bar ──
 const search=document.getElementById('search'), results=document.getElementById('results');
-search.addEventListener('input', ()=>{
-  const q=search.value.trim().toLowerCase(); if(!q){results.classList.remove('show');return;}
-  const list=PROPS.filter(p=>(p.clientCode||'').toLowerCase().includes(q)||(p.address||'').toLowerCase().includes(q)||(p.currentTenancyCode||'').toLowerCase().includes(q)).slice(0,12);
-  if(!list.length){results.classList.remove('show');return;}
-  results.innerHTML=list.map(p=>`<div class="res-item" onclick="pick('${escJs(p.clientCode)}')"><span class="res-code">${esc(p.clientCode)}</span>
-    <span class="res-meta">${esc(p.address)}<div class="sub">${esc((LL[String(p.landlordIds||'').split(';')[0].trim()]||{}).name||'')} · ${esc(p.portfolioLabel)}</div></span></div>`).join('');
+/* Release 1: finds properties, people, repairs and contractors, and says so when nothing matches. People and repairs are office only. */
+let SEARCH_ONE=null;
+function pbSearch_(){
+  const q=search.value.trim(); SEARCH_ONE=null; if(!q){ results.classList.remove('show'); return; }
+  const office=!isCandidate(), out=[]; let html='';
+  const row=(call,code,top,sub)=>{ out.push(call); return `<div class="res-item" onclick="${call}"><span class="res-code">${esc(code)}</span><span class="res-meta">${esc(top)}<div class="sub">${esc(sub)}</div></span></div>`; };
+  const group=(name,l)=>{ if(l.length) html+=`<div class="res-h">${name}</div>`+l.join(''); };
+  const exact=x=>String(x.clientCode||'').toLowerCase()===q.toLowerCase()?0:1;
+  const props=PROPS.filter(p=>pbHas_(q,[p.clientCode,p.address,p.currentTenancyCode])).sort((x,y)=>exact(x)-exact(y)||propEnded(x)-propEnded(y));
+  group('Properties',props.slice(0,8).map(p=>row(`pick('${escJs(p.clientCode)}')`,p.clientCode,p.address,[(LL[String(p.landlordIds||'').split(';')[0].trim()]||{}).name,p.portfolioLabel,propEnded(p)?'Ended':''].filter(Boolean).join(' · '))));
+  if(office){
+    const hit=x=>pbHas_(q,[x.name,x.email,x.email2,x.email3])||pbPhoneHas_(q,x), by=pbLandlordProps_();
+    group('Tenants',pbTenantRows_().filter(r=>r.p&&hit(r.x)).sort((x,y)=>y.now-x.now).slice(0,6).map(r=>row(`pick('${escJs(r.p.clientCode)}')`,r.p.clientCode,r.x.name,(r.now?'Tenant':'Past tenant')+' · '+r.p.address)));
+    group('Landlords',Object.values(LL).filter(hit).slice(0,6).map(l=>{ const ps=(by[l.landlordId]||[]).filter(p=>!propEnded(p));
+      return ps.length===1?row(`pick('${escJs(ps[0].clientCode)}')`,ps[0].clientCode,l.name,'Landlord · '+ps[0].address)
+        :row(`pbPickWho_('${escJs(l.name)}')`,ps.length||'',l.name,ps.length?'Landlord · '+ps.length+' properties':'Past landlord'); }));
+    const done=j=>/complete/i.test(j.status||'')?1:0;
+    const jobs=JOBS.filter(j=>pbHas_(q,[j.issueDescription,j.contractorName,j.id])).sort((x,y)=>done(x)-done(y)||pbYmd(y.dateLogged).localeCompare(pbYmd(x.dateLogged)));
+    group('Repairs',jobs.slice(0,6).map(j=>{ const p=PROPS.find(x=>pbJobCode_(x.clientCode)===pbJobCode_(j.clientCode));
+      return row(p?`pick('${escJs(p.clientCode)}')`:"location.href='./dashboard.html'",p?p.clientCode:'',String(j.issueDescription||'Repair').slice(0,90),[j.status||'Logged',j.contractorName,p?p.address:j.property].filter(Boolean).join(' · ')); }));
+  }
+  results.innerHTML=html||`<div class="res-none">Nothing matches "${esc(q)}". ${office?'Try a surname, a file code, a street or a contractor.':'Try a file code or a street.'}</div>`;
   results.classList.add('show');
-});
+  if(out.length===1) SEARCH_ONE=results.querySelector('.res-item');
+  if(props.length&&props.length<4){ clearTimeout(PB_AHEAD_T); PB_AHEAD_T=setTimeout(()=>pbAheadGo_(props[0].clientCode),350); }
+}
+search.addEventListener('input',pbSearch_);
+search.addEventListener('focus',()=>{ if(search.value.trim()) pbSearch_(); });
 function pick(code){ search.value=code; results.classList.remove('show'); openProfile(code); }
-search.addEventListener('keydown',e=>{ if(e.key==='Enter'){const m=resolve(search.value); if(m.prop){pick(m.prop.clientCode);} } });
+function pbPickWho_(name){ results.classList.remove('show'); showLandlords(name); }
+search.addEventListener('keydown',e=>{ if(e.key==='Escape') results.classList.remove('show'); if(e.key==='Enter'){ const m=resolve(search.value); if(m.prop) pick(m.prop.clientCode); else if(SEARCH_ONE) SEARCH_ONE.click(); } });
 document.addEventListener('click',e=>{ if(!e.target.closest('.searchwrap')) results.classList.remove('show'); });
 
 init();
