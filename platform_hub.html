@@ -175,6 +175,10 @@
   .td-t:hover{text-decoration:underline}
   .td-s{font-size:13.5px;color:#5b6274;margin-top:3px;overflow-wrap:anywhere}
   .td.r .td-s b{color:var(--red)}
+  .td-p{background:var(--navy-tint);border-radius:8px;padding:8px 11px;margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+  .td-p div{font-size:12.5px;color:#5b6274;margin-top:2px}
+  .td-p .now{color:var(--red)}
+  .ppx-dlg textarea{width:100%;box-sizing:border-box;background:#fff;color:var(--ink);font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0 9px;resize:vertical}
   .td-b{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
   .td-b .btn{min-height:36px}
   .td-who{font:inherit;font-size:13px;min-height:36px;max-width:150px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--navy);padding:4px 6px}
@@ -469,7 +473,7 @@
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026l · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026m · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -2834,14 +2838,14 @@ function showRenewalForm(prefill, edit){
     <div class="row"><div><label>Tenant</label><input id="r-tenant" type="text" value="${esc(e.tenant||'')}"></div><div><label>Lease end date</label><input id="r-end" type="date" value="${esc(pbDateBox_(e.leaseEnd))}"></div></div>
     <div class="row"><div><label>Current rent</label><input id="r-rentc" type="text" placeholder="R" value="${esc(e.rentCurrent||'')}"></div><div><label>Proposed rent</label><input id="r-rentp" type="text" placeholder="R (optional)" value="${esc(e.rentProposed||'')}"></div></div>
     <label>Renewal status</label><select id="r-status"><option${sel(e.renewalStatus,'Pending')}>Pending</option><option${sel(e.renewalStatus,'Under negotiation')}>Under negotiation</option><option${sel(e.renewalStatus,'Renewed')}>Renewed</option><option${sel(e.renewalStatus,'Vacating')}>Vacating</option></select>
-    <label>Notes</label><textarea id="r-notes">${esc(e.notes||'')}</textarea>
+    <label>Notes</label><textarea id="r-notes">${esc(tdPosSplit_(e.notes).rest)}</textarea>${tdPosHtml_(tdPos_(e.notes))}
     <div class="actions"><button class="btn btn-primary" id="r-save" onclick="submitRenewal('${edit?escJs(e.renewalId):''}')">Save renewal</button><button class="btn btn-ghost" onclick="showRenewals()">Cancel</button></div></div>`;
   pbCodeList(); document.getElementById('r-code').addEventListener('input',renLookup); if(prefill) renLookup();
 }
 function renLookup(){ const p=PROPS.find(x=>(x.clientCode||'').toUpperCase()===pbCodeOf(document.getElementById('r-code').value)); const a=document.getElementById('r-addr'),tn=document.getElementById('r-tenant'); if(!p){a.textContent='';return;} a.textContent='✓ '+p.address; const tcy=TENCY[p.currentTenancyCode],t=tcy?TEN[tcy.tenantId]:null; if(t&&t.name&&!tn.value) tn.value=t.name; const en=document.getElementById('r-end'); if(tcy&&en&&!en.value&&pbYmd(tcy.leaseEnd)) en.value=pbYmd(tcy.leaseEnd); }
 async function submitRenewal(editId){
   const cc=pbCleanCode(document.getElementById('r-code').value);
-  const data={clientCode:cc.code,tenant:document.getElementById('r-tenant').value.trim(),leaseEnd:document.getElementById('r-end').value,rentCurrent:document.getElementById('r-rentc').value.trim(),rentProposed:document.getElementById('r-rentp').value.trim(),renewalStatus:document.getElementById('r-status').value,notes:document.getElementById('r-notes').value.trim()};
+  const data={clientCode:cc.code,tenant:document.getElementById('r-tenant').value.trim(),leaseEnd:document.getElementById('r-end').value,rentCurrent:document.getElementById('r-rentc').value.trim(),rentProposed:document.getElementById('r-rentp').value.trim(),renewalStatus:document.getElementById('r-status').value,notes:tdPosJoin_(editId?REN.find(x=>x.renewalId===editId):null,document.getElementById('r-notes').value.trim())};
   if(!data.clientCode&&!data.tenant){alert('Add at least a property code or tenant.');return;}
   if(cc.extra && data.notes.indexOf(cc.extra)===-1) data.notes=(data.notes?data.notes+'\n':'')+'Entered with the code: '+cc.extra;
   const b=document.getElementById('r-save'); b.textContent='Saving…'; b.disabled=true;
@@ -3042,6 +3046,51 @@ function tdLeaseGaps_(from,to){
     return y?{p,t,y,d:pbDayNum(y)-tn,name:(TEN[t.tenantId]||{}).name||''}:null; })
     .filter(x=>x&&x.d>=from&&x.d<=to&&!REN.some(r=>pbJobCode_(r.clientCode)===pbJobCode_(x.p.clientCode)&&pbYmd(r.leaseEnd)===x.y)).sort((a,b)=>a.d-b.d);
 }
+/* 25.12.2026 Latest position (Paul): what is being waited for, who wrote it and when to look again. It is one line at the top of the notes
+   already kept with the repair or renewal, so the whole office sees it. Until the look again date the item sits under Waiting on someone; on that day it is back in Do now. */
+const TD_POS_RE=/^Latest position (\d\d)\.(\d\d)\.(\d{4}) by ([^:]{1,60}): (.*) \[look again (\d\d)\.(\d\d)\.(\d{4})\]$/;
+function tdPos_(notes){
+  const l=String(notes||'').split('\n').map(x=>x.trim()).find(x=>TD_POS_RE.test(x)); if(!l) return null;
+  const m=TD_POS_RE.exec(l), at=m[8]+'-'+m[7]+'-'+m[6]; return {on:m[1]+'.'+m[2]+'.'+m[3],by:m[4],txt:m[5],at,left:pbDayNum(at)-pbTodayN_()};
+}
+function tdPosSplit_(notes){ const p=[],r=[]; String(notes||'').split('\n').forEach(l=>(TD_POS_RE.test(l.trim())?p:r).push(l)); return {pos:p.join('\n'),rest:r.join('\n').trim()}; }
+function tdPosJoin_(old,rest){ return [tdPosSplit_(old&&old.notes).pos,rest].filter(Boolean).join('\n'); }
+function tdPosPut_(x,rec){
+  const p=tdPos_(rec.notes); x.pos=p; if(!p) return x;
+  if(p.left>0){ x.grp='wait'; x.lvl='a'; x.n=p.left; } else x.grp='do';
+  return x;
+}
+function tdPosHtml_(p){
+  if(!p) return ''; const d=ppxD_(p.at);
+  return `<div class="td-p"><b>Latest position:</b> ${esc(p.txt)}<div>${esc(p.by)}, ${p.on} · ${p.left>0?'look again '+d:p.left===0?'<b class="now">look again today</b>':'<b class="now">look again was '+d+'</b>'}</div></div>`;
+}
+function tdPosBtn_(key){ return `<button class="btn btn-ghost btn-sm" onclick="tdPosOpen_('${escJs(key)}')">Latest position</button>`; }
+function tdPosRec_(key){ const i=key.indexOf(':'), k=key.slice(0,i), id=key.slice(i+1); return k==='JOB'?{k,id,f:'id',act:'updateJob',rec:JOBS.find(x=>String(x.id)===id)}:k==='REN'?{k,id,f:'renewalId',act:'updateRenewal',rec:REN.find(x=>String(x.renewalId)===id)}:{}; }
+function tdPosOpen_(key){
+  const o=tdPosRec_(key), r=o.rec; if(!r) return;
+  const p=tdPos_(r.notes), t=pbSastNow().today, late=p&&p.left<=0;
+  let d=document.getElementById('ppx-dlg'); if(d) d.remove();
+  d=document.createElement('dialog'); d.id='ppx-dlg'; d.className='ppx-dlg'; d.setAttribute('aria-labelledby','pos-h');
+  d.innerHTML=`<h3 id="pos-h">Latest position</h3><div class="muted" style="margin-top:4px">${esc([r.clientCode,String(r.issueDescription||r.taskRequired||(r.tenant?r.tenant+', renewal':'')).slice(0,120)].filter(Boolean).join(' · '))}</div>
+    <label for="pos-t" style="display:block;margin-top:14px"><b>Where does it stand, and who are we waiting for?</b></label><textarea id="pos-t" rows="4" maxlength="400" placeholder="e.g. Deposit paid. Waiting for the contractor to give a date.">${esc(p?p.txt:'')}</textarea>
+    <label for="pos-d"><b>Look at it again on</b></label><input type="date" id="pos-d" min="${pbAddDays(t,1)}" max="${pbAddDays(t,92)}" value="${p&&!late?p.at:pbAddDays(t,7)}">
+    <div class="chips" style="margin:0 0 4px">${[['In 1 week',7],['In 2 weeks',14],['In 1 month',30]].map(x=>`<button type="button" class="chip" onclick="document.getElementById('pos-d').value='${pbAddDays(t,x[1])}'">${x[0]}</button>`).join('')}</div>
+    <div class="muted">It waits under Waiting on someone until then, for the whole office. On that day it is back under Do now.</div>
+    <div id="ppx-dlg-msg" role="alert" style="color:var(--red);margin-top:10px"></div><div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button class="btn btn-ghost" onclick="document.getElementById('ppx-dlg').close()">Cancel</button><button class="btn btn-primary" id="ppx-dlg-save">Save</button></div>`;
+  document.body.appendChild(d); document.getElementById('ppx-dlg-save').onclick=()=>tdPosSave_(key); d.showModal(); document.getElementById('pos-t').focus();
+}
+async function tdPosSave_(key){
+  const o=tdPosRec_(key), r=o.rec, d=document.getElementById('ppx-dlg'), msg=document.getElementById('ppx-dlg-msg'), t=pbSastNow().today; if(!r||!d) return;
+  const txt=document.getElementById('pos-t').value.replace(/\s+/g,' ').trim(), at=document.getElementById('pos-d').value;
+  if(!txt){ msg.textContent='Write where it stands first.'; return; }
+  if(!/^\d{4}-\d\d-\d\d$/.test(at)||at<=t||at>pbAddDays(t,92)){ msg.textContent='Choose a date from tomorrow to three months ahead.'; return; }
+  const who=(String(session&&(session.displayName||session.email)||'').replace(/[:\n]/g,' ').trim()||'the office').slice(0,60);
+  const notes='Latest position '+ppxD_(t)+' by '+who+': '+txt+' [look again '+ppxD_(at)+']'+(r.notes?'\n'+r.notes:'');
+  d.close();
+  const draw=()=>{ pbTodayAgain_(); pbRepairsAgain_(); if(pbNavIs_('nav-ren')&&document.getElementById('ren-list')) showRenewals(); };
+  const ok=await pbToggle_(r,{notes},o.act,{[o.f]:o.id,notes},draw,{ok:'Saved. It is back under Do now on '+ppxD_(at)+'.'});
+  if(!ok&&tdPosRec_(key).rec&&!document.querySelector('dialog[open]')){ tdPosOpen_(key); document.getElementById('pos-t').value=txt; document.getElementById('pos-d').value=at; document.getElementById('ppx-dlg-msg').textContent='Not saved. Your words are kept here. Press Save to try again.'; }
+}
 function tdItems_(){
   const tn=pbTodayN_(), out=[], days=v=>{ const y=pbYmd(v); return y?pbDayNum(y)-tn:null; };
   const late=n=>'<b>'+(n===1?'1 day late':n+' days late')+'</b>', inD=n=>n===0?'today':n===1?'tomorrow':'in '+n+' days';
@@ -3051,15 +3100,15 @@ function tdItems_(){
       s:[a.whoToCall?'Call '+esc(a.whoToCall)+(a.contactName?', '+esc(a.contactName):''):'',g?'<b>open '+g+(g===1?' day':' days')+'</b>':'new today'],go:"tdUa_('"+escJs(a.actionId)+"')",done:'Done'}); });
   JOBS.filter(tdJobOpen_).forEach(j=>{ const d=days(j.estCompletionDate), age=Math.max(0,-(days(j.dateLogged)||0)), fix=String(j.contractorName||'').trim();
     const grp=(d!==null&&d<=0)||!fix||(d===null&&age>=7)?'do':'wait';
-    add({key:'JOB:'+j.id,kind:'Repair',code:j.clientCode,addr:j.property,t:j.issueDescription||j.taskRequired||'Repair',lvl:d!==null&&d<0?'r':d===null&&age>=30?'r':'a',grp,n:d!==null?d:-age,by:j.loggedBy,
-      s:[fix?'With '+esc(fix):'Nobody is fixing this yet',d===null?'<b>no finish date, logged '+age+(age===1?' day':' days')+' ago</b>':d<0?late(-d):'due '+inD(d)],go:"editRepair('"+escJs(j.id)+"')",done:'Fixed'}); });
+    add(tdPosPut_({key:'JOB:'+j.id,kind:'Repair',code:j.clientCode,addr:j.property,t:j.issueDescription||j.taskRequired||'Repair',lvl:d!==null&&d<0?'r':d===null&&age>=30?'r':'a',grp,n:d!==null?d:-age,by:j.loggedBy,
+      s:[fix?'With '+esc(fix):'Nobody is fixing this yet',d===null?'<b>no finish date, logged '+age+(age===1?' day':' days')+' ago</b>':d<0?late(-d):'due '+inD(d)],go:"editRepair('"+escJs(j.id)+"')",done:'Fixed'},j)); });
   INS.filter(ppxOpen_).forEach(i=>{ const d=days(i.dueDate); if(d!==null&&d>14) return;
     add({key:'INS:'+i.inspectionId,kind:'Inspection',code:i.clientCode,t:pbInspType_(i)+(i.tenant?', '+i.tenant:''),lvl:d!==null&&d<0?'r':'a',grp:d!==null&&d<=0?'do':'soon',n:d===null?500:d,by:'',
       s:[i.assignedTo?'Inspector: '+esc(i.assignedTo):'No inspector yet',d===null?'no date set':d<0?late(-d):'due '+inD(d)],go:"editInspection('"+escJs(i.inspectionId)+"')",done:'Done'}); });
   REN.filter(ppxOpen_).forEach(r=>{ const d=days(r.leaseEnd), st=String(r.renewalStatus||'Pending'); if(st==='Renewed'||(d!==null&&d>90)) return;
     const grp=d!==null&&d<=30&&st!=='Vacating'?'do':st==='Under negotiation'?'wait':'soon';
-    add({key:'REN:'+r.renewalId,kind:'Renewal',code:r.clientCode,t:(r.tenant||'Tenant')+(st==='Vacating'?', moving out':', renewal'),lvl:d!==null&&d<0?'r':'a',grp:d!==null&&d<0?'do':grp,n:d===null?500:d,by:'',
-      s:[esc(st),d===null?'no lease end date':d<0?'<b>lease ended '+ppxD_(r.leaseEnd)+'</b>':'lease ends '+ppxD_(r.leaseEnd)+', '+inD(d)],go:"editRenewal('"+escJs(r.renewalId)+"')",done:'Done'}); });
+    add(tdPosPut_({key:'REN:'+r.renewalId,kind:'Renewal',code:r.clientCode,t:(r.tenant||'Tenant')+(st==='Vacating'?', moving out':', renewal'),lvl:d!==null&&d<0?'r':'a',grp:d!==null&&d<0?'do':grp,n:d===null?500:d,by:'',
+      s:[esc(st),d===null?'no lease end date':d<0?'<b>lease ended '+ppxD_(r.leaseEnd)+'</b>':'lease ends '+ppxD_(r.leaseEnd)+', '+inD(d)],go:"editRenewal('"+escJs(r.renewalId)+"')",done:'Done'},r)); });
   tdLeaseGaps_(0,90).forEach(x=>add({key:'LEASE:'+x.p.clientCode,kind:'Renewal',code:x.p.clientCode,t:(x.name||'Tenant')+', renewal not started',lvl:x.d<=30?'r':'a',grp:x.d<=30?'do':'soon',n:x.d,by:'',
       s:['<b>lease ends '+ppxD_(x.y)+'</b>, '+inD(x.d)],go:"showRenewalForm('"+escJs(x.p.clientCode)+"')",start:1}));
   if(Array.isArray(LEADS)){ const k=pbSastNow(); LEADS.forEach(l=>{ const s=pbLeadState(l,k.today,k.hhmm); if(s.closed||s.quiet||s.seenToday) return;
@@ -3092,8 +3141,8 @@ async function tdGive_(sel){
 function tdRow_(x){
   const a=x.addr||tdAddr_(x.code), k=escJs(x.key);
   return `<div class="td ${x.lvl}" data-key="${esc(x.key)}"><div><div class="td-k"><span class="tag">${x.kind}</span>${x.code?`<span class="code">${esc(x.code)}</span>`:''}<span>${esc(a)}</span></div>`+
-    `<button class="td-t" onclick="${x.go}">${esc(String(x.t).slice(0,150))}</button><div class="td-s">${x.s.filter(Boolean).join(' · ')}</div></div>`+
-    `<div class="td-b">${tdPick_(x)}<button class="btn btn-ghost btn-sm" onclick="tdTomorrow_('${k}')">Tomorrow</button>`+
+    `<button class="td-t" onclick="${x.go}">${esc(String(x.t).slice(0,150))}</button><div class="td-s">${x.s.filter(Boolean).join(' · ')}</div>${tdPosHtml_(x.pos)}</div>`+
+    `<div class="td-b">${tdPick_(x)}${/^(JOB|REN):/.test(x.key)?tdPosBtn_(x.key):''}<button class="btn btn-ghost btn-sm" onclick="tdTomorrow_('${k}')">Tomorrow</button>`+
     (x.start?`<button class="btn btn-primary btn-sm" onclick="${x.go}">Start</button>`:x.done?`<button class="btn btn-primary btn-sm" onclick="tdDone_('${k}')">${x.done}</button>`:`<button class="btn btn-primary btn-sm" onclick="${x.go}">Open</button>`)+'</div></div>';
 }
 function showToday(){
@@ -3158,7 +3207,7 @@ function showRepairs(){
   const fin=JOB_CHIP==='done', list=P[JOB_CHIP].slice().sort((a,b)=>fin?(ymd(b)<ymd(a)?-1:1):(ymd(a)<ymd(b)?-1:ymd(a)>ymd(b)?1:0)).slice(0,fin?40:999);
   const card=j=>{ const x=items.find(i=>i.key==='JOB:'+j.id), tel=String(j.contractorPhone||'').replace(/[^0-9+]/g,''), id=escJs(j.id);
     return `<div class="td ${x?x.lvl:'g'}"><div><div class="td-k">${j.clientCode?`<span class="code">${esc(j.clientCode)}</span>`:''}<span>${esc(j.property||tdAddr_(j.clientCode))}</span></div><button class="td-t" onclick="editRepair('${id}')">${esc(String(j.issueDescription||j.taskRequired||'Repair').slice(0,220))}</button>
-      <div class="td-s">${[esc(j.status||'Logged'),j.dateLogged?'logged '+ppxD_(j.dateLogged):''].concat(x?x.s:[esc(j.contractorName||'')]).filter(Boolean).join(' · ')}</div></div><div class="td-b">${x?tdPick_(x):''}${tel&&x?`<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="tel:${esc(tel)}">Call ${esc(String(j.contractorName||'contractor').split(/\s+/)[0])}</a>`:''}<button class="btn btn-ghost btn-sm" onclick="editRepair('${id}')">Change</button>${x?`<button class="btn btn-primary btn-sm" onclick="tdDone_('JOB:${id}')">Fixed</button>`:''}</div></div>`; };
+      <div class="td-s">${[esc(j.status||'Logged'),j.dateLogged?'logged '+ppxD_(j.dateLogged):''].concat(x?x.s:[esc(j.contractorName||'')]).filter(Boolean).join(' · ')}</div>${x?tdPosHtml_(x.pos):''}</div><div class="td-b">${x?tdPick_(x)+tdPosBtn_(x.key):''}${tel&&x?`<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="tel:${esc(tel)}">Call ${esc(String(j.contractorName||'contractor').split(/\s+/)[0])}</a>`:''}<button class="btn btn-ghost btn-sm" onclick="editRepair('${id}')">Change</button>${x?`<button class="btn btn-primary btn-sm" onclick="tdDone_('JOB:${id}')">Fixed</button>`:''}</div></div>`; };
   main.innerHTML=`${pbTiles_('jobs')}<div class="td-top"><div><div class="page-title">Repairs</div><div class="page-sub">${open.length} open, oldest first.</div></div><div class="td-b"><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./dashboard.html">Old Jobs page</a><button class="btn btn-primary" onclick="showRepairForm()">Log a repair</button></div></div>${tdNext_()}
     <div class="chips">${ch('open','All open')}${ch('late','Late','red')}${ch('nodate','No finish date')}${ch('nofix','Nobody fixing it')}${ch('done','Finished')}</div><div id="rp-list">${list.map(card).join('')||'<div class="td-none">Nothing here.</div>'}</div>${fin&&P.done.length>40?'<div class="note">The 40 newest are shown. Older ones are on the old Jobs page.</div>':''}`;
   if(!PPX&&!PPX_FAIL&&!showToday.asked){ showToday.asked=1; ppxLoad_(); }
@@ -3183,7 +3232,7 @@ function showRepairForm(prefill,edit){
     <div class="row"><div><label for="j-ph">Contractor phone</label><input id="j-ph" type="tel" value="${v('contractorPhone')}"></div><div><label for="j-em">Contractor email</label><input id="j-em" type="email" value="${v('contractorEmail')}"></div></div>
     <div class="row"><div><label for="j-st">Status</label><select id="j-st">${sts.map(s=>`<option${s===(e.status||'Logged')?' selected':''}>${esc(s)}</option>`).join('')}</select></div><div><label for="j-out">Given to contractor on</label><input id="j-out" type="date" value="${dt('dateIssuedToContractor')}"></div></div>
     <label for="j-task">Work needed (optional)</label><textarea id="j-task">${v('taskRequired')}</textarea>
-    <label for="j-notes">Notes (optional)</label><textarea id="j-notes">${v('notes')}</textarea>
+    <label for="j-notes">Notes (optional)</label><textarea id="j-notes">${esc(tdPosSplit_(e.notes).rest)}</textarea>${tdPosHtml_(tdPos_(e.notes))}
     <div class="actions"><button class="btn btn-primary" id="j-save" onclick="submitRepair('${edit?escJs(e.id):''}')">Save repair</button><button class="btn btn-ghost" onclick="showRepairs()">Cancel</button></div><div class="note">Saving records the repair. It does not send a message to the contractor, tenant or owner.</div></div>`;
   pbCodeList();
   const g=x=>document.getElementById(x), look=()=>{ const p=rpKnown_(g('j-code').value), k=g('j-known'); if(!p){ k.textContent=''; return; }
@@ -3202,7 +3251,7 @@ async function submitRepair(editId){
   const g=x=>document.getElementById(x).value.trim(), btn=document.getElementById('j-save'), old=editId?JOBS.find(x=>String(x.id)===editId):null, k=rpKnown_(g('j-code'));
   if(!g('j-prop')||!g('j-issue')){ pbSay_(!g('j-issue')?'Please say what is wrong.':'Please fill in the property.','warn'); return; }
   if(g('j-code')&&!k&&!(old&&pbJobCode_(old.clientCode)===pbCodeOf(g('j-code')))){ pbSay_('That property code is not on the Hub. Check it, or leave the code empty and type the address.','warn'); return; }
-  const d={clientCode:g('j-code')?pbCodeOf(g('j-code')):'',property:g('j-prop'),issueDescription:g('j-issue'),taskRequired:g('j-task'),contractorName:g('j-fix'),contractorPhone:g('j-ph'),contractorEmail:g('j-em'),estCompletionDate:g('j-est'),dateIssuedToContractor:g('j-out'),status:g('j-st'),notes:g('j-notes')};
+  const d={clientCode:g('j-code')?pbCodeOf(g('j-code')):'',property:g('j-prop'),issueDescription:g('j-issue'),taskRequired:g('j-task'),contractorName:g('j-fix'),contractorPhone:g('j-ph'),contractorEmail:g('j-em'),estCompletionDate:g('j-est'),dateIssuedToContractor:g('j-out'),status:g('j-st'),notes:tdPosJoin_(old,g('j-notes'))};
   /* the tenant and owner of the day are kept with the repair; they are only filled again when the property itself changes */
   if(k&&(!old||pbJobCode_(old.clientCode)!==d.clientCode)) Object.assign(d,{tenantName:k.t.name||'',tenantPhone:k.t.phone||'',tenantEmail:k.t.email||'',tenantEmail2:k.t.email2||'',tenantEmail3:k.t.email3||'',landlordName:k.o.name||'',landlordPhone:k.o.phone||'',landlordEmail:k.o.email||'',landlordEmail2:k.o.email2||'',landlordEmail3:k.o.email3||''});
   btn.disabled=true; btn.textContent='Saving\u2026';
@@ -3222,12 +3271,12 @@ async function submitRepair(editId){
 function pbRenewals_(openR){
   const tn=pbTodayN_(), gaps=tdLeaseGaps_(0,90), past=tdLeaseGaps_(-3650,-1).reverse();
   const its=tdItems_(), row=r=>{ const y=pbYmd(r.leaseEnd), d=y?pbDayNum(y)-tn:null, st=r.renewalStatus||'Pending', id=escJs(r.renewalId), key='REN:'+r.renewalId, x=its.find(i=>i.key===key)||{key,code:r.clientCode,kind:'Renewal',own:tdOwner_(key,'')};
-    return `<div class="td ${st==='Renewed'?'g':d!==null&&d<0?'r':d!==null&&d<=30?'r':d!==null&&d<=90?'a':'g'}"><div><div class="td-k"><span class="tag">${esc(st)}</span><span class="code">${esc(r.clientCode)}</span><span>${esc(tdAddr_(r.clientCode))}</span></div><button class="td-t" onclick="editRenewal('${id}')">${esc(r.tenant||'Tenant')}</button><div class="td-s">${[y?(d<0?'<b>lease ended '+pbDmy(y)+'</b>':'lease ends '+pbDmy(y)+', '+d+(d===1?' day':' days')+' left'):'no lease end date',r.rentCurrent?'rent '+esc(r.rentCurrent)+(r.rentProposed?', proposed '+esc(r.rentProposed):''):'',esc(String(r.notes||'').slice(0,140))].filter(Boolean).join(' · ')}</div></div>
-      <div class="td-b">${tdPick_(x)}<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${esc(encodeURIComponent(r.clientCode||''))}">Inspect</a><button class="btn btn-ghost btn-sm" onclick="editRenewal('${id}')">Change</button><button class="btn btn-primary btn-sm" onclick="markRenewalDone('${id}')">Done</button></div></div>`; };
+    return `<div class="td ${st==='Renewed'?'g':d!==null&&d<0?'r':d!==null&&d<=30?'r':d!==null&&d<=90?'a':'g'}"><div><div class="td-k"><span class="tag">${esc(st)}</span><span class="code">${esc(r.clientCode)}</span><span>${esc(tdAddr_(r.clientCode))}</span></div><button class="td-t" onclick="editRenewal('${id}')">${esc(r.tenant||'Tenant')}</button><div class="td-s">${[y?(d<0?'<b>lease ended '+pbDmy(y)+'</b>':'lease ends '+pbDmy(y)+', '+d+(d===1?' day':' days')+' left'):'no lease end date',r.rentCurrent?'rent '+esc(r.rentCurrent)+(r.rentProposed?', proposed '+esc(r.rentProposed):''):'',esc(tdPosSplit_(r.notes).rest.slice(0,140))].filter(Boolean).join(' · ')}</div>${tdPosHtml_(tdPos_(r.notes))}</div>
+      <div class="td-b">${tdPick_(x)}${tdPosBtn_(key)}<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${esc(encodeURIComponent(r.clientCode||''))}">Inspect</a><button class="btn btn-ghost btn-sm" onclick="editRenewal('${id}')">Change</button><button class="btn btn-primary btn-sm" onclick="markRenewalDone('${id}')">Done</button></div></div>`; };
   const gap=(x,p)=>`<div class="td ${p?'g':x.d<=30?'r':'a'}"><div><div class="td-k"><span class="code">${esc(x.p.clientCode)}</span><span>${esc(x.p.address)}</span></div><button class="td-t" onclick="openProfile('${escJs(x.p.clientCode)}')">${esc(x.name||'Tenant')}</button><div class="td-s">${p?'end date on the Hub was '+pbDmy(x.y):'<b>lease ends '+pbDmy(x.y)+'</b>, '+x.d+(x.d===1?' day':' days')+' left'}</div></div><div class="td-b"><button class="btn ${p?'btn-ghost':'btn-primary'} btn-sm" onclick="showRenewalForm('${escJs(x.p.clientCode)}')">Start the renewal</button></div></div>`;
   main.innerHTML=`${pbTiles_('ren')}<div class="td-top"><div><div class="page-title">Renewals</div><div class="page-sub">${openR.length} open. Leases ending within 90 days are picked up from the lease end date.</div></div><button class="btn btn-primary" onclick="showRenewalForm()">Add a renewal</button></div>
     <div class="td-h">Not started, lease ends soon <span class="n">${gaps.length}</span></div>${gaps.map(x=>gap(x)).join('')||'<div class="td-none">Every lease ending within 90 days has a renewal.</div>'}
-    <div class="td-h">Under way <span class="n">${openR.length}</span></div>${openR.map(row).join('')||'<div class="td-none">No renewals under way.</div>'}
+    <div class="td-h" id="ren-list">Under way <span class="n">${openR.length}</span></div>${openR.map(row).join('')||'<div class="td-none">No renewals under way.</div>'}
     ${past.length?`<details style="margin-top:20px"><summary style="cursor:pointer;font-weight:700;color:var(--navy);min-height:40px">Lease end date has passed, no renewal on the Hub (${past.length})</summary><div class="page-sub">The tenant may be month to month, or the date may need updating from the signed lease.</div>${past.map(x=>gap(x,1)).join('')}</details>`:''}`;
 }
 /* ── Fixed questions, shown when the search box is empty ── */
