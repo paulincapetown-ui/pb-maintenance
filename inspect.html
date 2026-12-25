@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com data: blob: https://cdn.jsdelivr.net https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.svc.ms; base-uri 'self'; form-action 'self'; media-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'self' blob: https://login.microsoftonline.com; object-src 'self' blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -362,13 +363,13 @@
   .tw{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #cfd4e6;background:#fff;color:var(--navy);font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
   .tw.sel{background:var(--indigo);border-color:var(--indigo);color:#fff}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.4/lib/msal-browser.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.4/lib/msal-browser.min.js" integrity="sha384-FyFWjaUFP9q0tLEvcwV9UloGlRNkfP3l+vmNCjwLpji7ChADDrvdXXXNIufO0sEw" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" integrity="sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" crossorigin="anonymous"></script>
 <!-- v1.7: html2pdf.bundle does NOT expose window.html2canvas / window.jspdf, so the
      v1.6.3 "exact page count" renderer was silently falling back to html2pdf auto-pagination.
      These two give the real globals; if the CDN is unreachable the app falls back exactly as before. -->
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
 </head>
 <body data-scr="home">
 
@@ -654,8 +655,65 @@ var GAS_URL = 'https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiM
 function pbSid_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); if(s && s.sid && (!s.expiry || Date.now() < s.expiry)) return s.sid; }catch(e){} return ''; }
 var GAS_TOKEN = pbSid_();
 function pbRole_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); return String((s&&s.role)||'').toLowerCase(); }catch(e){ return ''; } }
-(function(){ var of=window.fetch; window.fetch=function(u,o){ var pr=of.apply(this,arguments);
-  try{ if(String(u).indexOf('script.google.com/macros')>-1 && !(o&&o.mode==='no-cors')){
+/* PB-RK-START (05.12.2026 batch 2 release 1, B3 rest): the session never goes in a web address. Reads carry a short read key fetched by ticket. The same block sits in dashboard.html, form.html, reviews.html and platform_hub.html: change all five together (inspect.html too, 25.12.2026). */
+function pbRkTicket_(){ var a=new Uint8Array(24); crypto.getRandomValues(a); return Array.prototype.map.call(a,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
+var PB_RK_PUBLIC=['checkEmail','login','setPassword','logout','forgotPassword','resetPassword','collect','readKey'];
+var pbRkAsk_={};
+function pbRkWrap_(of){
+  /* 14.12.2026 (speed): the read key is kept for the whole browser, not one tab, so a new tab or a browser opened again
+     uses it while it lasts instead of two more trips to Google. It is tied to this session (t) and ends with it. */
+  function box(k){ return k==='pb_rk'? localStorage : sessionStorage; }
+  function store(k,v){ try{ if(v==null) box(k).removeItem(k); else box(k).setItem(k,v); }catch(e){} }
+  function load(k){ try{ return box(k).getItem(k); }catch(e){ return null; } }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+  function json(o){ return new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}}); }
+  async function ask(sid){ var ticket=pbRkTicket_();
+    /* 25.12.2026 (first opening): collect while the request is still running, not after it. Saves about 2 seconds. */
+    var sent=0, late=0, t0=Date.now();
+    of(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'readKey',session:sid,ticket:ticket})}).then(function(){ sent=1; },function(){ sent=-1; });
+    for(var i=0; sent>=0 && late<12 && Date.now()-t0<60000; i++){ await wait(i?(late>2?600:200):500); if(sent>0) late++;
+      try{ var r=await of(GAS_URL+'?action=collect&ticket='+ticket,{redirect:'follow'}); var j=await r.json();
+        if(j && j.authRequired) return {auth:true};
+        if(j && j.success && /^[0-9a-f]{64}$/.test(j.rk||'')) return {k:j.rk, secs:Number(j.rkSecs)||900};
+        if(j && !j.pending) return null; }catch(e){} }
+    return null; }
+  async function key(sid, fresh){ var tag=sid.slice(-12), now=Date.now();
+    if(!fresh){ try{ var c=JSON.parse(load('pb_rk')||'null'); if(c && c.t===tag && c.exp>now && c.k) return {k:c.k}; }catch(e){} }
+    if(!pbRkAsk_[tag]) pbRkAsk_[tag]=ask(sid).then(function(a){ delete pbRkAsk_[tag]; return a; }, function(){ delete pbRkAsk_[tag]; return null; });
+    var a=await pbRkAsk_[tag];
+    if(a && a.k) store('pb_rk',JSON.stringify({t:tag,k:a.k,exp:Date.now()+Math.max(60,a.secs-60)*1000}));
+    return a; }
+  return async function(u,o){
+    if(typeof URL!=='undefined' && u instanceof URL) u=u.href;
+    if(typeof u!=='string' || u.indexOf(GAS_URL+'?')!==0 || (o && o.method && String(o.method).toUpperCase()!=='GET')) return of(u,o);
+    var q=u.slice(GAS_URL.length+1).split('&'), keep=[], sid='', action='getJobs';
+    q.forEach(function(x){ var n=x.split('=')[0], v=x.slice(n.length+1), d=''; try{ d=decodeURIComponent(v); }catch(e){ d=v; }
+      if(n==='session'||n==='token'){ if(!sid) sid=d; } else { if(n==='action') action=d; keep.push(x); } });
+    if(!sid || PB_RK_PUBLIC.indexOf(action)>-1) return of(u,o);
+    for(var round=0; round<2; round++){
+      var a=await key(sid, round>0);
+      if(a && a.auth) return json({error:'Unauthorized',authRequired:true});
+      if(!a || !a.k) throw new TypeError('Failed to fetch');   /* 25.12.2026: no key, no read. The session is never put in the address instead */
+      var r=await of(GAS_URL+'?'+keep.concat('rk='+a.k).join('&'),o);
+      if(round===0){ try{ var j=await r.clone().json(); if(j && j.rkLapsed){ store('pb_rk',null); continue; } }catch(e){} }
+      return r; }
+    throw new TypeError('Failed to fetch'); };
+}
+/* N12: sign out posts the session (never in a web address) and waits for the answer before the page moves on. Never throws. */
+async function pbSignOut_(sid){
+  try{
+    if(!sid) return;
+    var t=pbRkTicket_();
+    try{ await fetch(GAS_URL,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({action:'logout',session:sid,ticket:t})}); }catch(e){ return; }
+    for(var i=0;i<8;i++){
+      await new Promise(function(r){ setTimeout(r,i?500:200); });
+      try{ var r=await fetch(GAS_URL+'?action=collect&ticket='+t,{redirect:'follow',pbQuiet:true}); var j=await r.json(); if(j && !j.pending) return; }catch(e){}
+    }
+  }catch(e){}
+}
+/* PB-RK-END */
+(function(){ var of=pbRkWrap_(window.fetch.bind(window)); window.fetch=function(u,o){ var pr=of.apply(this,arguments);
+  try{ if(String(u).indexOf('script.google.com/macros')>-1 && !(o&&(o.mode==='no-cors'||o.pbQuiet))){
     pr.then(function(r){ try{ r.clone().json().then(function(j){ if(j&&j.authRequired) pbAuthExpired_(); }).catch(function(){}); }catch(e){} }).catch(function(){}); } }catch(e){}
   return pr; }; })();
 function pbAuthExpired_(){ var had=false; try{ had=!!localStorage.getItem('pb_session'); localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy'); }catch(e){} if(window.__pbAuthGone) return; window.__pbAuthGone=true; if(had){ pbSignInBanner_('Your platform sign-in has ended. Sign in again to load property details. Work on this phone is kept.'); } }
@@ -669,6 +727,12 @@ function pbSignInBanner_(msg){
 }
 if(!GAS_TOKEN){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ pbSignInBanner_('Sign in to the platform first so the app can load property and tenant details.'); }); else pbSignInBanner_('Sign in to the platform first so the app can load property and tenant details.'); }
 try{ ['getProperties','getTenants','getTenancies','getRenewals'].forEach(function(a){ localStorage.removeItem('pbRegCache_'+a); }); }catch(e){}
+/* 25.12.2026 (N4): the property list kept on this phone goes 14 days after it was last refreshed, and on sign out. */
+var PB_REG_DAYS=14, PB_FIN_DAYS=90;
+(function(){ try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('pbRegCache_')!==0) return;
+  var ak='pbRegAt_'+k.slice(11), at=Number(localStorage.getItem(ak)||0);
+  if(!at) localStorage.setItem(ak,String(Date.now()));
+  else if(Date.now()-at>PB_REG_DAYS*86400000){ localStorage.removeItem(k); localStorage.removeItem(ak); } }); }catch(e){} })();
 function pbSessEmail_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); return (s&&s.email)||''; }catch(e){ return ''; } }
 var PROPS=[], TENMAP={}, TENCY={}, TENLIST=[], INSPS=[];
 /* v1.9.0: every read is kept on the phone, so with no signal the code, address and tenant look-ups still work */
@@ -692,7 +756,7 @@ function regApi(action){
   return pbRegFetch_(GAS_URL+'?token='+GAS_TOKEN+'&action='+action, 0).then(function(j){
     /* 03.10.2026: cache only a real answer (never a refusal), and per person, so one person's
        registry is never shown to the next person who signs in on the same phone. */
-    try{ if(j && j.success===true) localStorage.setItem('pbRegCache_'+pbSessEmail_()+'_'+action, JSON.stringify(j)); }catch(e){}
+    try{ if(j && j.success===true) { localStorage.setItem('pbRegCache_'+pbSessEmail_()+'_'+action, JSON.stringify(j)); localStorage.setItem('pbRegAt_'+pbSessEmail_()+'_'+action, String(Date.now())); } }catch(e){}
     return j;
   }).catch(function(e){
     var c=null; try{ c=JSON.parse(localStorage.getItem('pbRegCache_'+pbSessEmail_()+'_'+action)||'null'); }catch(x){}
@@ -716,6 +780,7 @@ function loadRegistry(){
   var settle=function(p){return p.catch(function(){return {};});};
   pbRegFromPhone_();   /* v2.6.8 */
   pbRegBusy=true;
+  pbRentLoad_();
   /* v2.6: the inspection schedule, read on its own so a slow or refused answer never holds up the property list */
   settle(regApi('getInspections')).then(function(r){ if(!r || !r.inspections) return; INSPS=r.inspections;
     var f=document.getElementById('dupForm'); if(f && f.style.display==='none') try{ renderDupBox(); }catch(e){} });
@@ -1683,6 +1748,36 @@ function inspBoot(){
   }).then(function(){ renderSaved(); updLastHint(); });
 }
 
+/* 25.12.2026 (N4): a finished inspection leaves this phone 90 days after its report was made, or when the person
+   signs out, and only when every report, photo and video of it has been filed in SharePoint and nothing was changed
+   after the report. Anything unfinished, still waiting to upload or changed since is never cleared. */
+function pbInspSig_(o){
+  var s=JSON.stringify(o,function(k,v){ return (k==='st' || (this===o && /^(notifiedAt|xdue|repSig|finAt|seenAt|done)$/.test(k)))? undefined : v; }), a=5381, b=52711;
+  for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i); a=((a*33)^c)>>>0; b=((b*31)+c)>>>0; }
+  return s.length+'.'+a.toString(36)+'.'+b.toString(36);
+}
+function pbMayClear_(o, queue, out, now){
+  if(!o || !o.done || o===cur || o===dirty) return false;
+  if(o.xdue? Object.keys(o.xdue).length>0 : !o.notifiedAt) return false;
+  if(!o.repSig){ if(!o.seenAt){ o.seenAt=now; inspPut(o).catch(function(){}); return false; } return now-o.seenAt>PB_FIN_DAYS*86400000; }
+  if(o.repSig!==pbInspSig_(o)) return false;
+  if((o.rooms||[]).some(function(r){ return (r.items||[]).some(function(i){ return (i.videos||[]).some(function(v){ return !v.dup && v.st!=='sent'; }); }); })) return false;
+  var f=spSan((o.code? o.code+' - ':'')+(o.addr||''))||'Unfiled';
+  if(queue.some(function(q){ return q.insp? String(q.insp)===String(o.id) : (q.folder===f || !q.folder || (o.code && String(q.folder).indexOf(o.code)>-1)); })) return false;
+  var fin=Number(o.finAt)||now;
+  return fin<=out || now-fin>PB_FIN_DAYS*86400000;   /* out: when somebody last signed out on this phone */
+}
+function pbTidy_(){
+  var out=0; try{ out=Number(localStorage.getItem('pb_signed_out'))||0; }catch(e){}
+  return qAll().then(function(queue){
+    if(cur || pbCu || repBusy) return 0;
+    var go=Object.keys(inspCache).filter(function(id){ return pbMayClear_(inspCache[id], queue||[], out, Date.now()); });
+    go.forEach(function(id){ delete inspCache[id]; inspDelDb(id).catch(function(){}); phDelRange(id); });
+    if(go.length){ renderSaved(); updLastHint(); }
+    return go.length;
+  }).catch(function(){ return 0; });   /* the upload list could not be read: clear nothing */
+}
+
 /* ================= Navigation ================= */
 function show(s){
   document.querySelectorAll('.screen').forEach(function(el){el.classList.remove('on')});
@@ -2460,7 +2555,7 @@ function makeReportNow(viewOnly,quiet){   /* quiet: v2.7.0, made behind the Home
   pbRepGen++;   /* v2.6.9: the written and photos versions made before this are out of date */
   pbViewOnly=!!viewOnly;   /* v2.6.4 */
   var n = counts(cur);
-  if(!viewOnly){ cur.done = true; cur.xdue={F:1,W:1,P:1}; save(); flushSave(); }
+  if(!viewOnly){ cur.done = true; cur.xdue={F:1,W:1,P:1}; cur.finAt=Date.now(); cur.repSig=pbInspSig_(cur); save(); flushSave(); }
   else if(cur.done && !cur.xdue) cur.xdue={W:1,P:1};   /* finished before v2.7.0: the two extra versions are filed when it is viewed */
   ['sig','sigBy'].forEach(function(k){ if(cur[k]) padLock(k,true); });
   var io = inOut();
@@ -2792,7 +2887,20 @@ function pbNotifyOffice(body, folder){
 /* ================= v1.8 — Renewal inspections + opened from the Platform =================
    The Platform Hub opens this page as inspect.html?code=L411&type=Renewal&rent=..&newrent=..
    Nothing here changes filing: the report PDF and photos still go to SharePoint as before. */
-var PRE=(function(){ var o={}; try{ new URLSearchParams(location.search).forEach(function(v,k){o[k]=v;}); }catch(e){} return o; })();
+var PRE=(function(){ var o={}; try{ new URLSearchParams(location.search).forEach(function(v,k){o[k]=v;}); }catch(e){}
+  if(!o.code && o.prop) o.code=o.prop;
+  /* 25.12.2026 (N8): links carry the file code only. An old link with a name or rent still works, but they leave the address bar at once. */
+  try{ if(o.tenant||o.rent||o.newrent){ var q=new URLSearchParams(location.search); ['tenant','rent','newrent'].forEach(function(k){ q.delete(k); }); var s=q.toString(); history.replaceState(history.state,'',location.pathname+(s?'?'+s:'')+location.hash); } }catch(e){}
+  return o; })();
+/* 25.12.2026 (N8): the rent for a renewal inspection comes from the renewal row after sign in, or from the phone's copy with no signal */
+function pbRentFind_(r){ var l=(r&&r.renewals)||[]; return l.filter(function(x){ return String(x.renewalId)===String(PRE.rid); })[0]||null; }
+function pbRentSet_(r){ var x=pbRentFind_(r); if(!x) return;
+  PRE.rent=String(x.rentCurrent==null?'':x.rentCurrent); PRE.newrent=String(x.rentProposed==null?'':x.rentProposed);
+  var R=cur && cur.type==='Renewal' && !cur.done && String(cur.rid)===String(PRE.rid) && cur.ren;
+  if(R && !String(R.cur||'').trim() && !String(R.nw||'').trim() && !String(R.pct||'').trim() && !R.src){ R.cur=PRE.rent; R.nw=PRE.newrent; renCalc(); renFill(); save(); } }
+function pbRentLoad_(){ if(!PRE.rid || !GAS_TOKEN) return;
+  try{ pbRentSet_(JSON.parse(localStorage.getItem('pbRegCache_'+pbSessEmail_()+'_getRenewals')||'null')); }catch(e){}
+  regApi('getRenewals').then(pbRentSet_).catch(function(){}); }
 function renNum(v){ var x=parseFloat(String(v||'').replace(/[^0-9.]/g,'')); return isNaN(x)?null:x; }
 function renMoney(v){ var x=renNum(v); return x===null? String(v) : 'R'+x.toLocaleString('en-ZA',{maximumFractionDigits:2}).replace(/\u00a0/g,' '); }
 function renCalc(){
@@ -2992,7 +3100,7 @@ function byPrefill_(){
 
 /* ================= Init ================= */
 document.getElementById('fDate').value = new Date().toISOString().slice(0,10);
-applyPrefill(); byPrefill_(); topH_(); inspBoot().then(function(){ setTimeout(pbCatchUp_, 3000); }); loadRegistry(); sigInit(); spInit();
+applyPrefill(); byPrefill_(); topH_(); inspBoot().then(pbTidy_).then(function(){ setTimeout(pbCatchUp_, 3000); }); loadRegistry(); sigInit(); spInit();
 /* v1.9.0: offline. sw.js keeps this page and its four libraries on the phone so the app opens with no signal */
 if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){} }
 

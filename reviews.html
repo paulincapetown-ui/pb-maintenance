@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://propertybureau.co.za; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Reviews | Property Bureau</title>
   <style>
@@ -204,7 +205,7 @@ var GAS_URL   = 'https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTs
 function pbSid_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); if(s && s.sid && (!s.expiry || Date.now() < s.expiry)) return s.sid; }catch(e){} return ''; }
 var GAS_TOKEN = pbSid_();
 function pbRole_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); return String((s&&s.role)||'').toLowerCase(); }catch(e){ return ''; } }
-/* PB-RK-START (05.12.2026 batch 2 release 1, B3 rest): the session never goes in a web address. Reads carry a short read key fetched by ticket. The same block sits in dashboard.html, form.html, reviews.html and platform_hub.html: change all four together. */
+/* PB-RK-START (05.12.2026 batch 2 release 1, B3 rest): the session never goes in a web address. Reads carry a short read key fetched by ticket. The same block sits in dashboard.html, form.html, reviews.html and platform_hub.html: change all five together (inspect.html too, 25.12.2026). */
 function pbRkTicket_(){ var a=new Uint8Array(24); crypto.getRandomValues(a); return Array.prototype.map.call(a,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
 var PB_RK_PUBLIC=['checkEmail','login','setPassword','logout','forgotPassword','resetPassword','collect','readKey'];
 var pbRkAsk_={};
@@ -238,15 +239,15 @@ function pbRkWrap_(of){
     var q=u.slice(GAS_URL.length+1).split('&'), keep=[], sid='', action='getJobs';
     q.forEach(function(x){ var n=x.split('=')[0], v=x.slice(n.length+1), d=''; try{ d=decodeURIComponent(v); }catch(e){ d=v; }
       if(n==='session'||n==='token'){ if(!sid) sid=d; } else { if(n==='action') action=d; keep.push(x); } });
-    if(!sid || PB_RK_PUBLIC.indexOf(action)>-1 || Number(load('pb_rk_old')||0)>Date.now()) return of(u,o);
+    if(!sid || PB_RK_PUBLIC.indexOf(action)>-1) return of(u,o);
     for(var round=0; round<2; round++){
       var a=await key(sid, round>0);
       if(a && a.auth) return json({error:'Unauthorized',authRequired:true});
-      if(!a || !a.k){ store('pb_rk_old',String(Date.now()+600000)); return of(u,o); }
+      if(!a || !a.k) throw new TypeError('Failed to fetch');   /* 25.12.2026: no key, no read. The session is never put in the address instead */
       var r=await of(GAS_URL+'?'+keep.concat('rk='+a.k).join('&'),o);
       if(round===0){ try{ var j=await r.clone().json(); if(j && j.rkLapsed){ store('pb_rk',null); continue; } }catch(e){} }
       return r; }
-    return of(u,o); };
+    throw new TypeError('Failed to fetch'); };
 }
 /* N12: sign out posts the session (never in a web address) and waits for the answer before the page moves on. Never throws. */
 async function pbSignOut_(sid){
@@ -455,7 +456,7 @@ function saveSession(email, displayName, role, sid) {
     expiry: Date.now() + durationMs
   }));
 }
-async function doLogout() { try{ await pbSignOut_(GAS_TOKEN || pbSid_()); }catch(e){} localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy'); try{ sessionStorage.removeItem('pb_rk'); sessionStorage.removeItem('pb_rk_old'); localStorage.removeItem('pb_rk'); }catch(e){} location.reload(); }
+async function doLogout() { try{ await pbSignOut_(GAS_TOKEN || pbSid_()); }catch(e){} localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy'); try{ sessionStorage.removeItem('pb_rk'); sessionStorage.removeItem('pb_rk_old'); localStorage.removeItem('pb_rk'); }catch(e){} try{ Object.keys(localStorage).forEach(function(k){ if(/^pbReg(Cache|At)_/.test(k)) localStorage.removeItem(k); }); localStorage.setItem('pb_signed_out',String(Date.now())); }catch(e){} location.reload(); }
 
 (function initLogin() {
   var sess = getSession();

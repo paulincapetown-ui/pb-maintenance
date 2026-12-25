@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://propertybureau.co.za; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Property Bureau Platform — Hub</title>
 <!-- home-screen icon (26.09.2026, Paul's request): bright yellow "P", for his own
@@ -477,7 +478,7 @@ const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5j
 function pbSid_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); if(s && s.sid && (!s.expiry || Date.now() < s.expiry)) return s.sid; }catch(e){} return ''; }
 var GAS_TOKEN = pbSid_();
 function pbRole_(){ try{ var s=JSON.parse(localStorage.getItem('pb_session')||'null'); return String((s&&s.role)||'').toLowerCase(); }catch(e){ return ''; } }
-/* PB-RK-START (05.12.2026 batch 2 release 1, B3 rest): the session never goes in a web address. Reads carry a short read key fetched by ticket. The same block sits in dashboard.html, form.html, reviews.html and platform_hub.html: change all four together. */
+/* PB-RK-START (05.12.2026 batch 2 release 1, B3 rest): the session never goes in a web address. Reads carry a short read key fetched by ticket. The same block sits in dashboard.html, form.html, reviews.html and platform_hub.html: change all five together (inspect.html too, 25.12.2026). */
 function pbRkTicket_(){ var a=new Uint8Array(24); crypto.getRandomValues(a); return Array.prototype.map.call(a,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
 var PB_RK_PUBLIC=['checkEmail','login','setPassword','logout','forgotPassword','resetPassword','collect','readKey'];
 var pbRkAsk_={};
@@ -511,15 +512,15 @@ function pbRkWrap_(of){
     var q=u.slice(GAS_URL.length+1).split('&'), keep=[], sid='', action='getJobs';
     q.forEach(function(x){ var n=x.split('=')[0], v=x.slice(n.length+1), d=''; try{ d=decodeURIComponent(v); }catch(e){ d=v; }
       if(n==='session'||n==='token'){ if(!sid) sid=d; } else { if(n==='action') action=d; keep.push(x); } });
-    if(!sid || PB_RK_PUBLIC.indexOf(action)>-1 || Number(load('pb_rk_old')||0)>Date.now()) return of(u,o);
+    if(!sid || PB_RK_PUBLIC.indexOf(action)>-1) return of(u,o);
     for(var round=0; round<2; round++){
       var a=await key(sid, round>0);
       if(a && a.auth) return json({error:'Unauthorized',authRequired:true});
-      if(!a || !a.k){ store('pb_rk_old',String(Date.now()+600000)); return of(u,o); }
+      if(!a || !a.k) throw new TypeError('Failed to fetch');   /* 25.12.2026: no key, no read. The session is never put in the address instead */
       var r=await of(GAS_URL+'?'+keep.concat('rk='+a.k).join('&'),o);
       if(round===0){ try{ var j=await r.clone().json(); if(j && j.rkLapsed){ store('pb_rk',null); continue; } }catch(e){} }
       return r; }
-    return of(u,o); };
+    throw new TypeError('Failed to fetch'); };
 }
 /* N12: sign out posts the session (never in a web address) and waits for the answer before the page moves on. Never throws. */
 async function pbSignOut_(sid){
@@ -732,7 +733,7 @@ if(!session){ location.href = './dashboard.html?next=platform_hub.html'; }
 async function doLogout(){
   try{ await pbSignOut_(GAS_TOKEN || pbSid_()); }catch(e){}   // N12: waits for the answer
   localStorage.removeItem('pb_session'); localStorage.removeItem('pb_hub_copy');
-  try{ sessionStorage.removeItem('pb_rk'); sessionStorage.removeItem('pb_rk_old'); localStorage.removeItem('pb_rk'); }catch(e){}
+  try{ sessionStorage.removeItem('pb_rk'); sessionStorage.removeItem('pb_rk_old'); localStorage.removeItem('pb_rk'); }catch(e){} try{ Object.keys(localStorage).forEach(function(k){ if(/^pbReg(Cache|At)_/.test(k)) localStorage.removeItem(k); }); localStorage.setItem('pb_signed_out',String(Date.now())); }catch(e){}
   location.href='./dashboard.html?next=platform_hub.html';
 }
 
@@ -1555,7 +1556,7 @@ function openProfile(code){
       <div class="pp-tags"><span class="tag agent">INSPECTION ONLY</span></div></div></div>
       <div class="grid"><div class="panel full"><h4>Tenant</h4><div class="ent"><div class="nm">${esc((t0&&t0.name)||'')||'<span class="muted">Name not on file</span>'}</div>
       <div class="ct">${esc(prop.tenantPhone||'')||'<span class="muted">No phone on file. Ask the office.</span>'}</div></div>
-      <div style="margin-top:12px"><a class="btn btn-primary btn-sm" style="text-decoration:none" href="./inspect.html?type=${pbInspNext_(prop.clientCode)}&code=${encodeURIComponent(prop.clientCode||'')}&tenant=${encodeURIComponent((t0&&t0.name)||'')}">Start the inspection</a></div>
+      <div style="margin-top:12px"><a class="btn btn-primary btn-sm" style="text-decoration:none" href="./inspect.html?type=${pbInspNext_(prop.clientCode)}&code=${encodeURIComponent(prop.clientCode||'')}">Start the inspection</a></div>
       <div class="note">Your access to this property closes when you submit the report.</div></div></div>`;
     return;
   }
@@ -2723,7 +2724,7 @@ function showRenewals(){
   setNav('nav-ren');
   const openR = REN.filter(r=>(r.status||'').toLowerCase()!=='done').sort((a,b)=>(pbYmd(a.leaseEnd)||'9999').localeCompare(pbYmd(b.leaseEnd)||'9999'));
   const cards = openR.length ? '<div class="table-wrap"><table><thead><tr><th>Code</th><th>Tenant</th><th>Lease end</th><th>Rent</th><th>Status</th><th></th></tr></thead><tbody>'+
-    openR.map(r=>`<tr><td><span class="code">${esc(r.clientCode)}</span></td><td>${esc(r.tenant)||'—'}</td><td>${fmtD(r.leaseEnd)}</td><td>${esc(r.rentCurrent)||'—'}${r.rentProposed?(' → '+esc(r.rentProposed)):''}</td><td>${esc(r.renewalStatus)||'—'}</td><td><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${encodeURIComponent(r.clientCode||'')}&tenant=${encodeURIComponent(r.tenant||'')}&rent=${encodeURIComponent(r.rentCurrent||'')}&newrent=${encodeURIComponent(r.rentProposed||'')}&rid=${encodeURIComponent(r.renewalId||'')}">Inspect</a> <button class="btn btn-ghost btn-sm" onclick="editRenewal('${escJs(r.renewalId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markRenewalDone('${escJs(r.renewalId)}')">Done</button></td></tr>`).join('')+'</tbody></table></div>'
+    openR.map(r=>`<tr><td><span class="code">${esc(r.clientCode)}</span></td><td>${esc(r.tenant)||'—'}</td><td>${fmtD(r.leaseEnd)}</td><td>${esc(r.rentCurrent)||'—'}${r.rentProposed?(' → '+esc(r.rentProposed)):''}</td><td>${esc(r.renewalStatus)||'—'}</td><td><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${encodeURIComponent(r.clientCode||'')}&rid=${encodeURIComponent(r.renewalId||'')}">Inspect</a> <button class="btn btn-ghost btn-sm" onclick="editRenewal('${escJs(r.renewalId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markRenewalDone('${escJs(r.renewalId)}')">Done</button></td></tr>`).join('')+'</tbody></table></div>'
     : '<div class="empty">No upcoming renewals logged yet. Add the leases coming up for renewal.</div>';
   if(!isCandidate()){ pbRenewals_(openR); return; }
   main.innerHTML=`${pbTiles_('ren')}<div class="page-title">Renewals</div><div class="page-sub">Leases coming up for renewal. ${openR.length} open · shown in Paul's 1pm digest.</div><button class="btn btn-primary" onclick="showRenewalForm()">+ Add renewal</button><div style="margin-top:14px">${cards}</div>`;
@@ -2776,7 +2777,7 @@ function showInspections(){
   const nameOf=em=>{ const x=STAFF.find(y=>y.email===String(em||'').toLowerCase()); return x?x.displayName:String(em||''); };
   const openI = INS.filter(i=>(i.status||'').toLowerCase()!=='done').sort((a,b)=>(pbYmd(a.dueDate)||'9999').localeCompare(pbYmd(b.dueDate)||'9999'));
   const btns=i=>{
-    const insp=`<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=${pbInspType_(i)}&code=${encodeURIComponent(i.clientCode||'')}&tenant=${encodeURIComponent(i.tenant||'')}">Inspect${pbInspType_(i)==='Routine'?'':', '+pbInspType_(i).toLowerCase()}</a>`;
+    const insp=`<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=${pbInspType_(i)}&code=${encodeURIComponent(i.clientCode||'')}">Inspect${pbInspType_(i)==='Routine'?'':', '+pbInspType_(i).toLowerCase()}</a>`;
     if(cand) return insp+` <button class="btn btn-ghost btn-sm" onclick="openProfile('${escJs(i.clientCode)}')">Details</button>`;
     let h=insp+` <button class="btn btn-ghost btn-sm" onclick="markInspectionDone('${escJs(i.inspectionId)}')">Done</button> <button class="btn btn-ghost btn-sm" aria-expanded="false" onclick="pbRowMore_(this)">More</button><div class="row-more" hidden><button class="btn btn-ghost btn-sm" onclick="editInspection('${escJs(i.inspectionId)}')">Edit</button>`;
     if(CANDS.length) h+=(i.assignedTo && !i.accessClosedAt)
@@ -3121,7 +3122,7 @@ function pbRenewals_(openR){
   const tn=pbTodayN_(), gaps=tdLeaseGaps_(0,90), past=tdLeaseGaps_(-3650,-1).reverse();
   const its=tdItems_(), row=r=>{ const y=pbYmd(r.leaseEnd), d=y?pbDayNum(y)-tn:null, st=r.renewalStatus||'Pending', id=escJs(r.renewalId), key='REN:'+r.renewalId, x=its.find(i=>i.key===key)||{key,code:r.clientCode,kind:'Renewal',own:tdOwner_(key,'')};
     return `<div class="td ${st==='Renewed'?'g':d!==null&&d<0?'r':d!==null&&d<=30?'r':d!==null&&d<=90?'a':'g'}"><div><div class="td-k"><span class="tag">${esc(st)}</span><span class="code">${esc(r.clientCode)}</span><span>${esc(tdAddr_(r.clientCode))}</span></div><button class="td-t" onclick="editRenewal('${id}')">${esc(r.tenant||'Tenant')}</button><div class="td-s">${[y?(d<0?'<b>lease ended '+pbDmy(y)+'</b>':'lease ends '+pbDmy(y)+', '+d+(d===1?' day':' days')+' left'):'no lease end date',r.rentCurrent?'rent '+esc(r.rentCurrent)+(r.rentProposed?', proposed '+esc(r.rentProposed):''):'',esc(String(r.notes||'').slice(0,140))].filter(Boolean).join(' · ')}</div></div>
-      <div class="td-b">${tdPick_(x)}<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?prop=${esc(encodeURIComponent(r.clientCode||''))}">Inspect</a><button class="btn btn-ghost btn-sm" onclick="editRenewal('${id}')">Change</button><button class="btn btn-primary btn-sm" onclick="markRenewalDone('${id}')">Done</button></div></div>`; };
+      <div class="td-b">${tdPick_(x)}<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${esc(encodeURIComponent(r.clientCode||''))}">Inspect</a><button class="btn btn-ghost btn-sm" onclick="editRenewal('${id}')">Change</button><button class="btn btn-primary btn-sm" onclick="markRenewalDone('${id}')">Done</button></div></div>`; };
   const gap=(x,p)=>`<div class="td ${p?'g':x.d<=30?'r':'a'}"><div><div class="td-k"><span class="code">${esc(x.p.clientCode)}</span><span>${esc(x.p.address)}</span></div><button class="td-t" onclick="openProfile('${escJs(x.p.clientCode)}')">${esc(x.name||'Tenant')}</button><div class="td-s">${p?'end date on the Hub was '+pbDmy(x.y):'<b>lease ends '+pbDmy(x.y)+'</b>, '+x.d+(x.d===1?' day':' days')+' left'}</div></div><div class="td-b"><button class="btn ${p?'btn-ghost':'btn-primary'} btn-sm" onclick="showRenewalForm('${escJs(x.p.clientCode)}')">Start the renewal</button></div></div>`;
   main.innerHTML=`${pbTiles_('ren')}<div class="td-top"><div><div class="page-title">Renewals</div><div class="page-sub">${openR.length} open. Leases ending within 90 days are picked up from the lease end date.</div></div><button class="btn btn-primary" onclick="showRenewalForm()">Add a renewal</button></div>
     <div class="td-h">Not started, lease ends soon <span class="n">${gaps.length}</span></div>${gaps.map(x=>gap(x)).join('')||'<div class="td-none">Every lease ending within 90 days has a renewal.</div>'}
