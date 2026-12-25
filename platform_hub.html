@@ -420,7 +420,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026b · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026c · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -1091,6 +1091,29 @@ async function ppxPhotos_(code){
   hero.prepend(im); hero.classList.add('pic');
   l.slice(1).forEach((x,i)=>{ const b=document.createElement('button'), p=document.createElement('img'); b.type='button'; b.setAttribute('aria-label','Enlarge photo '+(i+2)); p.src=x; p.alt=''; b.onclick=()=>ppxBig_(code,i+1); b.append(p); gal.append(b); });
 }
+/* 25.12.2026 (Paul): the last email with the owner and with the current tenant. The list comes from the office only backend action,
+   filled by messages_refresh.py. An older backend, or a failed read, leaves the page as it was. Only an https address is ever made into a link. */
+let PPX_MSGS={};
+function ppxMsg_(who,m,same){
+  const l='Last message with the '+who; m=m&&typeof m==='object'?m:{};
+  const none=t=>`<div class="none"><small>${l}</small>${t}</div>`;
+  if(!same) return none('Not checked yet: the '+who+' has changed on the Hub.');
+  if(m.none==='email') return none('No email address for the '+who+' on the Hub.');
+  const d=pbYmd(m.at), h=pbHm(m.at), u=String(m.link||'');
+  if(m.none||!d||!/^https:\/\/[^\s"'<>]+$/.test(u)) return none('No email found.');
+  return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><small>${l}</small>${esc(m.from||'Unknown sender')}, ${pbDmy(d)}${h?' '+h:''}<small>${esc(m.subject||'No subject')}</small><small>Opens in ${m.box==='paul'?"Paul's":'the office'} mailbox</small></a>`;
+}
+async function ppxMsgs_(code,prop,tcy){
+  if(!PPX_MSGS[code]){
+    let d=null; try{ d=await api('getPropertyMessages',{code}); }catch(e){ d=null; }
+    if(!d||!d.success||!d.messages||typeof d.messages!=='object') return;
+    const k=Object.keys(PPX_MSGS); if(k.length>15) delete PPX_MSGS[k[0]];
+    PPX_MSGS[code]=d;
+  }
+  const root=document.getElementById('ppx'), box=document.getElementById('ppx-msgs'); if(!root||!box||root.dataset.code!==code) return;
+  const d=PPX_MSGS[code], m=d.messages, on=pbYmd(d.asOf), h=pbHm(d.asOf);
+  box.innerHTML=`<div class="ldx-who">${ppxMsg_('owner',m.owner,String(m.ownerIds||'')===String(prop.landlordIds||''))}${ppxMsg_('tenant',m.tenant,String(m.tenantId||'')===String(tcy&&tcy.tenantId||''))}</div>${on?`<div class="note">Mailboxes last checked ${pbDmy(on)}${h?' '+h:''}. One person can have several properties, so read the subject.</div>`:''}`;
+}
 /* 25.12.2026 The real papers and photo albums of one property. The list comes from the office only backend action and
    is never part of this public file. An older backend or a failed read leaves the SharePoint searches open instead. */
 let PPX_PAPERS={};
@@ -1213,6 +1236,7 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
       <div><span>Lease ends</span><b>${endY?ppxD_(endY):'Not on the Hub'}</b>${left===null?'':`<span>${left<0?'ended '+(-left)+' days ago':left===0?'today':'in '+left+' days'}</span>`}${endR?'<span> · from the renewal record</span>':''}</div>
       <div><span>Open points</span><b>${pts.length}</b><span>${pts.filter(p=>p.c==='r').length} red</span></div>
     </div>
+    <div id="ppx-msgs" style="margin-bottom:12px"></div>
     <div class="ppx-row"><button class="ppx-jump" onclick="ppxJump_('ppx-s-points')">Open points</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-papers')">Papers</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-photos')">Photos</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-history')">History</button></div>
     <div class="ppx-row">
       <button class="btn btn-ghost btn-sm" onclick="showUAForm('${c}')">Flag urgent action</button>
@@ -1244,7 +1268,7 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
     <div class="panel" id="ppx-s-photos" style="margin-bottom:16px"><h4>Photos</h4><div class="ppx-gal" id="ppx-gal"></div><div id="ppx-albs"></div><div class="note">Pictures and albums open in SharePoint. <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Advertising Photos'))}">Advertising photos</a> · <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Inspection Photos'))}">Inspection photos</a></div></div>
     <div class="panel" id="ppx-s-history" style="margin-bottom:16px"><h4>History</h4><div id="ppx-history">${ppxHistory_(prop,tcy)}</div></div>
     <div class="grid">${pbAccessPanel(prop)}</div></div>`;
-  ppxLoad_(); ppxPhotos_(code); ppxPapers_(code);
+  ppxLoad_(); ppxPhotos_(code); ppxPapers_(code); ppxMsgs_(code,prop,tcy);
 }
 
 function openProfile(code){
