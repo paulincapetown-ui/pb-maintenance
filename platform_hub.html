@@ -310,6 +310,41 @@
   .ppx-dlg input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0 9px}
   @media(max-width:880px){.ppx-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.ppx-grid{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:640px){.ppx-hero.pic{min-height:250px}.ppx-gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.ppx-gal button{flex:0 0 44%;scroll-snap-align:start}.ppx-gal .none{flex:1}.ppx-hero{padding:22px 18px;border-radius:14px}.ppx-hero h1{font-size:23px}.ppx-docs{grid-template-columns:minmax(0,1fr)}.ppx-tl{grid-template-columns:minmax(0,1fr);gap:0}}
+  /* 25.12.2026 The colourful property page Paul approved on the Longwood sample. Colour always means a person. */
+  .ppx{font-size:15px}
+  .ppx-hero{border-bottom:4px solid #C9A84C}
+  .ppx .panel{border-radius:14px}
+  .ppx .panel h4{font-size:19px;text-transform:none;letter-spacing:0;color:var(--navy);margin-bottom:10px}
+  .ppx [id^=ppx-s-]{scroll-margin-top:12px}
+  .ppx-jump{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+  .ppx-jump:hover{background:var(--navy-soft)}
+  .ppx-row .btn{padding:9px 13px;font-size:14px}
+  .ppx-pt{border-radius:12px}
+  .ppx-pt .s{font-size:14px}.ppx-pt .f{font-size:14px}
+  .ppx-pt select{appearance:none;-webkit-appearance:none;border:0;border-radius:99px;padding:8px 30px 8px 14px;font-size:14px;font-weight:600;color:#fff;cursor:pointer;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 13px center}
+  .ppx-pt[data-w=""] select{color:var(--navy);background-color:#e9ebf4;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23182048' stroke-width='1.6'/%3E%3C/svg%3E")}
+  .ppx-pt[data-w=left] select{background-color:#5b6172}
+  .ppx-pt select option{background:#fff;color:var(--ink)}
+  .ppx-papers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+  .ppx-doc{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-left:7px solid var(--c);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;min-width:0}
+  .ppx-doc .ic{background:#ecebf8;color:var(--navy-soft);font-weight:700;font-size:13px;border-radius:8px;padding:9px 7px}
+  .ppx-doc b,.ppx-doc small{display:block;overflow-wrap:anywhere}.ppx-doc small{color:var(--muted);font-size:13px}
+  .ppx-doc:hover,.ppx-alb:hover{border-top-color:var(--navy-soft);border-right-color:var(--navy-soft);box-shadow:0 3px 12px rgba(24,32,72,.13)}
+  .ppx-gap{border:1.5px dashed #b9bdd0;border-radius:12px;padding:10px 12px;color:var(--muted);font-size:14px;margin-top:10px;overflow-wrap:anywhere}
+  .ppx-gap a{color:var(--navy-soft);font-weight:600}
+  .ppx-albs{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin-top:10px}
+  .ppx-alb{display:block;border:1px solid var(--line);border-bottom:6px solid var(--c);border-radius:12px;overflow:hidden;padding-bottom:8px;color:var(--ink);text-decoration:none;min-width:0}
+  .ppx-alb img,.ppx-alb .no{display:block;width:100%;height:110px;object-fit:cover;background:#e9ebf4}
+  .ppx-alb b,.ppx-alb small{display:block;padding:0 10px;overflow-wrap:anywhere}.ppx-alb b{margin-top:7px;font-size:14px}.ppx-alb small{color:var(--muted);font-size:13px}
+  .ppx em.who{font-style:normal;font-weight:700;color:var(--c)}
+  .ppx [data-w=""],.ppx [data-w=other]{--c:#b9bdd0}.ppx-pill[data-w=""]{--c:#182048}
+  .ppx [data-w=""] em.who,.ppx [data-w=other] em.who{color:var(--muted)}
+  .ppx-tl{border-top:0;border-left:5px solid var(--c);grid-template-columns:92px minmax(0,1fr);padding:7px 0 7px 12px;margin-top:8px;font-size:14.5px}
+  .ppx-tl>span:first-child{font-size:14px}
+  .ppx-none{border-left:7px solid var(--c);background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:600}
+  .ppx-none:empty{display:none}
+  @media(max-width:880px){.ppx-papers{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:640px){.ppx-pt select{font-size:16px}.ppx-albs{grid-template-columns:repeat(2,minmax(0,1fr))}.ppx-tl{grid-template-columns:minmax(0,1fr)}.ppx-jump{flex:1 1 40%}}
 </style>
 </head>
 <body>
@@ -346,7 +381,7 @@
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 24.12.2026g · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 25.12.2026a · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -961,20 +996,34 @@ function ppxPointsHtml_(code){
     const g=ppxGiven_(p.key), now=g&&ppxPeople_().find(x=>x.key===g.who), left=!!g&&(!now||now.name!==g.whoName), w=g?(left?'left':g.who):'';   // left = held by a handyman who has since been swapped out
     const opts=ppxPeople_().filter(x=>x.newWork!=='no'||x.key===w).map(x=>`<option value="${esc(x.key)}"${x.key===w?' selected':''}>${esc(x.name)}</option>`).join('');
     return `<div class="ppx-pt" data-w="${esc(w)}"><div class="t"><span class="ppx-dot ${p.c}"></span>${esc(p.t)}</div><div class="s">${p.s.filter(Boolean).map(esc).join(' · ')}</div>
-      <div class="f">${PPX&&canKey(p.key)?`<label>Give to <select onchange="ppxGive_(this,'${escJs(p.key)}','${escJs(code)}')">${left?`<option value="left" selected disabled>${esc(g.whoName||'Someone else')} (swapped out)</option>`:''}<option value="none">Nobody yet</option>${opts}</select></label>`:''}<button class="btn btn-ghost btn-sm" onclick="${p.go}">${p.word}</button></div></div>`; }).join('');
+      <div class="f">${PPX&&canKey(p.key)?`<label>${w?'With':'Give to'} <select onchange="ppxGive_(this,'${escJs(p.key)}','${escJs(code)}')">${left?`<option value="left" selected disabled>${esc(g.whoName||'Someone else')} (swapped out)</option>`:''}<option value="none">Nobody yet</option>${opts}</select></label>`:''}<button class="btn btn-ghost btn-sm" onclick="${p.go}">${p.word}</button></div></div>`; }).join('');
 }
 function ppxPeopleHtml_(){
   if(!PPX) return PPX_FAIL?'<span class="muted">Names and colours could not be loaded just now. Everything else on this page is live.</span>':'<span class="muted">Loading names and colours...</span>';
   const pill=(k,n)=>`<button class="ppx-pill" data-w="${esc(k)}" aria-pressed="${PPX_SHOW===k}" onclick="ppxShow_('${escJs(k)}')">${esc(n)}</button>`;
   return '<b>Show:</b>'+pill('','Everyone')+ppxPeople_().map(x=>pill(x.key,x.name)).join('')+(isAdmin()?'<button class="ppx-pill set" onclick="ppxHandymen_()">Change handymen</button>':'');
 }
-function ppxDim_(){ document.querySelectorAll('.ppx .ppx-pt').forEach(e=>e.classList.toggle('ppx-dim',!!PPX_SHOW&&e.dataset.w!==PPX_SHOW)); }
+function ppxDim_(){
+  const root=document.getElementById('ppx'); if(!root) return; let n=0;
+  root.querySelectorAll('.ppx-pt,.ppx-doc,.ppx-alb,.ppx-tl').forEach(e=>{ const mine=e.dataset.w===PPX_SHOW, d=e.closest('details'); e.classList.toggle('ppx-dim',!!PPX_SHOW&&!mine); if(PPX_SHOW&&mine){ n++; if(d) d.open=true; } });
+  const m=document.getElementById('ppx-none'), p=ppxPeople_().find(x=>x.key===PPX_SHOW); if(!m) return;
+  m.dataset.w=PPX_SHOW; m.textContent=PPX_SHOW&&!n&&p?'Nothing on this page is in '+p.name+'\u2019s name yet.':'';
+}
+function ppxJump_(id){ const e=document.getElementById(id); if(e) e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); }
+/* Whose colour. Only a name that is plainly one of ours counts, anyone else stays grey with the name shown. */
+function ppxStaff_(v){ const t=String(v||'').trim().toLowerCase(), f=t.split(/[\s@.]+/)[0], p=PPX&&PPX.staff.find(x=>String(x.name).trim().toLowerCase().split(/\s+/)[0]===f); return f&&p?p:null; }
+function ppxHandy_(v){
+  const t=String(v||'').trim().toLowerCase(), re=t.match(/reissued to ([^)]+)/), f=re?re[1].trim():t.replace(/\s*\(.*$/,'').trim();
+  return f&&PPX&&PPX.handymen.find(x=>String(x.name).trim().toLowerCase()===f)||null;
+}
 function ppxShow_(k){ PPX_SHOW=PPX_SHOW===k?'':k; const b=document.getElementById('ppx-people'); if(b) b.innerHTML=ppxPeopleHtml_(); ppxDim_(); }
-/* Redraws only the two parts that use names, so an open Edit details panel is never lost. */
+/* Redraws only the parts that use names, so an open Edit details panel is never lost. */
 function ppxFill_(){
   const root=document.getElementById('ppx'); if(!root) return;
   document.getElementById('ppx-people').innerHTML=ppxPeopleHtml_();
   document.getElementById('ppx-points').innerHTML=ppxPointsHtml_(root.dataset.code);
+  const r=resolve(root.dataset.code), hi=document.getElementById('ppx-history'); if(hi&&r.prop) hi.innerHTML=ppxHistory_(r.prop,r.tcy);
+  ppxPapersDraw_(root.dataset.code);
   ppxDim_();
 }
 async function ppxLoad_(){
@@ -1002,6 +1051,39 @@ async function ppxPhotos_(code){
   im.onclick=()=>ppxBig_(code,0); im.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); ppxBig_(code,0); } };
   hero.prepend(im); hero.classList.add('pic');
   l.slice(1).forEach((x,i)=>{ const b=document.createElement('button'), p=document.createElement('img'); b.type='button'; b.setAttribute('aria-label','Enlarge photo '+(i+2)); p.src=x; p.alt=''; b.onclick=()=>ppxBig_(code,i+1); b.append(p); gal.append(b); });
+}
+/* 25.12.2026 The real papers and photo albums of one property. The list comes from the office only backend action and
+   is never part of this public file. An older backend or a failed read leaves the SharePoint searches open instead. */
+let PPX_PAPERS={};
+const PPX_KINDS=[['lease','Signed lease'],['mandate','Mandate'],['addendum','Lease addendum'],['report','Inspection report'],['disclosure','Disclosure form'],['rules_signed','House rules, signed'],['rules','House rules'],['part','One page of a lease']];
+function ppxPath_(p){ return PB_SP_MASTER+String(p).split('/').map(encodeURIComponent).join('/'); }
+function ppxDay_(d){ d=String(d||''); if(!/^\d{8}$/.test(d)||d.slice(0,4)==='0000') return ''; return (d.slice(6)!=='00'?d.slice(6)+'.':'')+(d.slice(4,6)!=='00'?d.slice(4,6)+'.':'')+d.slice(0,4); }
+async function ppxPapers_(code){
+  if(!PPX_PAPERS[code]){
+    let d=null; try{ d=await api('getPropertyPapers',{code}); }catch(e){ d=null; }
+    if(!d||!d.success||!Array.isArray(d.papers)||!Array.isArray(d.albums)) return;
+    const ok=x=>x&&typeof x==='object', k=Object.keys(PPX_PAPERS); if(k.length>15) delete PPX_PAPERS[k[0]];
+    PPX_PAPERS[code]={papers:d.papers.filter(x=>ok(x)&&typeof x.p==='string'&&PPX_KINDS.some(y=>y[0]===x.k)),albums:d.albums.filter(x=>ok(x)&&typeof x.n==='string'&&typeof x.f==='string')};
+    const fi=document.getElementById('ppx-find'), root=document.getElementById('ppx'); if(fi&&root&&root.dataset.code===code) fi.open=!PPX_PAPERS[code].papers.length;
+  }
+  ppxPapersDraw_(code); ppxDim_();
+}
+function ppxPapersDraw_(code){
+  const root=document.getElementById('ppx'), box=document.getElementById('ppx-papers'), alb=document.getElementById('ppx-albs'), d=PPX_PAPERS[code];
+  if(!d||!root||root.dataset.code!==code||!box||!alb) return;
+  const prop=resolve(code).prop||{}, agent=String(prop.assignedAgent||'').trim(), ag=ppxStaff_(agent), of=k=>d.papers.filter(x=>x.k===k);
+  const a=(url,cls,w,inner)=>`<a class="${cls}" data-w="${esc(w)}" target="_blank" rel="noopener" href="${esc(url)}">${inner}</a>`;
+  const top=[], old=[]; PPX_KINDS.forEach(k=>of(k[0]).forEach((x,i)=>(i||k[0]==='part'?old:top).push([x,k[1],k[0]==='lease'&&!i])));
+  const tile=([x,label,main])=>{ const ext=(x.p.match(/\.([a-z0-9]{2,4})$/i)||['','FILE'])[1].toUpperCase(), day=ppxDay_(x.d);
+    return a(ppxPath_(x.p),'ppx-doc',main&&ag?ag.key:'',`<span class="ic">${esc(ext==='JPEG'?'JPG':ext)}</span><span><b>${label}${main?', newest on file':''}</b><small>${day?'Dated '+day+' in its name':'No date in its name'}</small>${main&&agent?`<small><em class="who">${esc(agent)}</em>, agent</small>`:''}</span>`); };
+  const no=[['lease','a signed lease'],['mandate','a mandate'],['report','an inspection report']].filter(x=>!of(x[0]).length).map(x=>x[1]);
+  if(!of('rules').length&&!of('rules_signed').length) no.push('house rules (only needed in a complex)');
+  box.innerHTML=(top.length?`<div class="ppx-papers">${top.map(tile).join('')}</div>`:'')+(old.length?`<details><summary>Show ${old.length} older paper${old.length>1?'s':''}</summary><div class="ppx-papers">${old.map(tile).join('')}</div></details>`:'')+
+    (no.length?`<div class="ppx-gap">Not matched to this property yet: ${esc(no.join(', '))}. It may be filed under another name, so try the search below.</div>`:'');
+  const at=x=>{ const w=x.w?(ppxHandy_(x.w)||ppxStaff_(x.w)):null, pic=typeof x.i==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(x.i);
+    return a(ppxPath_('Inspection Photos/'+x.f+'/'+x.n),'ppx-alb',w?w.key:'',`${pic?`<img alt="" src="${x.i}">`:'<span class="no"></span>'}<b>${esc(x.n)}</b><small>${[ppxDay_(x.d),Number(x.c)?Number(x.c)+(Number(x.c)===1?' file':' files'):''].filter(Boolean).join(' · ')}</small>${w?`<small><em class="who">${esc(w.name)}</em></small>`:''}`); };
+  const l=d.albums; alb.innerHTML=l.length?`<div class="ppx-albs">${l.slice(0,8).map(at).join('')}</div>`+(l.length>8?`<details><summary>Show ${l.length-8} older album${l.length>9?'s':''}</summary><div class="ppx-albs">${l.slice(8).map(at).join('')}</div></details>`:''):'<div class="ppx-gap">No inspection photo albums matched to this property yet.</div>';
+  const le=of('lease')[0], g=document.getElementById('ppx-leaselink'); if(g&&le) g.innerHTML=` <a target="_blank" rel="noopener" href="${esc(ppxPath_(le.p))}">Open the newest signed lease</a>`;
 }
 function ppxBig_(code,i){
   const l=PPX_PICS[code]; if(!l) return;
@@ -1043,15 +1125,16 @@ async function ppxSaveHandymen_(){
   await ppxLoad_();
 }
 function ppxHistory_(prop,tcy){
-  const code=prop.clientCode, h=[], add=(v,t,s)=>{ const y=pbYmd(v); h.push({y,t,s}); };
-  ppxMine_(JOBS,code).filter(j=>String(j.status||'').toLowerCase().indexOf('complete')>=0).forEach(j=>add(j.dateLogged||j.createdAt,j.issueDescription||j.taskRequired||'Repair','Repair, done. Date is when it was logged'+(j.contractorName?' · '+j.contractorName:'')));
-  ppxMine_(UA,code).filter(a=>!ppxOpen_(a)).forEach(a=>add(a.completedAt||a.dateFlagged,a.issue||'Urgent action','Urgent action, done'));
-  ppxMine_(INS,code).filter(i=>!ppxOpen_(i)).forEach(i=>add(i.dueDate,'Inspection',i.inspectionStatus||'Done'));
-  ppxMine_(REN,code).filter(r=>!ppxOpen_(r)).forEach(r=>add(r.leaseEnd,'Lease renewal',(r.renewalStatus||'Done')+'. Date is the lease end'));
+  const code=prop.clientCode, h=[], add=(v,t,s,p,name)=>{ const y=pbYmd(v); h.push({y,t,s,w:p?p.key:'',n:p&&!name?p.name:String(name||'').trim()}); };
+  const given=key=>{ const g=ppxGiven_(key); return g?{p:ppxPeople_().find(x=>x.key===g.who&&x.name===g.whoName)||null,n:g.whoName||''}:null; };
+  ppxMine_(JOBS,code).filter(j=>String(j.status||'').toLowerCase().indexOf('complete')>=0).forEach(j=>{ const p=ppxHandy_(j.contractorName); add(j.completedAt||j.dateLogged||j.createdAt,j.issueDescription||j.taskRequired||'Repair',j.completedAt?'Repair done':'Repair done, date is when it was logged',p,p?p.name:j.contractorName); });
+  ppxMine_(UA,code).filter(a=>!ppxOpen_(a)).forEach(a=>{ const g=given('UA:'+a.actionId), p=g?g.p:ppxStaff_(a.flaggedBy), n=g?g.n:a.flaggedBy; add(a.completedAt||a.dateFlagged,a.issue||'Urgent action','Urgent action done'+(a.completedAt?'':', date is when it was flagged'),p,n?(g?'':'Flagged by ')+n:''); });
+  ppxMine_(INS,code).filter(i=>!ppxOpen_(i)).forEach(i=>{ const p=ppxStaff_(i.assignedTo); add(i.dueDate,'Inspection',(/^(scheduled)?$/i.test(String(i.inspectionStatus||'').trim())?'Marked done':i.inspectionStatus)+(i.dueDate?', date is when it was due':''),p,p?p.name:''); });
+  ppxMine_(REN,code).filter(r=>!ppxOpen_(r)).forEach(r=>add(r.leaseEnd,'Lease renewal',(r.renewalStatus||'Done')+', date is the lease end'));
   if(tcy&&tcy.leaseStart) add(tcy.leaseStart,'Current lease started','');
   h.sort((a,b)=>b.y.localeCompare(a.y));
-  const row=x=>`<div class="ppx-tl"><span>${x.y?ppxD_(x.y):'No date'}</span><div><b>${esc(x.t)}</b>${x.s?`<div class="muted">${esc(x.s)}</div>`:''}</div></div>`;
-  if(!h.length) return '<div class="muted" style="margin-top:8px">Nothing recorded yet.</div>';
+  const row=x=>`<div class="ppx-tl" data-w="${esc(x.w)}"><span>${x.y?ppxD_(x.y):'No date'}</span><div><b>${esc(x.t)}</b>${x.s?`<div class="muted">${esc(x.s)}</div>`:''}${x.n?`<em class="who">${esc(x.n)}</em>`:''}</div></div>`;
+  if(!h.length) return '<div class="ppx-gap">Nothing recorded on the Hub yet.</div>';
   return h.slice(0,8).map(row).join('')+(h.length>8?`<details><summary>Show ${h.length-8} older</summary>${h.slice(8).map(row).join('')}</details>`:'');
 }
 /* Folders and papers are often filed under a shorter address than the Hub holds, so a link to one exact folder misses
@@ -1084,7 +1167,6 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
     <span class="back" onclick="showList()">← All properties</span>
     <div class="ppx-hero" id="ppx-hero"><div class="in"><div class="pp-code">${esc(code)}</div><h1>${esc(prop.address)}</h1>
       <div class="pp-tags">${ended?'<span class="tag ended">ENDED</span>':''}<span class="tag portfolio">PORTFOLIO · ${esc(prop.portfolio)} ${esc(prop.portfolioLabel)}</span>${agentTag}</div></div></div>
-    <div class="ppx-gal" id="ppx-gal"></div>
     ${ended?`<div class="note" style="font-style:normal;margin-bottom:12px">${esc(String(prop.notes).split('\n')[0])}</div>`:''}
     <div class="ppx-facts">
       <div><span>Tenant</span><b>${esc((tenant&&tenant.name)||(tcy?'Name not on file':'No current tenant'))}</b></div>
@@ -1092,8 +1174,9 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
       <div><span>Lease ends</span><b>${endY?ppxD_(endY):'Not on the Hub'}</b>${left===null?'':`<span>${left<0?'ended '+(-left)+' days ago':left===0?'today':'in '+left+' days'}</span>`}${endR?'<span> · from the renewal record</span>':''}</div>
       <div><span>Open points</span><b>${pts.length}</b><span>${pts.filter(p=>p.c==='r').length} red</span></div>
     </div>
+    <div class="ppx-row"><button class="ppx-jump" onclick="ppxJump_('ppx-s-points')">Open points</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-papers')">Papers</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-photos')">Photos</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-history')">History</button></div>
     <div class="ppx-row">
-      <button class="btn btn-primary btn-sm" onclick="showUAForm('${c}')">Flag urgent action</button>
+      <button class="btn btn-ghost btn-sm" onclick="showUAForm('${c}')">Flag urgent action</button>
       <a class="btn btn-ghost btn-sm" href="./form.html?code=${esc(encodeURIComponent(code))}">Log a repair</a>
       <button class="btn btn-ghost btn-sm" onclick="showInspectionForm('${c}')">Book an inspection</button>
       <button class="btn btn-ghost btn-sm" onclick="showRenewalForm('${c}')">Start the renewal</button>
@@ -1102,25 +1185,27 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
     </div>
     <div id="end-panel"></div>
     <div class="ppx-row" id="ppx-people" role="group" aria-label="Show one person's work">${ppxPeopleHtml_()}</div>
+    <div class="ppx-none" id="ppx-none" role="status"></div>
     <div class="ppx-grid"><div>
-      <div class="panel"><h4>Open points</h4><div id="ppx-points">${ppxPointsHtml_(code)}</div></div>
-      <div class="panel"><h4>Papers and photos</h4><div class="ppx-docs">
+      <div class="panel" id="ppx-s-points"><h4>Open points</h4><div id="ppx-points">${ppxPointsHtml_(code)}</div></div>
+      <div class="panel" id="ppx-s-papers"><h4>Papers</h4><div id="ppx-papers"></div><details id="ppx-find" open><summary>Search SharePoint for this property</summary><div class="ppx-docs">
         ${find('Advertising Photos','Advertising photos')}
         ${find('Inspection Photos','Inspection photos')}
         ${find('Inspection reports','Inspection reports')}
         ${find('Signed documents/Leases','Signed leases',true)}
         ${find('Signed documents/Mandates','Signed mandates',true)}
         <div>${sp(PB_SP_MASTER+'BC%20Rules','Body corporate rules','Filed by complex, not by property')}</div>
-      </div><div class="note">These search SharePoint for the file code or the street number and name. If nothing comes up, open the whole folder: it may be filed under another name, or not filed yet. Check the address on anything you open.</div></div>
+      </div><div class="note">These search SharePoint for the file code or the street number and name. If nothing comes up, open the whole folder: it may be filed under another name, or not filed yet. Check the address on anything you open.</div></details></div>
       ${notes.length?`<div class="panel"><h4>Notes</h4>${notes.map(x=>`<div style="margin-top:8px;overflow-wrap:anywhere">${esc(x)}</div>`).join('')}</div>`:''}
     </div><div>
-      <div class="panel"><h4>The lease</h4>${dl.length?`<dl>${dl.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`:'<div class="muted">No lease details on the Hub.</div>'}</div>
+      <div class="panel"><h4>The lease</h4>${dl.length?`<dl>${dl.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`:'<div class="muted">No lease details on the Hub.</div>'}<div class="ppx-gap">Not held on the Hub yet: deposit, escalation, parking, pets, smoking and gate. Read them in the signed lease.<span id="ppx-leaselink"></span></div></div>
       <div class="panel"><h4>Current tenant</h4>${tenHtml}<div class="note">Only the current tenant is held. The next tenant becomes /02.</div></div>
       <div class="panel"><h4>Landlord(s)</h4>${llHtml}</div>
-      <div class="panel"><h4>History</h4>${ppxHistory_(prop,tcy)}</div>
-    </div></div>
+      </div></div>
+    <div class="panel" id="ppx-s-photos" style="margin-bottom:16px"><h4>Photos</h4><div class="ppx-gal" id="ppx-gal"></div><div id="ppx-albs"></div><div class="note">Pictures and albums open in SharePoint. <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Advertising Photos'))}">Advertising photos</a> · <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Inspection Photos'))}">Inspection photos</a></div></div>
+    <div class="panel" id="ppx-s-history" style="margin-bottom:16px"><h4>History</h4><div id="ppx-history">${ppxHistory_(prop,tcy)}</div></div>
     <div class="grid">${pbAccessPanel(prop)}</div></div>`;
-  ppxLoad_(); ppxPhotos_(code);
+  ppxLoad_(); ppxPhotos_(code); ppxPapers_(code);
 }
 
 function openProfile(code){
