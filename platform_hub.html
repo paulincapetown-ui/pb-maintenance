@@ -482,7 +482,7 @@
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 26.12.2026a · sign out</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 26.12.2026b · sign out</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -3194,6 +3194,7 @@ function showInspectionForm(prefill, edit){
       <div id="i-mw" class="muted"></div>
       <label>Wording, change it as you like</label><textarea id="i-mt" style="min-height:190px"></textarea>
       <div class="actions"><button type="button" class="btn btn-ghost" onclick="insSend_('email')">Open in Outlook</button><button type="button" class="btn btn-ghost" onclick="insSend_('wa')">Open in WhatsApp</button><button type="button" class="btn btn-ghost" onclick="insMsg_(true)">Reset the wording</button></div>
+      <div class="muted" id="i-wn"><b>WhatsApp:</b> check that it is on the office number, 065 847 5310, before you press Send.</div>
       <div class="muted">You press Send there. Then save the inspection below.</div></div>
     <div class="actions"><button class="btn btn-primary" id="i-save" onclick="submitInspection('${edit?escJs(e.inspectionId):''}')">Save inspection</button><button class="btn btn-ghost" onclick="showInspections()">Cancel</button></div></div>`;
   pbCodeList(); document.getElementById('i-code').addEventListener('input',()=>{ insLookup(); insMsg_(); }); if(prefill) insLookup();
