@@ -658,6 +658,58 @@
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01ms!important;scroll-behavior:auto!important} .btn:active,.chip:active,.tile:active,.ppx-jump:active,.nav-item:active,.pb-bot button:active{transform:none}}
   @media(prefers-reduced-transparency:reduce){.topbar,.pb-bot{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
   @media(prefers-contrast:more){:root{--line:#8d93a8;--muted:#3a4054}}
+  /* Apple Motion, release 15, 26.12.2026. Movement only: nothing here changes what a button does. Only transform and opacity move. */
+  :root{--spring:cubic-bezier(.2,.8,.2,1)}
+  @supports(transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.0531,0.168,0.302,0.433,0.55,0.649,0.73,0.795,0.846,0.885,0.916,0.939,0.956,0.969,0.979,0.986,0.991,0.995,0.998,1)}}
+  /* Press: down at once, back on a spring */
+  .btn,.chip,.tile,.ppx-jump,.ppx-pill,.pb-bot button,.nav-item,.back,.signout,.ldx-new,.ppx-docs a{touch-action:manipulation;transition:background-color .15s,transform .32s var(--spring)}
+  .btn:active,.chip:active,.tile:active,.ppx-jump:active,.ppx-pill:active,.pb-bot button:active,.nav-item:active,.back:active,.signout:active,.ldx-new:active,.ppx-docs a:active{transform:scale(.97);transition:transform .1s ease-out}
+  .tile:active{transform:scale(.985)}
+  .btn:disabled:active{transform:none}
+  .res-item,tr.clickable{touch-action:manipulation}
+  .res-item:active,tr.clickable:active>td{background:var(--tint)}
+  /* Pop ups grow out of the button that opened them and go back to it. The same step can be turned round halfway. */
+  .ppx-dlg,.ppx-big{position:fixed;inset:0;z-index:900;overflow:auto;opacity:0;transform:scale(.94);pointer-events:none;transition:opacity .2s ease-out,transform .2s ease-out,display .2s allow-discrete,overlay .2s allow-discrete}
+  .ppx-dlg{max-height:calc(100vh - 32px)}
+  .ppx-dlg::backdrop,.ppx-big::backdrop{opacity:0;transition:opacity .2s ease-out,display .2s allow-discrete,overlay .2s allow-discrete}
+  .ppx-dlg[open],.ppx-big[open]{opacity:1;transform:none;pointer-events:auto;transition:opacity .16s ease-out,transform .42s var(--spring),display .42s allow-discrete,overlay .42s allow-discrete}
+  .ppx-dlg[open]::backdrop,.ppx-big[open]::backdrop{opacity:1}
+  .ppx-dlg.pb-now,.ppx-dlg.pb-now::backdrop{transition:none}
+  /* Search results drop from the search box */
+  .results{opacity:0;transform:translateY(-8px) scale(.985);transform-origin:50% 0;pointer-events:none;transition:opacity .14s ease-out,transform .14s ease-out,display .14s allow-discrete}
+  .results.show{opacity:1;transform:none;pointer-events:auto;transition:opacity .14s ease-out,transform .32s var(--spring),display .32s allow-discrete}
+  /* Messages rise from the bottom edge and leave the same way */
+  #pb-say{transition:opacity .2s ease-out,transform .36s var(--spring),display .2s allow-discrete}
+  #pb-say[style*="display: none"]{opacity:0;transform:translateY(16px);pointer-events:none}
+  #pb-fresh{transition:opacity .2s ease-out,transform .36s var(--spring),display .2s allow-discrete}
+  #pb-fresh[style*="display: none"]{opacity:0;transform:translateX(-50%) translateY(16px);pointer-events:none}
+  @starting-style{
+    .ppx-dlg[open],.ppx-big[open]{opacity:0;transform:scale(.94)}
+    .ppx-dlg[open]::backdrop,.ppx-big[open]::backdrop{opacity:0}
+    .results.show{opacity:0;transform:translateY(-8px) scale(.985)}
+    #pb-say{opacity:0;transform:translateY(16px)}
+    #pb-fresh{opacity:0;transform:translateX(-50%) translateY(16px)}
+  }
+  /* Phone menu: a sheet that slides out of the bar and can be dragged or flicked back */
+  .pb-scrim,.pb-grab{display:none}
+  @media(max-width:640px){
+    .pb-scrim.on{display:block;position:fixed;inset:0;z-index:805;background:rgba(24,32,72,.38);opacity:0;touch-action:none}
+    .sidebar.open{box-shadow:0 60px 0 #fff,0 -8px 30px rgba(24,32,72,.16);padding-top:0;overscroll-behavior:contain}
+    .sidebar.open.pb-fit{touch-action:none}
+    .sidebar.open .pb-grab{display:block;grid-column:1/-1;position:sticky;top:0;z-index:1;height:24px;margin:0 -14px -2px;background:#fff;border-radius:20px 20px 0 0;touch-action:none;cursor:grab}
+    .pb-grab::before{content:"";position:absolute;left:50%;top:9px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#c3c7d6}
+  }
+  /* Asked for less movement: short plain fades, nothing slides or grows */
+  @media(prefers-reduced-motion:reduce){
+    .ppx-dlg,.ppx-big,.results,#pb-say,#pb-fresh{transition:opacity .15s ease-out,display .15s allow-discrete,overlay .15s allow-discrete!important}
+    .ppx-dlg::backdrop,.ppx-big::backdrop{transition:opacity .15s ease-out,display .15s allow-discrete,overlay .15s allow-discrete!important}
+    .ppx-dlg,.ppx-big,.results,.results.show,#pb-say,#pb-say[style*="display: none"]{transform:none!important}
+    #pb-fresh,#pb-fresh[style*="display: none"]{transform:translateX(-50%)!important}
+    .ppx-dlg.pb-now,.ppx-dlg.pb-now::backdrop{transition:none!important}
+    .btn:active,.chip:active,.tile:active,.ppx-jump:active,.nav-item:active,.ppx-pill:active,.pb-bot button:active,.back:active,.signout:active,.ldx-new:active,.ppx-docs a:active{transform:none}
+    .btn:active,.chip:active,.tile:active,.ppx-jump:active,.ppx-pill:active,.pb-bot button:active,.nav-item:active{opacity:.7}
+  }
+  @media(prefers-contrast:more){.sidebar.open,.ppx-dlg,.results{border:2px solid var(--navy)}}
 </style>
 </head>
 <body>
@@ -697,7 +749,7 @@
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#5D627F;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 26.12.2026c</div>
+<div class="pb-build" style="text-align:center;color:#5D627F;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 26.12.2026d</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -1080,7 +1132,7 @@ async function pbFormSave_(o){
   if(document.body.contains(o.btn)) o.after();
   return true;
 }
-function setNav(id){ try{ pbBot_(id); }catch(e){} document.querySelectorAll('.nav-item').forEach(n=>{ n.classList.remove('active'); n.removeAttribute('aria-current'); }); var el=document.getElementById(id); if(el){ el.classList.add('active'); el.setAttribute('aria-current','page'); } }
+function setNav(id){ try{ pbBot_(id); pbScr_(id); }catch(e){} document.querySelectorAll('.nav-item').forEach(n=>{ n.classList.remove('active'); n.removeAttribute('aria-current'); }); var el=document.getElementById(id); if(el){ el.classList.add('active'); el.setAttribute('aria-current','page'); } }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 /* 05.12.2026 (B7): for text that goes inside a quoted argument of an onclick handler. A name such as O'Brien stays one argument. */
 function escJs(s){ return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ')); }
@@ -1377,7 +1429,7 @@ function pbLeadTrack_(s){
 function openCount(){ return UA.filter(a=>(a.status||'').toLowerCase()!=='done').length; }
 function updateBadge(){ var b=document.getElementById('ua-badge'); var n=openCount(); if(n>0){ b.textContent=n; b.style.display='inline-block'; } else b.style.display='none'; pbSideB_(); pbTilesRefresh_(); }
 
-function ppxMore_(){ const b=document.getElementById('ppx-more'), x=document.getElementById('ppx-morebox'); x.hidden=!x.hidden; b.setAttribute('aria-expanded',String(!x.hidden)); b.textContent=x.hidden?'More':'Less'; }
+function ppxMore_(){ const b=document.getElementById('ppx-more'), x=document.getElementById('ppx-morebox'); x.hidden=!x.hidden; b.setAttribute('aria-expanded',String(!x.hidden)); b.textContent=x.hidden?'More':'Less'; if(!x.hidden) pbIn_(x,-6); }
 let SHOW_ENDED=false; /* Properties page: ended properties hidden unless asked for (03.10.2026) */
 function propEnded(p){ return /^ENDED\b/i.test(String((p&&p.notes)||'').trim()); }
 function toggleEnded(){ SHOW_ENDED=!SHOW_ENDED; const f=document.getElementById('flt'); showList(f?f.value:''); }
@@ -1671,10 +1723,10 @@ function ppxBig_(code,i){
   d=document.createElement('dialog'); d.id='ppx-big'; d.className='ppx-big'; d.setAttribute('aria-label','Property photo');
   d.innerHTML='<img alt=""><div class="f"><button class="btn btn-ghost btn-sm">Back</button><span class="muted"></span><button class="btn btn-ghost btn-sm">Next</button><button class="btn btn-primary btn-sm">Close</button></div>';
   const [bk,nx,cl]=d.querySelectorAll('button'), go=n=>{ i=(i+n+l.length)%l.length; d.querySelector('img').src=l[i]; d.querySelector('span').textContent=(i+1)+' of '+l.length; };
-  bk.onclick=()=>go(-1); nx.onclick=()=>go(1); cl.onclick=()=>d.close(); d.onclose=()=>d.remove();
+  bk.onclick=()=>go(-1); nx.onclick=()=>go(1); cl.onclick=()=>d.close(); d.onclose=()=>setTimeout(()=>d.remove(),260);
   d.onclick=e=>{ if(e.target===d) d.close(); }; d.onkeydown=e=>{ if(e.key==='ArrowLeft') go(-1); if(e.key==='ArrowRight') go(1); };
   if(l.length<2) bk.hidden=nx.hidden=true;
-  document.body.appendChild(d); go(0); d.showModal(); cl.focus();
+  document.body.appendChild(d); go(0); pbOpen_(d); cl.focus();
 }
 async function ppxGive_(sel,key,code){
   const who=sel.value, nm=who==='none'?'':(ppxPeople_().find(x=>x.key===who)||{}).name; sel.disabled=true; PPX_SEQ++; pbSay_('Saving...','busy');
@@ -1718,7 +1770,7 @@ async function ppxPaperAdd_(code){
   d=document.createElement('dialog'); d.id='ppx-dlg'; d.className='ppx-dlg';
   const prop=resolve(code).prop||{}, close='<button class="btn btn-ghost" onclick="document.getElementById(\'ppx-dlg\').close()">Cancel</button>', foot=b=>`<div id="ppx-dlg-msg" role="alert" style="color:var(--red);margin-top:10px"></div><div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">${close}${b}</div>`;
   const head=`<h3>Add a paper</h3><div class="muted" style="margin-top:4px">${esc(code)}${prop.address?', '+esc(prop.address):''}</div>`;
-  d.innerHTML=head+'<p>Checking your Microsoft sign in...</p>'+foot(''); document.body.appendChild(d); d.showModal();
+  d.innerHTML=head+'<p>Checking your Microsoft sign in...</p>'+foot(''); document.body.appendChild(d); pbOpen_(d);
   let why=''; try{ await ppxMsLoad_(); await ppxMsToken_(); }catch(e){ why=String(e.message)==='auth'?'auth':'net'; }
   if(!d.isConnected||!d.open) return;
   if(why){ d.innerHTML=head+(why==='auth'?'<p>Papers are kept in SharePoint, so connect your work Microsoft account first. You come straight back here.</p>':'<p>Microsoft could not be reached. Check your internet and try again.</p>')+foot(`<button class="btn btn-primary" onclick="${why==='auth'?'ppxMsConnect_':'ppxPaperAdd_'}('${escJs(code)}')">${why==='auth'?'Connect Microsoft':'Try again'}</button>`); return; }
@@ -1772,7 +1824,7 @@ function ppxHandymen_(){
   d.innerHTML='<h3>Change handymen</h3><div class="muted" style="margin-top:4px">Type the new name to swap someone. Past repairs keep the name of whoever did them. Untick the box to stop giving someone new work.</div>'
     +PPX.handymen.map((h,i)=>`<div class="box" data-w="${esc(h.key)}"><label for="ppx-${esc(h.key)}"><b>Handyman ${i+1}</b></label><input type="text" id="ppx-${esc(h.key)}" maxlength="60" value="${esc(h.name)}"><label><input type="checkbox" id="ppx-${esc(h.key)}-n"${h.newWork==='no'?'':' checked'}> Give new work to this handyman</label></div>`).join('')
     +'<div id="ppx-dlg-msg" role="alert" style="color:var(--red);margin-top:10px"></div><div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button class="btn btn-ghost" onclick="document.getElementById(\'ppx-dlg\').close()">Cancel</button><button class="btn btn-primary" id="ppx-dlg-save" onclick="ppxSaveHandymen_()">Save</button></div>';
-  document.body.appendChild(d); d.showModal();
+  document.body.appendChild(d); pbOpen_(d);
 }
 async function ppxSaveHandymen_(){
   const d=document.getElementById('ppx-dlg'), msg=document.getElementById('ppx-dlg-msg'), btn=document.getElementById('ppx-dlg-save');
@@ -1877,7 +1929,7 @@ function ppxHist_(kind,code){
     <div style="display:flex;margin-top:14px;justify-content:flex-end"><button class="btn btn-ghost" id="ppx-hclose">Close</button></div>`;
   d.querySelector('#ppx-hclose').onclick=()=>d.close();
   const sv=d.querySelector('#ppx-nsave'); if(sv){ const id=ppxNewId_(); sv.onclick=()=>ppxNoteSave_(d,seq,kind,code,x,id); }
-  document.body.appendChild(d); d.showModal(); d.scrollTop=0;
+  document.body.appendChild(d); pbOpen_(d); d.scrollTop=0;
 }
 function ppxNewId_(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,10).padEnd(8,'0'); }
 async function ppxNoteSave_(d,seq,kind,code,x,id){
@@ -1889,7 +1941,7 @@ async function ppxNoteSave_(d,seq,kind,code,x,id){
   const ok=res.state==='saved'; pbSaveOk_(res,'Your note is still in the box.',false,{ok:'Note saved.'});
   if(!ok){ msg.textContent=res.state==='auth'?'Not saved. Sign in again, then save. Copy the note first.':'The Hub could not confirm that the note was saved. Your words are still here. Press Save again: it is never saved twice.'; return; }
   if(PPX&&Array.isArray(PPX.notes)&&res.row&&!PPX.notes.some(n=>n.noteId===id)) PPX.notes.unshift(res.row);
-  if(seq===PPX_HSEQ&&d.isConnected&&d.open){ d.close(); ppxHist_(kind,code); }
+  if(seq===PPX_HSEQ&&d.isConnected&&d.open){ d.close(); ppxHist_(kind,code); const n=document.getElementById('ppx-dlg'); if(n) n.classList.add('pb-now'); }
 }
 /* 25.12.2026 Add a photo, from the phone or the computer. The browser makes it small first, which also drops the place and time
    the phone hides inside a picture. The photo goes to the private store, never to this public site. */
@@ -1944,7 +1996,7 @@ function ppxPhotoAdd_(code){
     } else PPX_REPS[code]=[res.row&&res.row.t?res.row:{id,d:new Date().toLocaleDateString('en-CA'),by:'',cap,t:out.t}].concat((PPX_REPS[code]||[]).filter(x=>x&&x.id!==id));
     d.close(); if((document.getElementById('ppx')||{dataset:{}}).dataset.code===code){ ppxPhotos_(code); ppxReps_(code); }
   };
-  document.body.appendChild(d); d.showModal();
+  document.body.appendChild(d); pbOpen_(d);
 }
 function ppxHistory_(prop,tcy){
   const code=prop.clientCode, h=[], add=(v,t,s,p,name)=>{ const y=pbYmd(v); h.push({y,t,s,w:p?p.key:'',n:p&&!name?p.name:String(name||'').trim()}); };
@@ -2038,7 +2090,7 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
 }
 
 function openProfile(code){
-  setNav('nav-props');
+  setNav('nav-props'); pbScr_('p:'+code);
   const {prop,tcy}=resolve(code);
   if(!prop){ main.innerHTML='<div class="loading">No match for '+esc(code)+'.</div>'; return; }
   if(prop.accessLevel==='inspection'){   // Candidate, inspection only: address, tenant name and phone
@@ -3335,7 +3387,7 @@ function pbInspType_(i){
   return type;
 }
 function pbInspNext_(code){ const c=pbJobCode_(code), l=INS.filter(i=>(i.status||'').toLowerCase()!=='done'&&pbJobCode_(i.clientCode)===c).sort((a,b)=>(pbYmd(a.dueDate)||'9999').localeCompare(pbYmd(b.dueDate)||'9999')); return l.length?pbInspType_(l[0]):'Routine'; }
-function pbRowMore_(b){ const x=b.nextElementSibling; x.hidden=!x.hidden; b.setAttribute('aria-expanded',String(!x.hidden)); b.textContent=x.hidden?'More':'Less'; }
+function pbRowMore_(b){ const x=b.nextElementSibling; x.hidden=!x.hidden; b.setAttribute('aria-expanded',String(!x.hidden)); b.textContent=x.hidden?'More':'Less'; if(!x.hidden) pbIn_(x,-6); }
 function showInspections(){
   setNav('nav-insp');
   const cand=isCandidate(), adm=isAdmin();
@@ -3609,7 +3661,7 @@ function tdPosOpen_(key){
     <div class="chips" style="margin:0 0 4px">${[['In 1 week',7],['In 2 weeks',14],['In 1 month',30]].map(x=>`<button type="button" class="chip" onclick="document.getElementById('pos-d').value='${pbAddDays(t,x[1])}'">${x[0]}</button>`).join('')}</div>
     <div class="muted">It waits under Waiting on someone until then, for the whole office. On that day it is back under Do now.</div>
     <div id="ppx-dlg-msg" role="alert" style="color:var(--red);margin-top:10px"></div><div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button class="btn btn-ghost" onclick="document.getElementById('ppx-dlg').close()">Cancel</button><button class="btn btn-primary" id="ppx-dlg-save">Save</button></div>`;
-  document.body.appendChild(d); document.getElementById('ppx-dlg-save').onclick=()=>tdPosSave_(key); d.showModal(); document.getElementById('pos-t').focus();
+  document.body.appendChild(d); document.getElementById('ppx-dlg-save').onclick=()=>tdPosSave_(key); pbOpen_(d); document.getElementById('pos-t').focus();
 }
 async function tdPosSave_(key){
   const o=tdPosRec_(key), r=o.rec, d=document.getElementById('ppx-dlg'), msg=document.getElementById('ppx-dlg-msg'), t=pbSastNow().today; if(!r||!d) return;
@@ -3823,16 +3875,100 @@ function pbAsk_(){
     q('What must I do today?',"TD_WHO='me';showToday()")+q('What has nobody taken yet?',"TD_WHO='none';showToday()")+q('Which leases end soon?','showRenewals()')+q('Which repairs are open?',"JOB_CHIP='open';showRepairs()")+q('Which repairs are late?',"JOB_CHIP='late';showRepairs()")+q('Which inspections are due?','showInspections()')+q('Which leads are waiting for us?','showLeads()'));
   results.classList.add('show');
 }
+/* ── Apple Motion, release 15, 26.12.2026. Movement only, no data. ── */
+const PB_CALM=matchMedia('(prefers-reduced-motion:reduce)'), PB_PHONE=matchMedia('(max-width:640px)');
+let PB_AT=null, PB_SCR='', PB_SCRN=null;
+/* iPhones show a pressed button only when the page listens for touches */
+document.addEventListener('touchstart',()=>{},{passive:true});
+document.addEventListener('pointerdown',e=>{ PB_AT={x:e.clientX,y:e.clientY,t:Date.now()}; },{capture:true,passive:true});
+document.addEventListener('keydown',()=>{ PB_AT=null; },true);
+/* Opens a pop up so that it grows from the button pressed */
+function pbOpen_(d){
+  d.showModal();
+  if(PB_AT&&Date.now()-PB_AT.t<1500) d.style.transformOrigin=(PB_AT.x-d.offsetLeft)+'px '+(PB_AT.y-d.offsetTop)+'px';
+}
+/* A short arrival for something the person just asked for */
+function pbIn_(el,dy,ms){
+  if(!el||!el.animate||document.hidden) return;
+  const calm=PB_CALM.matches, f=calm||!dy?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY('+dy+'px)'},{opacity:1,transform:'none'}];
+  const n=calm?140:(ms||240), a=el.animate(f,{duration:n,easing:'cubic-bezier(.2,.8,.2,1)'});
+  setTimeout(()=>a.cancel(),n+80); /* a stalled browser must never leave it invisible */
+}
+/* Fades only when the screen really changes, never on a refresh or while typing in a filter */
+function pbScr_(k){
+  if(PB_SCRN===null) queueMicrotask(()=>{ const n=PB_SCRN; PB_SCRN=null; if(n===PB_SCR) return; const first=!PB_SCR; PB_SCR=n; if(!first) pbIn_(main,0,170); });
+  PB_SCRN=k;
+}
+document.addEventListener('click',e=>{ const s=e.target.closest&&e.target.closest('summary'); if(!s) return; const d=s.parentElement;
+  setTimeout(()=>{ if(d.open) [...d.children].forEach(c=>{ if(c!==s) pbIn_(c,-6); }); },0); });
+/* The phone menu sheet. y is how far down it is: 0 open, h shut. It always moves on from where it is on screen. */
+const PB_SH={on:false,y:0,v:0,to:0,h:1,z:1,raf:0,last:0,g:null,skip:0};
+function pbShEls_(){
+  const sb=document.querySelector('.sidebar'); let sc=document.getElementById('pb-scrim'); if(!sb) return null;
+  if(!sc){ sc=document.createElement('div'); sc.id='pb-scrim'; sc.className='pb-scrim'; sb.before(sc); }
+  if(!sb.querySelector('.pb-grab')){ const g=document.createElement('div'); g.className='pb-grab'; g.setAttribute('aria-hidden','true'); sb.prepend(g); }
+  return {sb,sc};
+}
+function pbShPaint_(){
+  const E=pbShEls_(), S=PB_SH, p=Math.max(0,Math.min(1,1-S.y/S.h)), calm=PB_CALM.matches;
+  E.sb.style.transform=calm?'none':'translate3d(0,'+S.y.toFixed(2)+'px,0)'; E.sb.style.opacity=calm?p:''; E.sc.style.opacity=p;
+}
+function pbShEnd_(){
+  const E=pbShEls_(), S=PB_SH; cancelAnimationFrame(S.raf); S.raf=0; S.v=0; S.y=S.to;
+  if(S.on){ pbShPaint_(); return; }
+  E.sb.classList.remove('open','pb-fit'); E.sc.classList.remove('on'); E.sb.style.transform=E.sb.style.opacity=E.sc.style.opacity=E.sc.style.pointerEvents='';
+}
+function pbShStep_(t){
+  const S=PB_SH, w=2*Math.PI/.34; let dt=Math.max(0,Math.min(.064,(t-S.last)/1000)); S.last=t;
+  for(;dt>0;dt-=.004){ const s=Math.min(dt,.004); S.v+=(-w*w*(S.y-S.to)-2*S.z*w*S.v)*s; S.y+=S.v*s; }
+  if(Math.abs(S.y-S.to)<.5&&Math.abs(S.v)<15){ pbShEnd_(); return; }
+  pbShPaint_(); S.raf=requestAnimationFrame(pbShStep_);
+}
+function pbSheet_(on,v,z){
+  const E=pbShEls_(), S=PB_SH, m=document.getElementById('pb-more'); if(!E) return;
+  if(m) m.setAttribute('aria-expanded',on?'true':'false');
+  if(!PB_PHONE.matches){ S.on=false; S.to=S.h; if(E.sb.classList.contains('open')) pbShEnd_(); return; }
+  if(!on&&!E.sb.classList.contains('open')) return;
+  if(on&&!E.sb.classList.contains('open')){ E.sb.classList.add('open'); E.sc.classList.add('on'); E.sb.scrollTop=0; S.h=E.sb.offsetHeight||1; S.y=S.h; S.v=0;
+    E.sb.classList.toggle('pb-fit',E.sb.scrollHeight<=E.sb.clientHeight+1); }
+  S.on=on; S.to=on?0:S.h; S.z=z||1; if(v!=null) S.v=v; S.g=null; E.sc.style.pointerEvents=on?'':'none';
+  if(document.hidden){ pbShEnd_(); return; }
+  pbShPaint_(); if(!S.raf){ S.last=performance.now(); S.raf=requestAnimationFrame(pbShStep_); }
+  const r=S.raf; setTimeout(()=>{ if(S.raf&&S.raf===r) pbShEnd_(); },400); /* no frame drawn: a stalled phone goes straight to the end */
+}
+(function(){
+  const sb=document.querySelector('.sidebar'), S=PB_SH; if(!sb) return;
+  sb.addEventListener('pointerdown',e=>{
+    if(!PB_PHONE.matches||!sb.classList.contains('open')||!e.isPrimary||e.button||PB_CALM.matches) return;
+    if(!e.target.closest('.pb-grab')&&!sb.classList.contains('pb-fit')) return;
+    if(S.raf){ cancelAnimationFrame(S.raf); S.raf=0; }
+    S.g={id:e.pointerId,y0:e.clientY,base:S.y,moved:false,h:[[e.timeStamp,e.clientY]]};
+  });
+  sb.addEventListener('pointermove',e=>{
+    const g=S.g; if(!g||e.pointerId!==g.id) return;
+    if(!g.moved){ if(Math.abs(e.clientY-g.y0)<10) return; g.moved=true; g.y0=e.clientY; try{ sb.setPointerCapture(g.id); }catch(x){} }
+    g.h.push([e.timeStamp,e.clientY]); while(g.h.length>2&&e.timeStamp-g.h[0][0]>100) g.h.shift();
+    const y=g.base+e.clientY-g.y0; S.y=y<0?(y*S.h*.55)/(S.h+.55*Math.abs(y)):y; pbShPaint_();
+  });
+  const up=e=>{
+    const g=S.g; if(!g||e.pointerId!==g.id) return; S.g=null;
+    if(!g.moved){ pbSheet_(S.on,0); return; }
+    const a=g.h[0], b=g.h[g.h.length-1], dt=b[0]-a[0], v=e.type==='pointerup'&&dt>0&&e.timeStamp-b[0]<80?(b[1]-a[1])/dt*1000:0;
+    S.skip=Date.now()+80;
+    pbSheet_(S.y+(v/1000)*.998/(1-.998)<S.h/2,v,Math.abs(v)>300?.8:1);
+  };
+  sb.addEventListener('pointerup',up); sb.addEventListener('pointercancel',up);
+  document.addEventListener('click',e=>{ if(Date.now()<S.skip){ S.skip=0; e.preventDefault(); e.stopPropagation(); } },true);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&S.raf) pbShEnd_(); });
+  PB_PHONE.addEventListener('change',()=>{ S.on=false; S.to=S.h; if(sb.classList.contains('open')) pbShEnd_(); });
+})();
 /* ── Phone menu ── */
 function pbIc_(k){ return '<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>'; }
-function pbMenuOpen_(on){
-  const sb=document.querySelector('.sidebar'), m=document.getElementById('pb-more'); if(!sb) return;
-  sb.classList.toggle('open',on); if(m) m.setAttribute('aria-expanded',on?'true':'false');
-}
+function pbMenuOpen_(on){ pbSheet_(on); }
 function pbBot_(id){
   const b=document.getElementById('pb-bot'); if(!b) return;
   const l=isCandidate()?[['nav-insp','Inspections','insp'],['nav-urgent','Urgent','urgent'],['nav-props','Properties','props']]:[['nav-today','Today','today'],['nav-props','Properties','props'],['nav-jobs','Repairs','jobs'],['nav-leads','Leads','leads']];
-  b.innerHTML=l.map(x=>`<button type="button" data-n="${x[0]}"${x[0]===id?' class="on" aria-current="page"':''} onclick="document.getElementById('${x[0]}').click()">${pbIc_(x[2])}<span>${x[1]}</span></button>`).join('')+`<button type="button" id="pb-more" aria-expanded="false"${l.some(x=>x[0]===id)?'':' class="on"'} onclick="event.stopPropagation();pbMenuOpen_(!document.querySelector('.sidebar').classList.contains('open'))">${pbIc_('more')}<span>More</span></button>`;
+  b.innerHTML=l.map(x=>`<button type="button" data-n="${x[0]}"${x[0]===id?' class="on" aria-current="page"':''} onclick="document.getElementById('${x[0]}').click()">${pbIc_(x[2])}<span>${x[1]}</span></button>`).join('')+`<button type="button" id="pb-more" aria-expanded="false"${l.some(x=>x[0]===id)?'':' class="on"'} onclick="event.stopPropagation();pbMenuOpen_(!PB_SH.on)">${pbIc_('more')}<span>More</span></button>`;
   pbMenuOpen_(false); pbBotN_();
 }
 /* The red counts of the side menu, shown on the phone bar too. Urgent sits under More for the office. */
