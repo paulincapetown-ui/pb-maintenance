@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://propertybureau.co.za; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Log Maintenance Job — Property Bureau</title>
+  <title>Log a job | The Property Bureau</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;color:#2c3e50;min-height:100vh}
@@ -40,7 +40,7 @@
     .btn-primary{background:#182048;color:#fff}
     .btn-secondary{background:#fff;color:#182048;border:2px solid #182048}
     .success{display:none;background:#fff;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.1);padding:36px;text-align:center;margin-top:20px}
-    .success .tick{width:56px;height:56px;background:#16a34a;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;color:#fff}
+    .success .tick{width:56px;height:56px;background:#1E7A46;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;color:#fff}
     .success h2{font-size:18px;color:#182048;margin-bottom:8px}
     .success .job-id{font-size:22px;font-weight:700;color:#c9a84c;margin:12px 0}
     .success p{font-size:13.5px;color:#555;margin-bottom:20px}
@@ -74,7 +74,138 @@
     @media(max-width:620px){header{padding:10px 14px;gap:14px}header img{height:28px;flex:none}header>div{flex-wrap:wrap;justify-content:flex-end;gap:4px 14px!important}header a{padding:6px 0}}
     .btn{border-radius:999px}
 
-  </style>
+      /* ── Apple design layer, release 15, 26.12.2026: matches the Hub ── */
+    :root{--navy:#182048;--indigo:#2D297D;--red:#C62828;--amber:#C2610C;--green:#1E7A46;--grey:#6b7090;--ink:#1b2033;--muted:#565d70;--line:#e2e4ec;--bg:#f4f5f9;--tint:#ebecf7;--r:14px;--ease:cubic-bezier(.2,.7,.2,1)}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.42;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+    button,input,select,textarea{font-family:inherit}
+    header{position:sticky;top:0;z-index:60;min-height:60px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);color:var(--navy);border-bottom:1px solid var(--line);box-shadow:none;gap:20px;padding:8px 20px}
+    header img{height:34px;filter:none}
+    header a:not(.btn){color:var(--indigo);font-size:14px;font-weight:500;text-decoration:none;min-height:34px;padding:6px 10px;border-radius:9px;display:inline-flex;align-items:center}
+    header a:not(.btn):hover{background:var(--tint);color:var(--navy);opacity:1}
+    header .user-badge{color:var(--muted);font-size:14px;font-weight:500;background:none;border:0;padding:0}
+    header .user-badge:empty{display:none}
+    header .signout-link{color:var(--indigo)!important;font-size:14px!important;font-weight:500!important}
+    header .signout-link:not([style*="none"]){display:inline-flex!important}
+    .pt{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.018em;color:var(--navy);margin:0 0 4px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font-size:15px;font-weight:500;padding:8px 16px;min-height:38px;line-height:20px;letter-spacing:0;text-transform:none;text-decoration:none;box-shadow:none;border:1px solid transparent;cursor:pointer;transition:background .15s,transform .15s var(--ease)}
+    .btn:hover{opacity:1}
+    .btn:active{transform:scale(.975)}
+    .btn:disabled{opacity:.55;cursor:default;transform:none}
+    .btn-sm,.btn-small{font-size:14px;padding:6px 12px;min-height:34px}
+    .btn-primary,.btn-primary:hover{background:var(--navy);color:#fff}
+    .btn-primary:hover{background:var(--indigo)}
+    .btn-outline,.btn-edit,.btn-secondary{background:#fff;color:var(--indigo);border-color:#d3d6e4}
+    .btn-outline:hover,.btn-edit:hover,.btn-secondary:hover{background:var(--tint);color:var(--navy)}
+    .btn-tint,.btn-blue,.btn-green{background:var(--tint);color:var(--navy);font-weight:600}
+    .btn-tint:hover,.btn-blue:hover,.btn-green:hover{background:#dcdef0;color:var(--navy)}
+    .btn-success{background:var(--navy);color:#fff}
+    .btn-success:hover{background:var(--indigo)}
+    .btn-danger{background:#fff;color:var(--red);border-color:#ecc9c9}
+    .btn-danger:hover{background:#fdf0f0}
+    .code,.jid b,.rowlink{font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;font-size:13px;font-weight:600;letter-spacing:.02em;display:inline-block;background:var(--tint);color:var(--navy);border:0;border-radius:6px;padding:2px 7px;line-height:18px;white-space:nowrap}
+    :focus-visible{outline:3px solid rgba(45,41,125,.55)!important;outline-offset:2px}
+    input::placeholder,textarea::placeholder{color:#6a7085;opacity:1}
+    .pb-build{color:#5d6478!important;font-size:12px!important}
+    .muted{color:var(--muted)}
+    @media(max-width:640px){
+      body{font-size:16px}
+      header{padding:8px 16px;gap:8px;min-height:56px}
+      header img{height:28px}
+      .btn,.btn-sm,.btn-small{min-height:44px;font-size:16px}
+      header a:not(.btn){min-height:44px}
+      input,select,textarea{font-size:16px!important}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01ms!important;scroll-behavior:auto!important}.btn:active{transform:none}}
+    @media(prefers-reduced-transparency:reduce){header{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+    @media(prefers-contrast:more){:root{--line:#8d93a8;--muted:#3a4054}}
+    header>div{gap:6px!important}
+    .page-title{background:none;border:0;color:var(--ink);padding:26px 20px 0;margin:0 auto;box-shadow:none;text-align:left}
+    .page-title h1{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.018em;color:var(--navy);margin:0 0 4px}
+    .page-title p{font-size:15px;line-height:21px;color:var(--muted);opacity:1;margin:0;max-width:68ch}
+    .container{padding:18px 20px 24px;margin:0 auto}
+    .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:none;margin-bottom:16px;overflow:hidden}
+    .card-header{background:none;color:var(--navy);font-size:17px;line-height:22px;font-weight:600;text-transform:none;letter-spacing:0;padding:18px 22px 0;border:0}
+    .card-body{padding:14px 22px 22px}
+    .form-row{gap:14px;margin-bottom:14px} .form-row:last-child{margin-bottom:0}
+    .field{min-width:0}
+    .field label,.field-group-label{font-size:14px;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0;margin-bottom:6px}
+    .field-group-label{font-weight:600;color:var(--navy);border:0}
+    .field label .req{color:var(--red)}
+    .field input,.field select,.field textarea{border:1px solid #c9cdda;border-radius:10px;font-size:15px;line-height:21px;min-height:40px;padding:8px 12px;color:var(--ink);background:#fff;box-shadow:none;width:100%}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--indigo);outline:3px solid rgba(45,41,125,.18)!important;outline-offset:0;box-shadow:none}
+    @media(max-width:640px){
+      header{flex-wrap:wrap} header>div{width:100%;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;margin:0 -10px;scrollbar-width:none} header>div>*{flex:none}
+      .page-title{padding:18px 16px 0} .container{padding:14px 16px 20px}
+      .card-header{padding:16px 16px 0} .card-body{padding:12px 16px 16px}
+      .form-row{grid-template-columns:1fr!important;gap:14px} .field:empty{display:none}
+      .field input,.field select,.field textarea{min-height:44px}
+    }
+    .page-title{max-width:720px}
+    #codeHint{font-size:13px!important;line-height:18px;margin-top:4px}
+    .extra-toggle{color:var(--indigo);font-size:14px;font-weight:500;background:none;border:0;min-height:34px;padding:6px 10px;margin-left:-10px;border-radius:9px;text-decoration:none;cursor:pointer}
+    .extra-toggle:hover{background:var(--tint);color:var(--navy);text-decoration:none}
+    .reqnote{font-size:14px;color:var(--muted);margin:0 0 14px}
+    .actions{gap:10px} .actions .btn-primary{min-width:140px}
+    .success{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:none;padding:40px 28px;text-align:center}
+    .success .tick{width:56px;height:56px;line-height:56px;margin:0 auto 16px;border-radius:50%;background:#e7f4ec;color:var(--green);font-size:26px;font-weight:700}
+    .success h2{font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.015em;color:var(--navy)}
+    .success .job-id{font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;display:inline-block;background:var(--tint);color:var(--navy);border:0;border-radius:8px;font-size:18px;font-weight:600;padding:6px 12px;margin:12px 0}
+    .success p{font-size:15px;color:var(--muted)}
+    .success .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+    .success .links a{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font-size:15px;font-weight:500;min-height:40px;padding:8px 18px;text-decoration:none;border:1px solid transparent;margin:0}
+    .success .links a.primary{background:var(--navy);color:#fff} .success .links a.primary:hover{background:var(--indigo)}
+    .success .links a.secondary{background:#fff;color:var(--indigo);border-color:#d3d6e4} .success .links a.secondary:hover{background:var(--tint)}
+    @media(max-width:640px){.actions .btn{flex:1} .extra-toggle,.success .links a{min-height:44px;font-size:16px} .success .links a{flex:1 1 100%}}
+    /* Apple Motion, 26.12.2026, jobs, Log a job and Reviews. Movement only. Only transform and opacity move. */
+  :root{--spring:cubic-bezier(.2,.8,.2,1)}
+  @supports(transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.0531,0.168,0.302,0.433,0.55,0.649,0.73,0.795,0.846,0.885,0.916,0.939,0.956,0.969,0.979,0.986,0.991,0.995,0.998,1)}}
+  /* Press: down at once, back on a spring */
+  .btn,.btn-primary,.btn-secondary,.chip,.jchip,.jview button,.stat-card,.jcard,.l-btn,.detail-close,.modal-close,.extra-toggle{touch-action:manipulation;transition:background-color .15s,border-color .15s,transform .32s var(--spring)}
+  .btn:active,.btn-primary:active,.btn-secondary:active,.chip:active,.jchip:active,.jview button:active,.extra-toggle:active,.l-btn:active,.detail-close:active,.modal-close:active{transform:scale(.97);transition:transform .1s ease-out}
+  .stat-card:active,.jcard:active:not(:has(button:active,a:active)){transform:scale(.985);transition:transform .1s ease-out}
+  .btn:disabled:active,.btn-primary:disabled:active,.l-btn:disabled:active{transform:none}
+  /* Job drawer: in from the right, out to the right, can be turned round halfway */
+  .detail-pane{transform:translateX(100%);visibility:hidden;transition:transform .26s cubic-bezier(.4,0,.8,.6),visibility 0s .26s}
+  .detail-pane.open{transform:none;visibility:visible;transition:transform .42s var(--spring),visibility 0s}
+  .detail-overlay{opacity:0;pointer-events:none;transition:opacity .2s ease-out,display .2s allow-discrete}
+  .detail-overlay.open{opacity:1;pointer-events:auto}
+  /* Email and WhatsApp windows grow from the button pressed */
+  .modal-overlay{opacity:0;pointer-events:none;transition:opacity .2s ease-out,display .2s allow-discrete}
+  .modal-overlay.open{opacity:1;pointer-events:auto;transition:opacity .16s ease-out,display .16s allow-discrete}
+  .modal-overlay .modal{transform:scale(.94);transition:transform .2s ease-out}
+  .modal-overlay.open .modal{transform:none;transition:transform .42s var(--spring)}
+  /* Messages rise from the bottom edge and leave the same way */
+  .toast{opacity:0;transition:opacity .2s ease-out,transform .36s var(--spring)}
+  .toast.show{opacity:1}
+  #pb-say{transition:opacity .2s ease-out,transform .36s var(--spring),display .2s allow-discrete}
+  #pb-say[style*="display: none"]{opacity:0;transform:translateY(16px);pointer-events:none}
+  /* Parts that open on the page, and the sign in steps after the first */
+  .extra-fields,#success-panel,#ls2b,#ls2c,#ls2d{transition:opacity .2s ease-out,transform .32s var(--spring)}
+  @starting-style{
+    .detail-overlay.open,.modal-overlay.open{opacity:0}
+    .modal-overlay.open .modal{transform:scale(.94)}
+    #pb-say{opacity:0;transform:translateY(16px)}
+    .extra-fields{opacity:0;transform:translateY(-6px)}
+    #success-panel{opacity:0;transform:translateY(8px)}
+    #ls2b,#ls2c,#ls2d{opacity:0;transform:translateX(12px)}
+  }
+  /* Asked for less movement: short plain fades, nothing slides or grows */
+  @media(prefers-reduced-motion:reduce){
+    .detail-pane,.detail-pane.open{transform:none;transition:opacity .15s ease-out,visibility .15s}
+    .detail-pane{opacity:0}.detail-pane.open{opacity:1}
+    .modal-overlay .modal,.modal-overlay.open .modal,#pb-say,#pb-say[style*="display: none"]{transform:none}
+    .toast,.toast.show{transform:translateX(-50%)}
+    .modal-overlay .modal{transition:none}
+    .toast,#pb-say,.extra-fields,#success-panel,#ls2b,#ls2c,#ls2d{transition:opacity .15s ease-out,display .15s allow-discrete}
+    @starting-style{.extra-fields,#success-panel,#ls2b,#ls2c,#ls2d,#pb-say{transform:none}}
+    .btn:active,.btn-primary:active,.btn-secondary:active,.chip:active,.jchip:active,.jview button:active,.stat-card:active,.jcard:active:not(:has(button:active,a:active)),.extra-toggle:active,.l-btn:active,.detail-close:active,.modal-close:active{transform:none;opacity:.7}
+  }
+  @media(prefers-contrast:more){.detail-pane,.modal{border:2px solid #182048}}
+
+/* Contrast: was 3.54 to 1, now over 4.5 to 1 */
+body .no-emails{color:#565d70!important}
+</style>
 </head>
 <body>
 
@@ -82,16 +213,16 @@
 <header>
   <img src="https://propertybureau.co.za/wp-content/uploads/2026/03/PropertyBureauLogo-1.svg" alt="Property Bureau" onerror="this.style.display='none'"/>
   <div style="display:flex;gap:18px;align-items:center">
-    <a href="platform_hub.html">⌂ Platform Hub</a>
-    <a href="dashboard.html">Dashboard →</a>
+    <a href="platform_hub.html">Platform Hub</a>
+    <a href="dashboard.html">Jobs</a>
     <span class="user-badge" id="user-badge"></span>
     <a href="#" class="signout-link" id="signout-link" style="display:none" onclick="doLogout();return false">Sign out</a>
   </div>
 </header>
 
 <div class="page-title">
-  <h1>Log Maintenance Job</h1>
-  <p>Fill in what you know — not all fields are required to get a job logged.</p>
+  <h1>Log a job</h1>
+  <p>Fill in what you know. Not every field is needed to log a job.</p>
 </div>
 
 <div class="container" id="form-wrapper">
@@ -103,12 +234,12 @@
       <div class="card-body">
         <div class="form-row">
           <div class="field">
-            <label>Date Logged <span class="req">*</span></label>
+            <label for="dateLogged">Date Logged <span class="req">*</span></label>
             <input type="date" name="dateLogged" id="dateLogged" required/>
           </div>
           <div class="field">
-            <label>Status</label>
-            <select name="status">
+            <label for="f-status">Status</label>
+            <select id="f-status" name="status">
               <option value="Logged">Logged</option>
               <option value="In Progress">In Progress</option>
               <option value="Awaiting Parts">Awaiting Parts</option>
@@ -118,26 +249,26 @@
         </div>
         <div class="form-row">
           <div class="field">
-            <label>File Code</label>
+            <label for="clientCode">File Code</label>
             <input type="text" name="clientCode" id="clientCode" placeholder="e.g. L176" autocomplete="off" list="codeList"/>
             <datalist id="codeList"></datalist>
-            <span id="codeHint" style="font-size:11.5px;color:#16a34a;min-height:14px"></span>
+            <span id="codeHint" role="status" style="font-size:11.5px;color:#1E7A46;min-height:14px"></span>
           </div>
           <div class="field">
-            <label>Property Name <span class="req">*</span></label>
+            <label for="property">Property Name <span class="req">*</span></label>
             <input type="text" name="property" id="property" placeholder="e.g. 12 Beach Road, Sea Point" required/>
           </div>
         </div>
         <div class="form-row full">
           <div class="field">
-            <label>Issue Description <span class="req">*</span></label>
-            <textarea name="issueDescription" placeholder="Describe the problem clearly…" required></textarea>
+            <label for="f-issueDescription">Issue Description <span class="req">*</span></label>
+            <textarea id="f-issueDescription" name="issueDescription" placeholder="Describe the problem clearly…" required></textarea>
           </div>
         </div>
         <div class="form-row full">
           <div class="field">
-            <label>Task / Correction Required</label>
-            <textarea name="taskRequired" placeholder="What needs to be done?"></textarea>
+            <label for="f-taskRequired">Task / Correction Required</label>
+            <textarea id="f-taskRequired" name="taskRequired" placeholder="What needs to be done?"></textarea>
           </div>
         </div>
       </div>
@@ -149,28 +280,28 @@
       <div class="card-body">
         <div class="form-row">
           <div class="field">
-            <label>Contractor Name</label>
-            <input type="text" name="contractorName" placeholder="Leave blank if not yet assigned"/>
+            <label for="f-contractorName">Contractor Name</label>
+            <input id="f-contractorName" type="text" name="contractorName" placeholder="Leave blank if not yet assigned"/>
           </div>
           <div class="field">
-            <label>Contractor Email</label>
-            <input type="email" name="contractorEmail"/>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="field">
-            <label>Contractor Phone</label>
-            <input type="tel" name="contractorPhone"/>
-          </div>
-          <div class="field">
-            <label>Date Issued to Contractor</label>
-            <input type="date" name="dateIssuedToContractor"/>
+            <label for="f-contractorEmail">Contractor Email</label>
+            <input id="f-contractorEmail" type="email" name="contractorEmail"/>
           </div>
         </div>
         <div class="form-row">
           <div class="field">
-            <label>Estimated Completion Date</label>
-            <input type="date" name="estCompletionDate"/>
+            <label for="f-contractorPhone">Contractor Phone</label>
+            <input id="f-contractorPhone" type="tel" name="contractorPhone"/>
+          </div>
+          <div class="field">
+            <label for="f-dateIssuedToContractor">Date Issued to Contractor</label>
+            <input id="f-dateIssuedToContractor" type="date" name="dateIssuedToContractor"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="f-estCompletionDate">Estimated Completion Date</label>
+            <input id="f-estCompletionDate" type="date" name="estCompletionDate"/>
           </div>
           <div class="field"></div>
         </div>
@@ -183,18 +314,18 @@
       <div class="card-body">
         <div class="form-row">
           <div class="field">
-            <label>Landlord Name</label>
-            <input type="text" name="landlordName"/>
+            <label for="f-landlordName">Landlord Name</label>
+            <input id="f-landlordName" type="text" name="landlordName"/>
           </div>
           <div class="field">
-            <label>Mobile</label>
-            <input type="tel" name="landlordPhone"/>
+            <label for="f-landlordPhone">Mobile</label>
+            <input id="f-landlordPhone" type="tel" name="landlordPhone"/>
           </div>
         </div>
         <div class="form-row">
           <div class="field">
-            <label>Email 1</label>
-            <input type="email" name="landlordEmail"/>
+            <label for="f-landlordEmail">Email 1</label>
+            <input id="f-landlordEmail" type="email" name="landlordEmail"/>
           </div>
           <div class="field"></div>
         </div>
@@ -202,13 +333,13 @@
         <div class="extra-fields" id="landlord-extra">
           <div class="field-group-label">Additional Email Addresses</div>
           <div class="form-row">
-            <div class="field"><label>Email 2</label><input type="email" name="landlordEmail2"/></div>
-            <div class="field"><label>Email 3</label><input type="email" name="landlordEmail3"/></div>
+            <div class="field"><label for="f-landlordEmail2">Email 2</label><input id="f-landlordEmail2" type="email" name="landlordEmail2"/></div>
+            <div class="field"><label for="f-landlordEmail3">Email 3</label><input id="f-landlordEmail3" type="email" name="landlordEmail3"/></div>
           </div>
           <div class="field-group-label">Additional Phone Numbers</div>
           <div class="form-row">
-            <div class="field"><label>Work</label><input type="tel" name="landlordPhoneWork"/></div>
-            <div class="field"><label>Alternative</label><input type="tel" name="landlordPhoneAlt"/></div>
+            <div class="field"><label for="f-landlordPhoneWork">Work</label><input id="f-landlordPhoneWork" type="tel" name="landlordPhoneWork"/></div>
+            <div class="field"><label for="f-landlordPhoneAlt">Alternative</label><input id="f-landlordPhoneAlt" type="tel" name="landlordPhoneAlt"/></div>
           </div>
         </div>
         <button type="button" class="extra-toggle" onclick="toggleExtra('landlord-extra', this)">+ Add more contacts</button>
@@ -221,18 +352,18 @@
       <div class="card-body">
         <div class="form-row">
           <div class="field">
-            <label>Tenant Name</label>
-            <input type="text" name="tenantName"/>
+            <label for="f-tenantName">Tenant Name</label>
+            <input id="f-tenantName" type="text" name="tenantName"/>
           </div>
           <div class="field">
-            <label>Mobile</label>
-            <input type="tel" name="tenantPhone"/>
+            <label for="f-tenantPhone">Mobile</label>
+            <input id="f-tenantPhone" type="tel" name="tenantPhone"/>
           </div>
         </div>
         <div class="form-row">
           <div class="field">
-            <label>Email 1</label>
-            <input type="email" name="tenantEmail"/>
+            <label for="f-tenantEmail">Email 1</label>
+            <input id="f-tenantEmail" type="email" name="tenantEmail"/>
           </div>
           <div class="field"></div>
         </div>
@@ -240,13 +371,13 @@
         <div class="extra-fields" id="tenant-extra">
           <div class="field-group-label">Additional Email Addresses</div>
           <div class="form-row">
-            <div class="field"><label>Email 2</label><input type="email" name="tenantEmail2"/></div>
-            <div class="field"><label>Email 3</label><input type="email" name="tenantEmail3"/></div>
+            <div class="field"><label for="f-tenantEmail2">Email 2</label><input id="f-tenantEmail2" type="email" name="tenantEmail2"/></div>
+            <div class="field"><label for="f-tenantEmail3">Email 3</label><input id="f-tenantEmail3" type="email" name="tenantEmail3"/></div>
           </div>
           <div class="field-group-label">Additional Phone Numbers</div>
           <div class="form-row">
-            <div class="field"><label>Work</label><input type="tel" name="tenantPhoneWork"/></div>
-            <div class="field"><label>Alternative</label><input type="tel" name="tenantPhoneAlt"/></div>
+            <div class="field"><label for="f-tenantPhoneWork">Work</label><input id="f-tenantPhoneWork" type="tel" name="tenantPhoneWork"/></div>
+            <div class="field"><label for="f-tenantPhoneAlt">Alternative</label><input id="f-tenantPhoneAlt" type="tel" name="tenantPhoneAlt"/></div>
           </div>
         </div>
         <button type="button" class="extra-toggle" onclick="toggleExtra('tenant-extra', this)">+ Add more contacts</button>
@@ -259,14 +390,14 @@
       <div class="card-body">
         <div class="form-row full">
           <div class="field">
-            <label>Internal Notes</label>
-            <textarea name="notes" placeholder="Any additional notes for the team…"></textarea>
+            <label for="f-notes">Internal Notes</label>
+            <textarea id="f-notes" name="notes" placeholder="Any additional notes for the team…"></textarea>
           </div>
         </div>
       </div>
     </div>
 
-    <p style="font-size:12px;color:#888;margin-bottom:16px">Fields marked <span style="color:#e74c3c">*</span> are required</p>
+    <p class="reqnote">Fields marked <span style="color:#C62828">*</span> are needed.</p>
     <div class="actions">
       <button type="submit" class="btn btn-primary" id="submit-btn">Log Job</button>
       <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear</button>
@@ -276,12 +407,12 @@
   <!-- Success state -->
   <div class="success" id="success-panel">
     <div class="tick">✓</div>
-    <h2>Job Logged Successfully</h2>
+    <h2 tabindex="-1">Job logged</h2>
     <div class="job-id" id="success-job-id">PB-…</div>
-    <p>The job has been saved to the Property Bureau maintenance log.<br>Open the dashboard to update the job, assign a contractor, or send communications.</p>
+    <p>The job has been saved to the Property Bureau maintenance log.<br>Go to the jobs page to update the job, assign a contractor, or send communications.</p>
     <div class="links">
-      <a href="dashboard.html" class="primary">Open Dashboard</a>
-      <a href="#" class="secondary" id="log-another">Log Another Job</a>
+      <a href="dashboard.html" class="primary">Open jobs</a>
+      <a href="#" class="secondary" id="log-another">Log another job</a>
     </div>
   </div>
 </div>
@@ -680,12 +811,12 @@ function pbLookupCode(){
       n = pbFill('tenantPhoneAlt',  tn.phoneAlt)  || n;
       if (n) filled.push('tenant');
     }
-    hint.style.color = '#16a34a';
+    hint.style.color = '#1E7A46';
     hint.textContent = '✓ ' + (p.address || 'matched') +
-      (filled.length ? ' — ' + filled.join(' + ') + ' filled from registry, check & edit' : '');
+      (filled.length ? '. Filled in: ' + filled.join(' + ') + '. Please check.' : '');
   } else {
-    hint.style.color = '#e67e22';
-    hint.textContent = 'No property with that code — you can still type the address.';
+    hint.style.color = '#A34F08';
+    hint.textContent = 'No property with that code. You can still type the address.';
   }
 }
 document.getElementById('clientCode').addEventListener('change', pbLookupCode);
@@ -761,9 +892,26 @@ function toggleExtra(id, btn) {
   const el = document.getElementById(id);
   const visible = el.style.display === 'block';
   el.style.display = visible ? 'none' : 'block';
-  btn.textContent = visible ? '+ Add more contacts' : '− Hide extra contacts';
+  btn.textContent = visible ? '+ Add more contacts' : 'Hide extra contacts';
 }
+
+// PB-ACCESS: tells screen readers whether the extra contacts are open. Changes no data and no saving.
+(function(){ var t0 = toggleExtra; function mark(){ document.querySelectorAll('.extra-toggle').forEach(function(b){ var p = document.getElementById((b.getAttribute('onclick').match(/'([^']+)'/) || [])[1]); if(p) b.setAttribute('aria-expanded', getComputedStyle(p).display !== 'none'); }); }
+  toggleExtra = function(){ var r = t0.apply(this, arguments); mark(); return r; }; mark(); })();
+/* Apple Motion, 26.12.2026. Movement only, no data. */
+/* iPhones show a pressed button only when the page listens for touches */
+document.addEventListener('touchstart',()=>{},{passive:true});
+/* The Email and WhatsApp windows grow from the button pressed */
+(function(){
+  let at=null;
+  document.addEventListener('pointerdown',e=>{ at={x:e.clientX,y:e.clientY,t:Date.now()}; },{capture:true,passive:true});
+  document.addEventListener('keydown',()=>{ at=null; },true);
+  document.querySelectorAll('.modal-overlay').forEach(o=>new MutationObserver(()=>{
+    const m=o.querySelector('.modal'); if(!m||!o.classList.contains('open')) return;
+    m.style.transformOrigin=at&&Date.now()-at.t<1500?(at.x-m.offsetLeft)+'px '+(at.y-m.offsetTop)+'px':'';
+  }).observe(o,{attributes:true,attributeFilter:['class']}));
+})();
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Log a job · build 25.12.2026b</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Log a job · build 26.12.2026b</div>
 </body>
 </html>

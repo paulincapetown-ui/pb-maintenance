@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://propertybureau.co.za; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Maintenance Dashboard — Property Bureau</title>
+  <title>Maintenance jobs | The Property Bureau</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;color:#2c3e50;min-height:100vh}
@@ -215,7 +215,225 @@
     .jrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
     @media(max-width:600px){.jgrid{grid-template-columns:1fr;padding:8px 12px 20px}.jchips{padding:12px 12px 4px}}
 
-  </style>
+      /* ── Apple design layer, release 15, 26.12.2026: matches the Hub ── */
+    :root{--navy:#182048;--indigo:#2D297D;--red:#C62828;--amber:#C2610C;--green:#1E7A46;--grey:#6b7090;--ink:#1b2033;--muted:#565d70;--line:#e2e4ec;--bg:#f4f5f9;--tint:#ebecf7;--r:14px;--ease:cubic-bezier(.2,.7,.2,1)}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.42;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+    button,input,select,textarea{font-family:inherit}
+    header{position:sticky;top:0;z-index:60;min-height:60px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);color:var(--navy);border-bottom:1px solid var(--line);box-shadow:none;gap:20px;padding:8px 20px}
+    header img{height:34px;filter:none}
+    header a:not(.btn){color:var(--indigo);font-size:14px;font-weight:500;text-decoration:none;min-height:34px;padding:6px 10px;border-radius:9px;display:inline-flex;align-items:center}
+    header a:not(.btn):hover{background:var(--tint);color:var(--navy);opacity:1}
+    header .user-badge{color:var(--muted);font-size:14px;font-weight:500;background:none;border:0;padding:0}
+    header .user-badge:empty{display:none}
+    header .signout-link{color:var(--indigo)!important;font-size:14px!important;font-weight:500!important}
+    header .signout-link:not([style*="none"]){display:inline-flex!important}
+    .pt{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.018em;color:var(--navy);margin:0 0 4px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font-size:15px;font-weight:500;padding:8px 16px;min-height:38px;line-height:20px;letter-spacing:0;text-transform:none;text-decoration:none;box-shadow:none;border:1px solid transparent;cursor:pointer;transition:background .15s,transform .15s var(--ease)}
+    .btn:hover{opacity:1}
+    .btn:active{transform:scale(.975)}
+    .btn:disabled{opacity:.55;cursor:default;transform:none}
+    .btn-sm,.btn-small{font-size:14px;padding:6px 12px;min-height:34px}
+    .btn-primary,.btn-primary:hover{background:var(--navy);color:#fff}
+    .btn-primary:hover{background:var(--indigo)}
+    .btn-outline,.btn-edit,.btn-secondary{background:#fff;color:var(--indigo);border-color:#d3d6e4}
+    .btn-outline:hover,.btn-edit:hover,.btn-secondary:hover{background:var(--tint);color:var(--navy)}
+    .btn-tint,.btn-blue,.btn-green{background:var(--tint);color:var(--navy);font-weight:600}
+    .btn-tint:hover,.btn-blue:hover,.btn-green:hover{background:#dcdef0;color:var(--navy)}
+    .btn-success{background:var(--navy);color:#fff}
+    .btn-success:hover{background:var(--indigo)}
+    .btn-danger{background:#fff;color:var(--red);border-color:#ecc9c9}
+    .btn-danger:hover{background:#fdf0f0}
+    .code,.jid b,.rowlink{font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;font-size:13px;font-weight:600;letter-spacing:.02em;display:inline-block;background:var(--tint);color:var(--navy);border:0;border-radius:6px;padding:2px 7px;line-height:18px;white-space:nowrap}
+    :focus-visible{outline:3px solid rgba(45,41,125,.55)!important;outline-offset:2px}
+    input::placeholder,textarea::placeholder{color:#6a7085;opacity:1}
+    .pb-build{color:#5d6478!important;font-size:12px!important}
+    .muted{color:var(--muted)}
+    @media(max-width:640px){
+      body{font-size:16px}
+      header{padding:8px 16px;gap:8px;min-height:56px}
+      header img{height:28px}
+      .btn,.btn-sm,.btn-small{min-height:44px;font-size:16px}
+      header a:not(.btn){min-height:44px}
+      input,select,textarea{font-size:16px!important}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01ms!important;scroll-behavior:auto!important}.btn:active{transform:none}}
+    @media(prefers-reduced-transparency:reduce){header{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+    @media(prefers-contrast:more){:root{--line:#8d93a8;--muted:#3a4054}}
+    /* sign in */
+    .lo{background:var(--bg)}
+    .lc{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 40px rgba(24,32,72,.08);width:min(400px,100%);padding:36px 32px 28px}
+    .l-logo{text-align:center;margin-bottom:24px}
+    .l-logo img{height:44px;filter:none}
+    .l-title,.l-welcome{font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.015em;color:var(--navy);margin-bottom:4px;text-align:center}
+    .l-sub{font-size:15px;line-height:21px;color:var(--muted);margin-bottom:22px;text-align:center}
+    .l-field label,.modal-field label{font-size:14px;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0;margin-bottom:6px}
+    .l-field input,.modal-field input,.modal-field textarea,.modal-field select,.detail-field input,.detail-field select,.detail-field textarea,.filter-bar input,.filter-bar select{border:1px solid #c9cdda;border-radius:10px;font-size:15px;line-height:21px;min-height:40px;padding:8px 12px;color:var(--ink);background:#fff}
+    .l-field input{min-height:46px;font-size:16px}
+    .l-field input:focus,.modal-field input:focus,.modal-field textarea:focus,.detail-field input:focus,.detail-field select:focus,.detail-field textarea:focus,.filter-bar input:focus,.filter-bar select:focus{border-color:var(--indigo);outline:3px solid rgba(45,41,125,.18)!important;outline-offset:0}
+    .l-btn{min-height:46px;padding:11px;background:var(--navy);border-radius:12px;font-size:16px;font-weight:600;margin-top:6px;transition:background .15s,transform .15s var(--ease)}
+    .l-btn:hover{background:var(--indigo);opacity:1}
+    .l-btn:active{transform:scale(.985)}
+    .l-err{color:var(--red);font-size:14px;line-height:20px;text-align:center}
+    .l-back{display:block;width:100%;min-height:44px;margin-top:6px;padding:8px;color:var(--indigo);font-size:15px;font-weight:500;text-align:center;text-decoration:none;background:none;border:0;border-radius:10px;cursor:pointer}
+    .l-back:hover{background:var(--tint);color:var(--navy);text-decoration:none}
+    .badge-complete,.lt.x{color:#565d70!important}
+    /* page */
+    header .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+    header .btn-signout{background:transparent;color:var(--indigo);border:0;font-size:14px;font-weight:500;min-height:34px;padding:6px 10px;border-radius:9px;margin:0}
+    header .btn-signout:hover{background:var(--tint);color:var(--navy)}
+    .ph{padding:26px 24px 0}
+    .stats{gap:12px;padding:16px 24px 18px;background:none;border:0}
+    .stat-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:none;padding:14px 16px;cursor:pointer;gap:0;align-items:flex-start;transition:background .15s}
+    .stat-card:hover{background:#f6f6fb;box-shadow:none;transform:none}
+    .stat-card.active{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);outline:none}
+    .stat-icon{display:none}
+    .stat-label{font-size:13px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;display:flex;align-items:center;gap:7px}
+    .stat-value{font-size:28px;line-height:34px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--navy)}
+    #card-progress .stat-label::before,#card-overdue .stat-label::before,#card-complete .stat-label::before,.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grey);flex:none}
+    #card-progress .stat-label::before{background:var(--green)} #card-overdue .stat-label::before{background:var(--red)}
+    #stat-nodate{font-size:13px!important;color:var(--indigo)!important;padding:3px 0}
+    .filter-bar{background:none;border:0;box-shadow:none;padding:0 24px 14px;gap:10px;align-items:center}
+    .filter-bar .btn{color:var(--indigo)!important;border-color:#d3d6e4!important}
+    .job-count{font-size:14px;color:var(--muted)}
+    .jchips{padding:0 24px 14px;gap:8px;align-items:center}
+    .jchip{font-size:14px;font-weight:500;min-height:34px;padding:5px 13px;border-radius:999px;background:#fff;color:var(--ink);border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px;cursor:pointer;flex:none}
+    .jchip b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;background:none;padding:0}
+    .jchip.on{background:var(--navy);border-color:var(--navy);color:#fff} .jchip.on b{color:#d5d8ea}
+    .jview{display:inline-flex;background:#e6e8f0;border:0;border-radius:10px;padding:2px;margin-left:auto;flex:none;overflow:visible}
+    .jview button{border:0;background:transparent;color:var(--ink);font-size:14px;font-weight:500;min-height:32px;padding:5px 14px;border-radius:8px;cursor:pointer}
+    .jview button.on{background:#fff;color:var(--navy);font-weight:600;box-shadow:0 1px 3px rgba(24,32,72,.14)}
+    .jgrid{padding:0 24px 24px;gap:14px}
+    .jcard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--grey);border-radius:var(--r);box-shadow:none;padding:16px;transition:background .15s}
+    .jcard:hover{background:#f9f9fd;box-shadow:none;transform:none}
+    .jcard.r{border-left-color:var(--red)} .jcard.a{border-left-color:var(--amber)} .jcard.g{border-left-color:var(--green)} .jcard.x{border-left-color:#9aa0b5}
+    .jcard.sel{box-shadow:inset 0 0 0 1px var(--navy)}
+.jcard .jt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+    .jid{font-size:13px;color:var(--muted);font-weight:400;font-family:inherit;letter-spacing:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .jt{font-size:17px;line-height:22px;font-weight:600;color:var(--navy);margin-top:6px}
+    .where{font-size:15px;color:var(--ink)}
+    .kv dt{color:var(--muted);font-size:14px;font-weight:400;text-transform:none;letter-spacing:0} .kv dd{font-size:15px;color:var(--ink);font-weight:400}
+    .badge,.lt{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:18px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);background:#f1f2f7;border:0;border-radius:999px;padding:3px 10px;white-space:nowrap}
+    .badge-overdue,.lt.r{background:#fdecec;color:#a31f1f} .badge-overdue::before{background:var(--red)}
+    .badge-progress,.lt.g{background:#e7f4ec;color:#17613a} .badge-progress::before{background:var(--green)}
+    .badge-logged,.badge-parts,.lt.a{background:#fdf1e4;color:#8f4405} .badge-logged::before,.badge-parts::before{background:var(--amber)}
+    .late{color:var(--red);font-weight:600}
+    .table-wrap{padding:0 24px 24px}
+    .table-wrap table{background:#fff;border:1px solid var(--line);border-radius:var(--r);border-collapse:separate;border-spacing:0;overflow:hidden;box-shadow:none}
+    thead th{background:#fff;color:var(--muted);font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;padding:11px 16px;border-bottom:1px solid var(--line)}
+    tbody td{font-size:15px;color:var(--ink);padding:11px 16px;border-bottom:1px solid #eef0f5;font-variant-numeric:tabular-nums}
+    tbody td:first-child{font-family:inherit;font-weight:400}
+    tbody tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#f6f6fb} tbody tr.selected{background:var(--tint)}
+    .rowlink{cursor:pointer}
+    .empty-state{font-size:15px;color:var(--muted);padding:44px 20px}
+    .load-err{color:var(--red);text-align:center;padding:40px 20px}
+    /* job panel and message windows */
+    .detail-overlay,.modal-overlay{background:rgba(24,32,72,.32)}
+    .detail-pane{width:min(560px,100vw);box-shadow:-12px 0 40px rgba(24,32,72,.16);transition:transform .32s var(--ease),visibility 0s .32s;visibility:hidden}
+    .detail-pane.open{visibility:visible;transition:transform .32s var(--ease)}
+    .detail-header,.modal-header{background:#fff;color:var(--navy);border-bottom:1px solid var(--line);padding:16px 20px}
+    .detail-header>div{min-width:0;flex:1}
+    .detail-header h3,.modal-header h3{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.01em;color:var(--navy);white-space:normal}
+    .detail-header .job-ref{font-size:14px;color:var(--muted);opacity:1}
+    .detail-close,.modal-close{width:32px;height:32px;flex:none;padding:0;border-radius:50%;background:#eceef4;color:var(--muted);font-size:14px;font-weight:700;line-height:32px;text-align:center;opacity:1}
+    .detail-close:hover,.modal-close:hover{background:#dfe2ec;color:var(--navy)}
+    .detail-section{margin-bottom:26px}
+    .detail-section-title{font-size:17px;line-height:22px;font-weight:600;color:var(--navy);text-transform:none;letter-spacing:0;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+    .detail-field label{font-size:13px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
+    .detail-field .val{font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+    .detail-footer,.modal-footer{border-top:1px solid var(--line);padding:14px 20px;gap:10px}
+    .detail-footer:not(:has(#edit-actions[style*="flex"])){display:none}
+    .email-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+    .email-item-to{font-size:15px;font-weight:600;color:var(--navy)} .email-item-subject{font-size:15px;color:var(--ink)}
+    .email-item-time,.email-item-meta{font-size:13px;color:var(--muted)}
+    .modal{border-radius:18px;box-shadow:0 20px 60px rgba(24,32,72,.24);overflow:hidden}
+    .modal-footer .btn-blue,.modal-footer .btn-green{background:var(--navy);color:#fff;font-weight:500}
+    .modal-footer .btn-blue:hover,.modal-footer .btn-green:hover{background:var(--indigo);color:#fff}
+    .modal-footer:has(.btn-success[style*="inline-flex"]) .btn-blue,.modal-footer:has(.btn-success[style*="inline-flex"]) .btn-green{background:var(--tint);color:var(--navy)}
+    .template-chips .chip{font-size:14px;font-weight:500;min-height:34px;padding:5px 13px;border-radius:999px;background:#fff;color:var(--ink);border:1px solid var(--line);cursor:pointer}
+    .template-chips .chip:hover{background:var(--tint);color:var(--navy);border-color:#d3d6e4}
+    .info-box{background:var(--tint);border:0;border-radius:12px;color:var(--navy);font-size:14px;line-height:20px;padding:12px 14px}
+    .sent-badge{font-size:14px;color:#17613a}
+    .toast{background:var(--navy);border-radius:12px;font-size:15px;font-weight:500;padding:12px 20px;box-shadow:0 10px 30px rgba(24,32,72,.25);visibility:hidden}
+    .toast.show{visibility:visible}
+    /* messages sit above the Save and Cancel bar, so they never cover the buttons */
+    #pb-say{bottom:84px!important} .toast{bottom:84px}
+    #email-body,#wa-body{min-height:190px}
+    @media(max-width:900px){.filter-bar{flex-wrap:wrap}}
+    @media(max-width:640px){
+      .lc{padding:28px 20px 20px}
+      header{flex-wrap:wrap}
+      header .header-actions{flex-wrap:nowrap;overflow-x:auto;width:100%;justify-content:flex-start;gap:8px;padding:3px;scrollbar-width:none}
+      header .header-actions .btn,header .header-actions .user-badge{flex:none}
+      header .btn-signout{min-height:44px}
+      header .header-actions .user-badge{position:absolute;right:92px;top:18px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      header .btn-signout{position:absolute;right:8px;top:5px;padding:6px 10px}
+      .ph{padding:18px 16px 0} .stats{padding:14px 16px;gap:10px} .stat-card{padding:12px 14px}
+      .filter-bar{padding:0 16px 12px} .filter-bar input,.filter-bar select{min-height:44px;width:100%;max-width:none;flex:1 1 100%} .filter-bar select{flex:1 1 40%}
+      .jchips{padding:3px 16px 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .jchip,.jview button,.template-chips .chip{min-height:44px;font-size:15px} .jview{margin-left:0;order:-1}
+      .jgrid{padding:0 16px 20px;grid-template-columns:1fr}
+      .detail-close,.modal-close{width:44px;height:44px;line-height:44px}
+      .detail-grid{grid-template-columns:1fr 1fr} .detail-field input,.detail-field select{min-height:44px;min-width:0}
+      .modal-overlay{align-items:flex-end} .modal{width:100%;max-height:94vh;border-radius:18px 18px 0 0} .modal-footer{flex-wrap:wrap} .modal-footer .btn{flex:1 1 auto}
+      .table-wrap{padding:0 16px 20px;overflow:visible}
+      .table-wrap table,.table-wrap tbody,.table-wrap tr{display:block} .table-wrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      .table-wrap tr{padding:10px 0;border-bottom:1px solid var(--line)} .table-wrap tr:last-child{border-bottom:0}
+      .table-wrap td{display:flex;gap:10px;padding:4px 16px;border:0;max-width:none!important;white-space:normal!important}
+      .table-wrap td[colspan]{display:block}
+      .table-wrap td[data-l]::before{content:attr(data-l);flex:0 0 92px;color:var(--muted);font-size:14px}
+      .rowlink{min-height:28px;line-height:24px}
+    }
+    @supports(height:100dvh){.detail-pane{height:100dvh}}
+    /* Apple Motion, 26.12.2026, jobs, Log a job and Reviews. Movement only. Only transform and opacity move. */
+  :root{--spring:cubic-bezier(.2,.8,.2,1)}
+  @supports(transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.0531,0.168,0.302,0.433,0.55,0.649,0.73,0.795,0.846,0.885,0.916,0.939,0.956,0.969,0.979,0.986,0.991,0.995,0.998,1)}}
+  /* Press: down at once, back on a spring */
+  .btn,.btn-primary,.btn-secondary,.chip,.jchip,.jview button,.stat-card,.jcard,.l-btn,.detail-close,.modal-close,.extra-toggle{touch-action:manipulation;transition:background-color .15s,border-color .15s,transform .32s var(--spring)}
+  .btn:active,.btn-primary:active,.btn-secondary:active,.chip:active,.jchip:active,.jview button:active,.extra-toggle:active,.l-btn:active,.detail-close:active,.modal-close:active{transform:scale(.97);transition:transform .1s ease-out}
+  .stat-card:active,.jcard:active:not(:has(button:active,a:active)){transform:scale(.985);transition:transform .1s ease-out}
+  .btn:disabled:active,.btn-primary:disabled:active,.l-btn:disabled:active{transform:none}
+  /* Job drawer: in from the right, out to the right, can be turned round halfway */
+  .detail-pane{transform:translateX(100%);visibility:hidden;transition:transform .26s cubic-bezier(.4,0,.8,.6),visibility 0s .26s}
+  .detail-pane.open{transform:none;visibility:visible;transition:transform .42s var(--spring),visibility 0s}
+  .detail-overlay{opacity:0;pointer-events:none;transition:opacity .2s ease-out,display .2s allow-discrete}
+  .detail-overlay.open{opacity:1;pointer-events:auto}
+  /* Email and WhatsApp windows grow from the button pressed */
+  .modal-overlay{opacity:0;pointer-events:none;transition:opacity .2s ease-out,display .2s allow-discrete}
+  .modal-overlay.open{opacity:1;pointer-events:auto;transition:opacity .16s ease-out,display .16s allow-discrete}
+  .modal-overlay .modal{transform:scale(.94);transition:transform .2s ease-out}
+  .modal-overlay.open .modal{transform:none;transition:transform .42s var(--spring)}
+  /* Messages rise from the bottom edge and leave the same way */
+  .toast{opacity:0;transition:opacity .2s ease-out,transform .36s var(--spring)}
+  .toast.show{opacity:1}
+  #pb-say{transition:opacity .2s ease-out,transform .36s var(--spring),display .2s allow-discrete}
+  #pb-say[style*="display: none"]{opacity:0;transform:translateY(16px);pointer-events:none}
+  /* Parts that open on the page, and the sign in steps after the first */
+  .extra-fields,#success-panel,#ls2b,#ls2c,#ls2d{transition:opacity .2s ease-out,transform .32s var(--spring)}
+  @starting-style{
+    .detail-overlay.open,.modal-overlay.open{opacity:0}
+    .modal-overlay.open .modal{transform:scale(.94)}
+    #pb-say{opacity:0;transform:translateY(16px)}
+    .extra-fields{opacity:0;transform:translateY(-6px)}
+    #success-panel{opacity:0;transform:translateY(8px)}
+    #ls2b,#ls2c,#ls2d{opacity:0;transform:translateX(12px)}
+  }
+  /* Asked for less movement: short plain fades, nothing slides or grows */
+  @media(prefers-reduced-motion:reduce){
+    .detail-pane,.detail-pane.open{transform:none;transition:opacity .15s ease-out,visibility .15s}
+    .detail-pane{opacity:0}.detail-pane.open{opacity:1}
+    .modal-overlay .modal,.modal-overlay.open .modal,#pb-say,#pb-say[style*="display: none"]{transform:none}
+    .toast,.toast.show{transform:translateX(-50%)}
+    .modal-overlay .modal{transition:none}
+    .toast,#pb-say,.extra-fields,#success-panel,#ls2b,#ls2c,#ls2d{transition:opacity .15s ease-out,display .15s allow-discrete}
+    @starting-style{.extra-fields,#success-panel,#ls2b,#ls2c,#ls2d,#pb-say{transform:none}}
+    .btn:active,.btn-primary:active,.btn-secondary:active,.chip:active,.jchip:active,.jview button:active,.stat-card:active,.jcard:active:not(:has(button:active,a:active)),.extra-toggle:active,.l-btn:active,.detail-close:active,.modal-close:active{transform:none;opacity:.7}
+  }
+  @media(prefers-contrast:more){.detail-pane,.modal{border:2px solid #182048}}
+
+/* Contrast: was 3.54 to 1, now over 4.5 to 1 */
+body .no-emails{color:#565d70!important}
+</style>
 </head>
 <body>
 
@@ -228,51 +446,51 @@
 
     <!-- Step 1: Email -->
     <div id="ls1">
-      <div class="l-title">Sign In</div>
+      <h1 class="l-title">Sign in</h1>
       <div class="l-sub">Property Bureau Maintenance System</div>
       <div class="l-field">
-        <label>Email Address</label>
+        <label for="l-email">Email Address</label>
         <input type="email" id="l-email" placeholder="you@propertybureau.co.za" autocomplete="email"/>
       </div>
       <button class="l-btn" id="ls1-btn" onclick="loginStep1()">Continue →</button>
-      <div class="l-err" id="ls1-err"></div>
+      <div class="l-err" role="alert" id="ls1-err"></div>
     </div>
 
     <!-- Step 2b: Returning user — enter password -->
     <div id="ls2b" style="display:none">
-      <div class="l-welcome" id="ls2b-name"></div>
+      <h1 class="l-welcome" id="ls2b-name"></h1>
       <div class="l-sub">Enter your password to continue.</div>
       <div class="l-field">
-        <label>Password</label>
+        <label for="l-p3">Password</label>
         <input type="password" id="l-p3" placeholder="Your password" autocomplete="current-password"/>
       </div>
       <button class="l-btn" id="ls2b-btn" onclick="loginWithPassword()">Sign In</button>
-      <div class="l-err" id="ls2b-err"></div>
+      <div class="l-err" role="alert" id="ls2b-err"></div>
       <button class="l-back" id="ls2b-forgot" onclick="loginForgot()">Forgot password, or first time here?</button>
       <button class="l-back" onclick="resetLogin()">← Use a different email</button>
     </div>
 
     <!-- Step 2c: Forgot password, link sent (02.11.2026) -->
     <div id="ls2c" style="display:none">
-      <div class="l-welcome">Check your email</div>
+      <h1 class="l-welcome">Check your email</h1>
       <div class="l-sub" id="ls2c-msg"></div>
       <button class="l-back" onclick="resetLogin()">← Back to sign in</button>
     </div>
 
     <!-- Step 2d: Opened from the emailed link, new password (02.11.2026) -->
     <div id="ls2d" style="display:none">
-      <div class="l-welcome">Choose a new password</div>
+      <h1 class="l-welcome">Choose a new password</h1>
       <div class="l-sub">This replaces your old password and signs you out on other devices.</div>
       <div class="l-field">
-        <label>New Password</label>
+        <label for="l-p4">New Password</label>
         <input type="password" id="l-p4" placeholder="At least 8 characters" autocomplete="new-password"/>
       </div>
       <div class="l-field">
-        <label>Confirm Password</label>
+        <label for="l-p5">Confirm Password</label>
         <input type="password" id="l-p5" autocomplete="new-password"/>
       </div>
       <button class="l-btn" id="ls2d-btn" onclick="loginResetPassword()">Save Password &amp; Sign In</button>
-      <div class="l-err" id="ls2d-err"></div>
+      <div class="l-err" role="alert" id="ls2d-err"></div>
       <button class="l-back" onclick="resetLogin()">← Back to sign in</button>
     </div>
 
@@ -287,35 +505,36 @@
     <span class="user-badge" id="user-badge"></span>
     <a href="platform_hub.html" class="btn btn-outline btn-sm">Platform Hub</a>
     <button class="btn btn-outline btn-sm" onclick="loadJobs()">Refresh</button>
-    <a href="form.html" class="btn btn-primary btn-sm">+ Log New Job</a>
+    <a href="form.html" class="btn btn-primary btn-sm">Log a job</a>
     <button class="btn btn-signout" id="signout-btn" style="display:none" onclick="doLogout()">Sign out</button>
   </div>
 </header>
 
 <!-- ── Stats ── -->
+<div class="ph"><h1 class="pt">Maintenance jobs</h1></div>
 <div class="stats">
-  <div class="stat-card" id="card-total" onclick="setStatusFilter('')" title="Show all jobs">
+  <div class="stat-card" role="button" tabindex="0" id="card-total" onclick="setStatusFilter('')" title="Show all jobs">
     <div class="stat-icon total"></div>
-    <div><div class="stat-label">Total Jobs</div><div class="stat-value" id="stat-total">—</div></div>
+    <div><div class="stat-label">Total Jobs</div><div class="stat-value" id="stat-total">&hellip;</div></div>
   </div>
-  <div class="stat-card" id="card-progress" onclick="setStatusFilter('In Progress')" title="Show in-progress jobs">
+  <div class="stat-card" role="button" tabindex="0" id="card-progress" onclick="setStatusFilter('In Progress')" title="Show in-progress jobs">
     <div class="stat-icon progress"></div>
-    <div><div class="stat-label">In Progress</div><div class="stat-value" id="stat-progress">—</div></div>
+    <div><div class="stat-label">In Progress</div><div class="stat-value" id="stat-progress">&hellip;</div></div>
   </div>
-  <div class="stat-card" id="card-overdue" onclick="setStatusFilter('Overdue')" title="Show overdue jobs">
+  <div class="stat-card" role="button" tabindex="0" id="card-overdue" onclick="setStatusFilter('Overdue')" title="Show overdue jobs">
     <div class="stat-icon overdue"></div>
-    <div><div class="stat-label">Overdue</div><div class="stat-value" id="stat-overdue">—</div><div id="stat-nodate" style="font-size:11.5px;color:#4b5468;text-decoration:underline;cursor:pointer" onclick="event.stopPropagation();setStatusFilter('NoDate')"></div></div>
+    <div><div class="stat-label">Overdue</div><div class="stat-value" id="stat-overdue">&hellip;</div><div id="stat-nodate" role="button" tabindex="0" style="font-size:11.5px;color:#4b5468;text-decoration:underline;cursor:pointer" onclick="event.stopPropagation();setStatusFilter('NoDate')"></div></div>
   </div>
-  <div class="stat-card" id="card-complete" onclick="setStatusFilter('Complete')" title="Show completed jobs">
+  <div class="stat-card" role="button" tabindex="0" id="card-complete" onclick="setStatusFilter('Complete')" title="Show completed jobs">
     <div class="stat-icon complete"></div>
-    <div><div class="stat-label">Complete</div><div class="stat-value" id="stat-complete">—</div></div>
+    <div><div class="stat-label">Complete</div><div class="stat-value" id="stat-complete">&hellip;</div></div>
   </div>
 </div>
 
 <!-- ── Filters ── -->
 <div class="filter-bar">
-  <input type="text" id="search-input" placeholder="Search properties, contractors…" oninput="applyFilters()"/>
-  <select id="filter-status" onchange="applyFilters()">
+  <input type="text" id="search-input" aria-label="Search jobs" placeholder="Search properties, contractors…" oninput="applyFilters()"/>
+  <select id="filter-status" aria-label="Filter by status" onchange="applyFilters()">
     <option value="">All Statuses</option>
     <option value="Logged">Logged</option>
     <option value="In Progress">In Progress</option>
@@ -324,7 +543,7 @@
     <option value="Overdue">Overdue</option>
     <option value="NoDate">No completion date</option>
   </select>
-  <select id="filter-property" onchange="applyFilters()">
+  <select id="filter-property" aria-label="Filter by property" onchange="applyFilters()">
     <option value="">All Properties</option>
   </select>
   <button class="btn btn-outline btn-sm" style="color:#555;border-color:#d1d9e0" onclick="clearFilters()">Clear</button>
@@ -345,25 +564,25 @@
         <th>Property</th>
         <th>Issue</th>
         <th>Contractor</th>
-        <th>Est. Completion</th>
+        <th>Due</th>
         <th>Status</th>
       </tr>
     </thead>
     <tbody id="jobs-tbody">
-      <tr><td colspan="7" style="text-align:center;padding:40px;color:#888">Loading jobs…</td></tr>
+      <tr><td colspan="7" style="text-align:center;padding:40px;color:#565d70">Loading jobs…</td></tr>
     </tbody>
   </table>
 </div>
 
 <!-- ── Detail overlay + pane ── -->
 <div class="detail-overlay" id="detail-overlay" onclick="closeDetail()"></div>
-<div class="detail-pane" id="detail-pane">
+<div class="detail-pane" id="detail-pane" role="dialog" aria-modal="true" aria-labelledby="detail-property-title">
   <div class="detail-header">
     <div>
-      <h3 id="detail-property-title">—</h3>
+      <h3 id="detail-property-title"></h3>
       <div class="job-ref" id="detail-job-id"></div>
     </div>
-    <button class="detail-close" onclick="closeDetail()">✕</button>
+    <button class="detail-close" aria-label="Close" onclick="closeDetail()">✕</button>
   </div>
   <div class="detail-body" id="detail-inner"></div>
   <div class="detail-footer">
@@ -375,35 +594,35 @@
 </div>
 
 <!-- ── Email Modal ── -->
-<div class="modal-overlay" id="email-modal">
+<div class="modal-overlay" id="email-modal" role="dialog" aria-modal="true" aria-label="Compose email">
   <div class="modal">
     <div class="modal-header">
       <h3>Compose email</h3>
-      <button class="modal-close" onclick="closeEmailModal()">✕</button>
+      <button class="modal-close" aria-label="Close" onclick="closeEmailModal()">✕</button>
     </div>
     <div class="modal-body">
       <div class="modal-field">
-        <label>Your Name (Staff) *</label>
+        <label for="email-staff-name">Your Name (Staff) *</label>
         <input type="text" id="email-staff-name" placeholder="Your name" oninput="saveStaffName()"/>
       </div>
       <div class="template-chips" id="email-chips"></div>
       <div class="modal-field">
-        <label>To — Name</label>
+        <label for="email-to-name">To: name</label>
         <input type="text" id="email-to-name"/>
       </div>
       <div class="modal-field">
-        <label>To — Email *</label>
+        <label for="email-to-addr">To: email *</label>
         <input type="email" id="email-to-addr"/>
       </div>
       <div class="modal-field">
-        <label>Subject</label>
+        <label for="email-subject">Subject</label>
         <input type="text" id="email-subject"/>
       </div>
       <div class="modal-field">
-        <label>Message</label>
+        <label for="email-body">Message</label>
         <textarea id="email-body"></textarea>
       </div>
-      <div class="info-box">ℹ️ Clicking <strong>Open in Email Client</strong> will open your default email app with this message pre-loaded. The email sends from your own account.<br><br><strong>Did you send it?</strong> Click <strong>Log Email</strong> after sending to record it against this job.</div>
+      <div class="info-box">Clicking <strong>Open in Email Client</strong> will open your default email app with this message pre-loaded. The email sends from your own account.<br><br><strong>Did you send it?</strong> Click <strong>Log Email</strong> after sending to record it against this job.</div>
       <div class="sent-badge" id="email-sent-badge">✓ Email logged</div>
     </div>
     <div class="modal-footer">
@@ -415,31 +634,31 @@
 </div>
 
 <!-- ── WhatsApp Modal ── -->
-<div class="modal-overlay" id="whatsapp-modal">
+<div class="modal-overlay" id="whatsapp-modal" role="dialog" aria-modal="true" aria-label="WhatsApp message">
   <div class="modal">
     <div class="modal-header">
       <h3>WhatsApp message</h3>
-      <button class="modal-close" onclick="closeWhatsAppModal()">✕</button>
+      <button class="modal-close" aria-label="Close" onclick="closeWhatsAppModal()">✕</button>
     </div>
     <div class="modal-body">
       <div class="modal-field">
-        <label>Your Name (Staff) *</label>
+        <label for="wa-staff-name">Your Name (Staff) *</label>
         <input type="text" id="wa-staff-name" placeholder="Your name" oninput="saveStaffNameWa()"/>
       </div>
       <div class="template-chips" id="wa-chips"></div>
       <div class="modal-field">
-        <label>To — Name</label>
+        <label for="wa-to-name">To: name</label>
         <input type="text" id="wa-to-name"/>
       </div>
       <div class="modal-field">
-        <label>Phone (with country code) *</label>
+        <label for="wa-phone">Phone (with country code) *</label>
         <input type="tel" id="wa-phone" placeholder="+27821234567"/>
       </div>
       <div class="modal-field">
-        <label>Message</label>
+        <label for="wa-body">Message</label>
         <textarea id="wa-body"></textarea>
       </div>
-      <div class="info-box">ℹ️ Clicking <strong>Open WhatsApp</strong> will open WhatsApp Web with this message ready to send.<br><br><strong>Did you send it?</strong> Click <strong>Log Message</strong> after sending.</div>
+      <div class="info-box">Clicking <strong>Open WhatsApp</strong> will open WhatsApp Web with this message ready to send.<br><br><strong>Did you send it?</strong> Click <strong>Log Message</strong> after sending.</div>
       <div class="sent-badge" id="wa-sent-badge">✓ WhatsApp logged</div>
     </div>
     <div class="modal-footer">
@@ -450,7 +669,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 // ── CONFIG ──────────────────────────────────────────────────────
@@ -967,7 +1186,7 @@ document.addEventListener('keydown', function(e) {
 function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;') }
 function escJs(s){ return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ')); }
 function fmtDate(s){
-  if(!s) return '—';
+  if(!s) return 'Not set';
   const d = new Date(s);
   if(isNaN(d)) return esc(s);
   return d.toLocaleDateString('en-ZA',{day:'2-digit',month:'short',year:'numeric'});
@@ -981,7 +1200,7 @@ function pbYmd_(s){
   if(isNaN(d)) return '';
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-function fmtDateTime(s){ if(!s) return '—'; try{ return new Date(s).toLocaleString('en-ZA',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) }catch(e){ return s } }
+function fmtDateTime(s){ if(!s) return 'Not set'; try{ return new Date(s).toLocaleString('en-ZA',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) }catch(e){ return s } }
 function isOverdue(j){
   if(!j.estCompletionDate||j.status==='Complete') return false;
   const d = new Date(j.estCompletionDate);
@@ -1002,7 +1221,7 @@ function showToast(msg){ const t=document.getElementById('toast'); t.textContent
 async function loadJobs(){
   const tbody = document.getElementById('jobs-tbody');
   if(!pbFreshSid_()){ pbSignInAgain_(); return; }
-  if(!jobsLoadedOnce) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:#888">Loading jobs…</td></tr>';
+  if(!jobsLoadedOnce) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:#565d70">Loading jobs…</td></tr>';
   // Apps Script GETs fail intermittently (cold start / quota). Retry once
   // after a short pause before surfacing an error to staff.
   let data = null, lastErr = null;
@@ -1020,13 +1239,13 @@ async function loadJobs(){
   }
   if(lastErr){
     if(jobsLoadedOnce){ pbStale_(); return; }
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:#e74c3c">Could not load jobs — '+esc(lastErr.message)+'</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="load-err">Could not load jobs: '+esc(lastErr.message)+'</td></tr>';
     return;
   }
   if(data && data.authRequired){ pbSignInAgain_(); return; }
   if(!data || !Array.isArray(data.jobs)){
     if(jobsLoadedOnce){ pbStale_(); return; }
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:#e74c3c">Could not load jobs. Refresh the page to try again.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="load-err">Could not load jobs. Refresh the page to try again.</td></tr>';
     return;
   }
   allJobs = data.jobs; jobsLoadedOnce = true; pbSayClear_('stale');
@@ -1109,15 +1328,15 @@ function renderTable(){
   tbody.innerHTML = sorted.map(j=>{
     const over = isOverdue(j);
     const sel  = currentJob && currentJob.id===j.id ? ' selected' : '';
-    const eta  = j.estCompletionDate ? (over?'<span style="color:#C62828;font-weight:600">'+fmtDate(j.estCompletionDate)+'</span>':fmtDate(j.estCompletionDate)) : '—';
-    return `<tr onclick="openDetail('${escJs(j.id||'')}')" class="${sel}">
-      <td>${esc(j.id||'—')}</td>
-      <td>${fmtDate(j.dateLogged)}</td>
-      <td>${esc(j.property||'—')}</td>
-      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(j.issueDescription||'—')}</td>
-      <td>${esc(j.contractorName||'—')}</td>
-      <td>${eta}</td>
-      <td>${statusBadge(j)}</td>
+    const eta  = j.estCompletionDate ? (over?'<span style="color:#C62828;font-weight:600">'+fmtDate(j.estCompletionDate)+'</span>':fmtDate(j.estCompletionDate)) : 'Not set';
+    return `<tr onclick="openDetail('${escJs(j.id||'')}')" data-job="${esc(j.id||'')}" class="${sel}">
+      <td data-l="Job"><button type="button" class="rowlink" onclick="event.stopPropagation();openDetail('${escJs(j.id||'')}')">${esc(j.id||'No number')}</button></td>
+      <td data-l="Logged">${fmtDate(j.dateLogged)}</td>
+      <td data-l="Property">${esc(j.property||'Not set')}</td>
+      <td data-l="Issue" style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(j.issueDescription||'Not set')}</td>
+      <td data-l="Contractor">${esc(j.contractorName||'Not set')}</td>
+      <td data-l="Due">${eta}</td>
+      <td data-l="Status">${statusBadge(j)}</td>
     </tr>`;
   }).join('');
   renderCards(sorted);
@@ -1130,7 +1349,7 @@ function pbJobsView_(v){
   v = v==='table' ? 'table' : 'cards';
   try{ localStorage.setItem('pb_jobs_view', v); }catch(e){}
   document.body.classList.toggle('jv-cards', v==='cards');
-  document.querySelectorAll('.jview button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  document.querySelectorAll('.jview button').forEach(b=>{b.classList.toggle('on', b.dataset.v===v);b.setAttribute('aria-pressed', b.dataset.v===v)});
 }
 function pbCardSend_(jobId, kind){
   const j = allJobs.find(x=>x.id===jobId); if(!j) return;
@@ -1145,7 +1364,7 @@ function renderCards(list){
   const view = document.body.classList.contains('jv-cards') ? 'cards' : 'table';
   document.getElementById('jobs-chips').innerHTML = PB_JOB_CHIPS.map(([v,l])=>
     `<button class="jchip${status===v?' on':''}" onclick="setStatusFilter('${escJs(v)}')">${tone[v]?'<i class="dot '+tone[v]+'"></i>':''}${l} <b>${n(v)}</b></button>`).join('')
-    + `<span class="jview"><button data-v="cards" class="${view==='cards'?'on':''}" onclick="pbJobsView_('cards')">Cards</button><button data-v="table" class="${view==='table'?'on':''}" onclick="pbJobsView_('table')">Table</button></span>`;
+    + `<span class="jview"><button data-v="cards" aria-pressed="${view==='cards'}" class="${view==='cards'?'on':''}" onclick="pbJobsView_('cards')">Cards</button><button data-v="table" aria-pressed="${view==='table'}" class="${view==='table'?'on':''}" onclick="pbJobsView_('table')">Table</button></span>`;
   const box = document.getElementById('jobs-cards');
   document.body.classList.add('jobs-ready');
   if(!list.length){ box.innerHTML = '<div class="empty-state">No jobs match the current filters</div>'; return; }
@@ -1153,8 +1372,8 @@ function renderCards(list){
     const c = pbJobTone_(j), over = c==='r', id = escJs(j.id||'');
     const due = j.estCompletionDate ? (over ? '<span class="late">'+fmtDate(j.estCompletionDate)+'</span>' : fmtDate(j.estCompletionDate)) : 'Not set';
     const sel = currentJob && currentJob.id===j.id ? ' sel' : '';
-    return `<div class="jcard ${c}${sel}" onclick="openDetail('${id}')">
-      <div class="ctop"><div><div class="jid">${esc(j.id||'')} · logged ${fmtDate(j.dateLogged)}</div><div class="jt">${esc(j.issueDescription||'No description')}</div></div><span class="lt ${c}">${over?'Overdue':esc(j.status||'Logged')}</span></div>
+    return `<div class="jcard ${c}${sel}" data-job="${esc(j.id||'')}" onclick="openDetail('${id}')">
+      <div class="ctop"><div><div class="jid"><b>${esc(j.id||'')}</b> logged ${fmtDate(j.dateLogged)}</div><div class="jt">${esc(j.issueDescription||'No description')}</div></div><span class="lt ${c}">${over?'Overdue':esc(j.status||'Logged')}</span></div>
       <div class="where">${j.clientCode?'<span class="code">'+esc(j.clientCode)+'</span>':''}${esc(j.property||'No property')}</div>
       <dl class="kv"><dt>Contractor</dt><dd>${esc(j.contractorName||'Not assigned')}</dd><dt>Due</dt><dd>${due}</dd>${over?'<dt>Status</dt><dd>'+esc(j.status||'Logged')+'</dd>':''}</dl>
       <div class="jrow"><button class="btn btn-sm btn-edit" onclick="event.stopPropagation();openDetail('${id}')">Open</button>${j.contractorEmail?`<button class="btn btn-sm btn-blue" title="Email the contractor" onclick="event.stopPropagation();pbCardSend_('${id}','email')">Email</button>`:''}${j.contractorPhone?`<button class="btn btn-sm btn-green" title="WhatsApp the contractor" onclick="event.stopPropagation();pbCardSend_('${id}','wa')">WhatsApp</button>`:''}</div>
@@ -1183,17 +1402,17 @@ function closeDetail(){
   renderTable();
 }
 
-function val(v){ return v ? esc(v) : '<span style="color:#bbb">—</span>' }
+function val(v){ return v ? esc(v) : '<span class="muted">Not set</span>' }
 
 function renderDetail(job, editing){
   function row(label, v, name, type){
     if(editing){
-      if(type==='select') return `<div class="detail-field"><label>${label}</label><select name="${name}"><option ${v==='Logged'?'selected':''}>Logged</option><option ${v==='In Progress'?'selected':''}>In Progress</option><option ${v==='Awaiting Parts'?'selected':''}>Awaiting Parts</option><option ${v==='Complete'?'selected':''}>Complete</option></select></div>`;
-      if(type==='textarea') return `<div class="detail-field"><label>${label}</label><textarea name="${name}">${esc(v||'')}</textarea></div>`;
-      if(type==='date') return `<div class="detail-field"><label>${label}</label><input type="date" name="${name}" value="${esc(pbYmd_(v))}"/></div>`;
-      return `<div class="detail-field"><label>${label}</label><input type="${type||'text'}" name="${name}" value="${esc(v||'')}"/></div>`;
+      if(type==='select') return `<div class="detail-field"><label for="ed-${name}">${label}</label><select id="ed-${name}" name="${name}"><option ${v==='Logged'?'selected':''}>Logged</option><option ${v==='In Progress'?'selected':''}>In Progress</option><option ${v==='Awaiting Parts'?'selected':''}>Awaiting Parts</option><option ${v==='Complete'?'selected':''}>Complete</option></select></div>`;
+      if(type==='textarea') return `<div class="detail-field"><label for="ed-${name}">${label}</label><textarea id="ed-${name}" name="${name}">${esc(v||'')}</textarea></div>`;
+      if(type==='date') return `<div class="detail-field"><label for="ed-${name}">${label}</label><input id="ed-${name}" type="date" name="${name}" value="${esc(pbYmd_(v))}"/></div>`;
+      return `<div class="detail-field"><label for="ed-${name}">${label}</label><input id="ed-${name}" type="${type||'text'}" name="${name}" value="${esc(v||'')}"/></div>`;
     }
-    if(type==='date') return `<div class="detail-field"><label>${label}</label><div class="val">${v?fmtDate(v):'—'}</div></div>`;
+    if(type==='date') return `<div class="detail-field"><label>${label}</label><div class="val">${v?fmtDate(v):'<span class="muted">Not set</span>'}</div></div>`;
     return `<div class="detail-field"><label>${label}</label><div class="val">${val(v)}</div></div>`;
   }
 
@@ -1289,7 +1508,7 @@ function renderDetail(job, editing){
   // Email history
   h += `<div class="detail-section" style="margin-top:20px">
     <div class="detail-section-title">Email History</div>
-    <div id="email-history-area"><span style="color:#888;font-size:13px">Loading…</span></div>
+    <div id="email-history-area"><span class="muted">Loading…</span></div>
   </div>`;
 
   document.getElementById('detail-inner').innerHTML = h;
@@ -1339,7 +1558,7 @@ function pbReviewPrompt_(job){
   const url='./reviews.html?moment=4&who=Tenant&prop='+encodeURIComponent(code)+'&first='+encodeURIComponent(first)+'&job='+encodeURIComponent(job.id||'');
   const box=document.createElement('div');
   box.className='pb-review-prompt';
-  box.style.cssText='margin:0 0 16px;padding:14px 16px;border:1px solid #d9dce6;border-left:4px solid #2D297D;border-radius:8px;background:#f6f7fb;color:#182048;font-size:15px';
+  box.style.cssText='margin:0 0 16px;padding:14px 16px;border-radius:12px;background:#ebecf7;color:#182048;font-size:15px';
   box.innerHTML='<strong>Job done. Ask the tenant for a Google review?</strong><div style="margin:6px 0 10px">Only once the tenant has confirmed it is working, and never if they are in arrears, in a dispute or mid complaint.</div>'+
     '<a class="btn btn-primary" style="text-decoration:none;display:inline-block" href="'+esc(url)+'">Open the review message</a> '+
     '<button class="btn" type="button" onclick="this.closest(\'.pb-review-prompt\').remove()">Not now</button>';
@@ -1380,11 +1599,11 @@ async function loadEmailHistory(jobId){
     area.innerHTML = '<div class="email-history-list">'+[...emails].reverse().map(e=>`
       <div class="email-item">
         <div class="email-item-header">
-          <span class="email-item-to">${esc(e.sentToName||e.sentToEmail||'—')}</span>
+          <span class="email-item-to">${esc(e.sentToName||e.sentToEmail||'Not set')}</span>
           <span class="email-item-time">${fmtDateTime(e.sentAt)}</span>
         </div>
-        <div class="email-item-subject">${esc(e.subject||'—')}</div>
-        <div class="email-item-meta">Sent by ${esc(e.sentBy||'—')} · ${esc(e.templateUsed||'')}</div>
+        <div class="email-item-subject">${esc(e.subject||'Not set')}</div>
+        <div class="email-item-meta">Sent by ${esc(e.sentBy||'Not set')} · ${esc(e.templateUsed||'')}</div>
       </div>`).join('')+'</div>';
   } catch(e){
     if(area) area.innerHTML='<div class="no-emails">Could not load email history.</div>';
@@ -1394,23 +1613,23 @@ async function loadEmailHistory(jobId){
 // ── Email Modal ──────────────────────────────────────────────
 const EMAIL_TEMPLATES = {
   'contractor-assign': { label:'Assign', fn:(j,s)=>({ toName:j.contractorName, toEmail:j.contractorEmail,
-    subject:`Maintenance Job ${j.id} — ${j.property}`,
-    body:`Dear ${j.contractorName||'Contractor'},\n\nWe have a maintenance job that requires your attention.\n\nProperty: ${j.property||'—'}\nIssue: ${j.issueDescription||'—'}\nWork Required: ${j.taskRequired||'—'}\nJob Reference: ${j.id}\n\nPlease confirm receipt and provide your estimated completion date.\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) },
+    subject:`Maintenance Job ${j.id}, ${j.property}`,
+    body:`Dear ${j.contractorName||'Contractor'},\n\nWe have a maintenance job that requires your attention.\n\nProperty: ${j.property||'not given'}\nIssue: ${j.issueDescription||'not given'}\nWork Required: ${j.taskRequired||'not given'}\nJob Reference: ${j.id}\n\nPlease confirm receipt and provide your estimated completion date.\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) },
   'contractor-followup': { label:'Follow-up', fn:(j,s)=>({ toName:j.contractorName, toEmail:j.contractorEmail,
-    subject:`Follow-up: Job ${j.id} — ${j.property}`,
-    body:`Dear ${j.contractorName||'Contractor'},\n\nWe are following up on maintenance job ${j.id} at ${j.property||'—'}.\n\nCould you please provide a progress update and confirm your estimated completion date?\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) },
+    subject:`Follow-up: Job ${j.id}, ${j.property}`,
+    body:`Dear ${j.contractorName||'Contractor'},\n\nWe are following up on maintenance job ${j.id} at ${j.property||'the property'}.\n\nCould you please provide a progress update and confirm your estimated completion date?\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) },
   'tenant-update': { label:'Tenant Update', fn:(j,s)=>({ toName:j.tenantName, toEmail:j.tenantEmail,
-    subject:`Maintenance Update — ${j.property}`,
-    body:`Dear ${j.tenantName||'Tenant'},\n\nWe are updating you on the maintenance work at ${j.property||'your property'}.\n\nIssue: ${j.issueDescription||'—'}\nStatus: ${j.status||'—'}\nEst. Completion: ${fmtDate(j.estCompletionDate)||'To be confirmed'}\n\nWe apologise for any inconvenience.\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) },
+    subject:`Maintenance Update: ${j.property}`,
+    body:`Dear ${j.tenantName||'Tenant'},\n\nWe are updating you on the maintenance work at ${j.property||'your property'}.\n\nIssue: ${j.issueDescription||'not given'}\nStatus: ${j.status||'not given'}\nEst. Completion: ${j.estCompletionDate?fmtDate(j.estCompletionDate):'To be confirmed'}\n\nWe apologise for any inconvenience.\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) },
   'landlord-update': { label:'Landlord Update', fn:(j,s)=>({ toName:j.landlordName, toEmail:j.landlordEmail,
-    subject:`Maintenance Update — ${j.property}`,
-    body:`Dear ${j.landlordName||'Landlord'},\n\nPlease find an update on the maintenance work at ${j.property||'your property'}.\n\nIssue: ${j.issueDescription||'—'}\nContractor: ${j.contractorName||'To be appointed'}\nStatus: ${j.status||'—'}\nEst. Completion: ${fmtDate(j.estCompletionDate)||'To be confirmed'}\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) },
+    subject:`Maintenance Update: ${j.property}`,
+    body:`Dear ${j.landlordName||'Landlord'},\n\nPlease find an update on the maintenance work at ${j.property||'your property'}.\n\nIssue: ${j.issueDescription||'not given'}\nContractor: ${j.contractorName||'To be appointed'}\nStatus: ${j.status||'not given'}\nEst. Completion: ${j.estCompletionDate?fmtDate(j.estCompletionDate):'To be confirmed'}\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) },
   'completion-tenant': { label:'Complete: Tenant', fn:(j,s)=>({ toName:j.tenantName, toEmail:j.tenantEmail,
-    subject:`Maintenance Complete — ${j.property}`,
-    body:`Dear ${j.tenantName||'Tenant'},\n\nWe are pleased to confirm the maintenance work at ${j.property||'your property'} has been completed.\n\nIssue Resolved: ${j.issueDescription||'—'}\n\nPlease let us know if anything further requires attention.\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) },
+    subject:`Maintenance Complete: ${j.property}`,
+    body:`Dear ${j.tenantName||'Tenant'},\n\nWe are pleased to confirm the maintenance work at ${j.property||'your property'} has been completed.\n\nIssue Resolved: ${j.issueDescription||'not given'}\n\nPlease let us know if anything further requires attention.\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) },
   'completion-landlord': { label:'Complete: Landlord', fn:(j,s)=>({ toName:j.landlordName, toEmail:j.landlordEmail,
-    subject:`Maintenance Complete — ${j.property}`,
-    body:`Dear ${j.landlordName||'Landlord'},\n\nWe are pleased to confirm the maintenance at ${j.property||'your property'} is complete.\n\nIssue Resolved: ${j.issueDescription||'—'}\nContractor: ${j.contractorName||'—'}\nRef: ${j.id}\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) }
+    subject:`Maintenance Complete: ${j.property}`,
+    body:`Dear ${j.landlordName||'Landlord'},\n\nWe are pleased to confirm the maintenance at ${j.property||'your property'} is complete.\n\nIssue Resolved: ${j.issueDescription||'not given'}\nContractor: ${j.contractorName||'not given'}\nRef: ${j.id}\n\nKind regards,\n${s}\nThe Property Bureau\nTel: +27 21 797 8850 | admin@propertybureau.co.za` }) }
 };
 
 function openEmailModal(recipientType){
@@ -1421,7 +1640,7 @@ function openEmailModal(recipientType){
 
   // Build template chips
   document.getElementById('email-chips').innerHTML = Object.entries(EMAIL_TEMPLATES).map(([k,t])=>
-    `<span class="chip" onclick="applyEmailTemplate('${k}')">${t.label}</span>`
+    `<button type="button" class="chip" onclick="applyEmailTemplate('${k}')">${t.label}</button>`
   ).join('');
 
   // Pre-fill recipient — combine all available email addresses
@@ -1526,17 +1745,17 @@ function closeEmailModal(){
 // ── WhatsApp Modal ──────────────────────────────────────────
 const WA_TEMPLATES = {
   'contractor-assign': { label:'Assign', fn:(j,s)=>({ toName:j.contractorName, phone:j.contractorPhone,
-    body:`Hi ${j.contractorName||''}! We have a maintenance job for you.\n\n📍 *Property:* ${j.property||'—'}\n🔧 *Issue:* ${j.issueDescription||'—'}\n📋 *Job Ref:* ${j.id}\n\nPlease confirm you can take this on and let us know your availability. Thanks, ${s} | The Property Bureau` }) },
+    body:`Hi ${j.contractorName||''}! We have a maintenance job for you.\n\n*Property:* ${j.property||'not given'}\n*Issue:* ${j.issueDescription||'not given'}\n*Job Ref:* ${j.id}\n\nPlease confirm you can take this on and let us know your availability. Thanks, ${s} | The Property Bureau` }) },
   'contractor-followup': { label:'Follow-up', fn:(j,s)=>({ toName:j.contractorName, phone:j.contractorPhone,
-    body:`Hi ${j.contractorName||''}! Following up on job *${j.id}* at ${j.property||'—'}. Could you give us a quick update on progress and your expected completion date? Thanks, ${s} | The Property Bureau` }) },
+    body:`Hi ${j.contractorName||''}! Following up on job *${j.id}* at ${j.property||'the property'}. Could you give us a quick update on progress and your expected completion date? Thanks, ${s} | The Property Bureau` }) },
   'tenant-update': { label:'Tenant Update', fn:(j,s)=>({ toName:j.tenantName, phone:j.tenantPhone,
-    body:`Hi ${j.tenantName||''}! A quick update on the maintenance at *${j.property||'your property'}*.\n\n🔧 *Issue:* ${j.issueDescription||'—'}\n📊 *Status:* ${j.status||'—'}\n📅 *Est. completion:* ${fmtDate(j.estCompletionDate)||'TBC'}\n\nWe'll keep you posted. Thanks, ${s} | The Property Bureau` }) },
+    body:`Hi ${j.tenantName||''}! A quick update on the maintenance at *${j.property||'your property'}*.\n\n*Issue:* ${j.issueDescription||'not given'}\n*Status:* ${j.status||'not given'}\n*Est. completion:* ${j.estCompletionDate?fmtDate(j.estCompletionDate):'to be confirmed'}\n\nWe'll keep you posted. Thanks, ${s} | The Property Bureau` }) },
   'landlord-update': { label:'Landlord Update', fn:(j,s)=>({ toName:j.landlordName, phone:j.landlordPhone,
-    body:`Hi ${j.landlordName||''}! Update on maintenance at *${j.property||'—'}*.\n\n🔧 *Issue:* ${j.issueDescription||'—'}\n👷 *Contractor:* ${j.contractorName||'TBA'}\n📊 *Status:* ${j.status||'—'}\n\nThanks, ${s} | The Property Bureau` }) },
+    body:`Hi ${j.landlordName||''}! Update on maintenance at *${j.property||'the property'}*.\n\n*Issue:* ${j.issueDescription||'not given'}\n*Contractor:* ${j.contractorName||'TBA'}\n*Status:* ${j.status||'not given'}\n\nThanks, ${s} | The Property Bureau` }) },
   'completion-tenant': { label:'Complete: Tenant', fn:(j,s)=>({ toName:j.tenantName, phone:j.tenantPhone,
-    body:`Hi ${j.tenantName||''}! Great news — the maintenance at *${j.property||'your property'}* is complete ✅.\n\nPlease let us know if everything is in order. Thanks, ${s} | The Property Bureau` }) },
+    body:`Hi ${j.tenantName||''}! Great news, the maintenance at *${j.property||'your property'}* is complete.\n\nPlease let us know if everything is in order. Thanks, ${s} | The Property Bureau` }) },
   'completion-landlord': { label:'Complete: Landlord', fn:(j,s)=>({ toName:j.landlordName, phone:j.landlordPhone,
-    body:`Hi ${j.landlordName||''}! The maintenance at *${j.property||'—'}* is complete ✅.\n\n📋 *Ref:* ${j.id}\n\nLet us know if anything else is needed. Thanks, ${s} | The Property Bureau` }) }
+    body:`Hi ${j.landlordName||''}! The maintenance at *${j.property||'the property'}* is complete.\n\n*Ref:* ${j.id}\n\nLet us know if anything else is needed. Thanks, ${s} | The Property Bureau` }) }
 };
 
 function openWaModal(recipientType){
@@ -1546,7 +1765,7 @@ function openWaModal(recipientType){
   document.getElementById('wa-staff-name').value = staff;
 
   document.getElementById('wa-chips').innerHTML = Object.entries(WA_TEMPLATES).map(([k,t])=>
-    `<span class="chip" onclick="applyWaTemplate('${k}')">${t.label}</span>`
+    `<button type="button" class="chip" onclick="applyWaTemplate('${k}')">${t.label}</button>`
   ).join('');
 
   const j = waModalJob;
@@ -1621,7 +1840,51 @@ document.addEventListener('visibilitychange', function() {
     pollTimer = setInterval(refreshJobs, POLL_MS);
   }
 });
+
+// PB-ACCESS: keyboard and focus, added with the 26.12.2026 design. Changes no data and no saving.
+(function(){
+  var lastJob = null, back = null;
+  function byId(i){ return document.getElementById(i); }
+  function shown(el){ return !!(el && el.offsetParent !== null); }
+  function soon(f){ setTimeout(f, 60); }
+  var open0 = openDetail, close0 = closeDetail;
+  openDetail = function(id){ lastJob = id; var was = byId('detail-pane').classList.contains('open'); var r = open0.apply(this, arguments);
+    if(!was) soon(function(){ var b = document.querySelector('.detail-close'); if(b) b.focus({preventScroll:true}); }); return r; };
+  closeDetail = function(){ var r = close0.apply(this, arguments);
+    soon(function(){ if(byId('detail-pane').classList.contains('open')) return;
+      var all = document.querySelectorAll('[data-job]'); for(var i=0;i<all.length;i++){ if(all[i].getAttribute('data-job') === String(lastJob) && shown(all[i])){ var t = all[i].querySelector('button'); if(t) t.focus({preventScroll:true}); break; } } }); return r; };
+  function wrapWin(o, c, first){ var o0 = window[o], c0 = window[c];
+    window[o] = function(){ back = document.activeElement; var r = o0.apply(this, arguments); soon(function(){ var f = byId(first); if(f) f.focus(); }); return r; };
+    window[c] = function(){ var r = c0.apply(this, arguments); if(back && document.contains(back)) back.focus({preventScroll:true}); back = null; return r; }; }
+  wrapWin('openEmailModal', 'closeEmailModal', 'email-staff-name'); wrapWin('openWaModal', 'closeWhatsAppModal', 'wa-staff-name');
+  function topWin(){ return document.querySelector('.modal-overlay.open') || (byId('detail-pane').classList.contains('open') ? byId('detail-pane') : null); }
+  document.addEventListener('keydown', function(e){
+    if((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('role') === 'button' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); e.target.click(); return; }
+    var w = topWin(); if(!w) return;
+    if(e.key === 'Escape'){
+      if(w.id === 'email-modal') closeEmailModal(); else if(w.id === 'whatsapp-modal') closeWhatsAppModal();
+      else if(byId('edit-actions').style.display === 'none') closeDetail();   // never throws away an edit
+    } else if(e.key === 'Tab'){
+      var f = [].filter.call(w.querySelectorAll('button,input,select,textarea,a[href]'), function(x){ return !x.disabled && shown(x); }); if(!f.length) return;
+      var a = document.activeElement, i = f.indexOf(a);
+      if(i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)){ e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    }
+  });
+})();
+/* Apple Motion, 26.12.2026. Movement only, no data. */
+/* iPhones show a pressed button only when the page listens for touches */
+document.addEventListener('touchstart',()=>{},{passive:true});
+/* The Email and WhatsApp windows grow from the button pressed */
+(function(){
+  let at=null;
+  document.addEventListener('pointerdown',e=>{ at={x:e.clientX,y:e.clientY,t:Date.now()}; },{capture:true,passive:true});
+  document.addEventListener('keydown',()=>{ at=null; },true);
+  document.querySelectorAll('.modal-overlay').forEach(o=>new MutationObserver(()=>{
+    const m=o.querySelector('.modal'); if(!m||!o.classList.contains('open')) return;
+    m.style.transformOrigin=at&&Date.now()-at.t<1500?(at.x-m.offsetLeft)+'px '+(at.y-m.offsetTop)+'px':'';
+  }).observe(o,{attributes:true,attributeFilter:['class']}));
+})();
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 25.12.2026g</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Jobs · build 26.12.2026b</div>
 </body>
 </html>
