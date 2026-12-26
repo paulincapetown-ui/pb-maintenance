@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.4/lib/msal-browser.min.js; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://propertybureau.co.za; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://graph.microsoft.com https://login.microsoftonline.com https://thepropertybureaucpt1.sharepoint.com; frame-src 'self' https://login.microsoftonline.com; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Property Bureau Platform — Hub</title>
+<title>Property Bureau Hub</title>
 <!-- home-screen icon (26.09.2026, Paul's request): bright yellow "P", for his own
      quick visual recognition on his phone. Deliberately outside the app's own
      brand/status palette -- Paul's explicit call, personal use only, not a publication. -->
@@ -226,7 +226,7 @@
   .table-wrap{border-radius:14px;box-shadow:0 1px 3px rgba(24,32,72,.06),0 6px 18px rgba(24,32,72,.05)}
 
   /* Look release b, 05.12.2026 (Version 2 mockup): overview tiles, filter chips, status cards, calm sidebar counts. One traffic light set, for statuses only (rule 7). */
-  :root{--red:#C62828;--red-bg:#fdecec;--amber:#C2610C;--amber-bg:#fff1e0;--green:#1E7A46;--green-bg:#e5f4ea;--tl-grey:#6b7090;--tl-grey-bg:#eef0f5;--navy-tint:#e9ebf4;--gold-tint:#f8f1de}
+  :root{--red:#C62828;--red-bg:#fdecec;--amber:#A84F08;--amber-bg:#fff1e0;--green:#1E7A46;--green-bg:#e5f4ea;--tl-grey:#5D627F;--tl-grey-bg:#eef0f5;--navy-tint:#e9ebf4;--gold-tint:#f8f1de}
   .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
   .tile{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgba(24,32,72,.07);cursor:pointer;border:1px solid transparent}
   .tile:hover{border-color:#d9dbea}
@@ -309,7 +309,7 @@
     .form .row{flex-direction:column;gap:0}
   }
   /* ── Property page (24.12.2026) ── */
-  .ppx{--c:#8a90a0}
+  .ppx{--c:#5D627F}
   .ppx [data-w=ra],.ppx-dlg [data-w=ra]{--c:#0F766E}.ppx [data-w=rq]{--c:#B4236A}.ppx [data-w=t]{--c:#1D6FB8}.ppx [data-w=h1],.ppx-dlg [data-w=h1]{--c:#7A5230}.ppx [data-w=h2],.ppx-dlg [data-w=h2]{--c:#5B6B1F}.ppx [data-w=p]{--c:#2D297D}.ppx [data-w=bc],.ppx-dlg [data-w=bc]{--c:#B45309}
   .ppx-dlg.ppx-hist{width:min(720px,94vw);max-width:720px}.ppx-hist h4{margin:0 0 6px}.ppx-hist textarea{width:100%;box-sizing:border-box}
   .ppx-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:6px}.ppx-cats div{border:1px solid #d9dce8;border-left:4px solid #2D297D;border-radius:8px;padding:8px 10px}.ppx-cats span{display:block;font-size:13px}
@@ -445,44 +445,259 @@
     .ldx{padding:16px 15px}.ldx-who{grid-template-columns:minmax(0,1fr)}.ldx-who>*{font-size:15.5px}
     .ldx .lead-panel input,.ldx .lead-panel select,.ldx .lead-panel textarea{font-size:16px}
   }
+  /* ===== Release 14, 26.12.2026: Apple design layer. One calm surface, one filled button per area, the file code as the signature.
+     Colour still means only a status or a person. This block comes last on purpose; change the look here, not above. ===== */
+  :root{--ink:#1b2033;--muted:#565d70;--line:#e2e4ec;--bg:#f4f5f9;--tint:#ebecf7;--r:14px;--ease:cubic-bezier(.2,.7,.2,1)}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.42;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font-family:inherit}
+  .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .muted{color:var(--muted)}
+
+  /* Top bar: the only see through surface */
+  .topbar{position:sticky;top:0;z-index:60;height:60px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);color:var(--navy);border-bottom:1px solid var(--line);gap:20px;padding:0 20px}
+  .brand .mark{background:var(--navy);color:#fff;border:0;border-radius:9px;box-shadow:none}
+  .brand .name{color:var(--navy);font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .searchwrap input{background:#eceef4;color:var(--ink);border:1px solid transparent;box-shadow:none;border-radius:10px;font-size:15px;min-height:38px;padding:8px 12px 8px 38px}
+  .searchwrap input::placeholder{color:#5d6478;opacity:1}
+  .searchwrap input:focus{background:#fff;border-color:var(--indigo);outline:3px solid rgba(45,41,125,.18)}
+  .searchwrap .ico{left:11px;top:50%;transform:translateY(-50%);color:#5d6478;display:flex;line-height:0}
+  .searchwrap .ico .ic{width:18px;height:18px}
+  .results{top:46px;border-radius:var(--r);border-color:var(--line);max-height:min(70vh,520px)}
+  .res-item{border-bottom:1px solid #eef0f5;font-size:15px}
+  .res-item:hover,.res-item:focus-visible{background:var(--tint)}
+  .res-h,.ask-h{font-size:12px;color:var(--muted);font-weight:600;background:#fff}
+  .user{color:var(--ink);font-size:14px;margin-left:auto}
+  .user .avatar{background:var(--tint);color:var(--navy);border:0;box-shadow:none}
+  .signout{background:transparent;color:var(--indigo);border:0;font-size:14px;font-weight:500;min-height:32px;padding:6px 10px;border-radius:9px}
+  .signout:hover{background:var(--tint)}
+
+  /* Side menu */
+  .nav-item{display:flex;align-items:center;gap:10px;justify-content:flex-start}
+  .nav-item .ic{color:var(--indigo)}
+  .nav-item .badge{margin-left:auto}
+  .nav-out{display:none}
+  @media(min-width:641px){
+    .sidebar{width:232px;background:transparent;border-right:1px solid var(--line);padding:14px 10px 24px;position:sticky;top:60px;align-self:flex-start;height:calc(100vh - 60px);overflow-y:auto}
+    .nav-group-label{font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted);padding:16px 12px 6px}
+    .nav-group-label:first-child{padding-top:4px}
+    .nav-item{border-radius:10px;padding:8px 12px;min-height:38px;font-size:15px;font-weight:400;color:var(--ink);margin-bottom:2px;box-shadow:none}
+    .nav-item:hover{background:rgba(24,32,72,.05)}
+    .nav-item.active{background:var(--tint);color:var(--navy);font-weight:600;box-shadow:none}
+    .main{padding:26px 32px 40px;overflow:visible;min-width:0;max-width:1240px}
+  }
+  .nav-item .badge,.nav-item.active .badge:not(.calm){background:var(--red);color:#fff;font-size:12px;font-weight:600;min-width:22px;text-align:center;border-radius:999px;padding:2px 7px}
+  .nav-item .badge.calm,.nav-item.active .badge.calm{background:#dfe2ee;color:var(--navy)}
+
+  /* Titles */
+  .page-title,.ldx-hero h1{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.018em;color:var(--navy);margin:0 0 4px}
+  .page-sub,.ldx-hero p{font-size:15px;line-height:21px;color:var(--muted);max-width:68ch}
+  .td-h{font-size:20px;line-height:25px;font-weight:600;letter-spacing:-.01em;margin:28px 0 10px}
+  .td-h .n{font-weight:600;color:var(--navy)}
+  .panel h4,.ppx .panel h4{font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.005em;text-transform:none;color:var(--navy)}
+
+  /* Buttons: one filled, the rest quiet */
+  .btn{border-radius:10px;font-size:15px;font-weight:500;padding:8px 16px;min-height:38px;line-height:20px;box-shadow:none;border:1px solid transparent;transition:background .15s,transform .15s var(--ease)}
+  .btn-sm{font-size:14px;padding:6px 12px;min-height:34px;line-height:20px}
+  .btn-primary{background:var(--navy);color:#fff}
+  .btn-primary:hover{background:var(--indigo)}
+  .btn-ghost{background:#fff;color:var(--indigo);border-color:#d3d6e4}
+  .btn-ghost:hover{background:var(--tint)}
+  .td .td-b .btn-primary,.lead-btns .btn-primary,.ua-btns .btn-primary{background:var(--tint);color:var(--navy);font-weight:600}
+  .td .td-b .btn-primary:hover,.lead-btns .btn-primary:hover,.ua-btns .btn-primary:hover{background:#dcdef0}
+  .td .td-b .btn-ghost,.lead-btns .btn-ghost,.ua-btns .btn-ghost{background:transparent;border-color:transparent}
+  .td .td-b .btn-ghost:hover,.lead-btns .btn-ghost:hover,.ua-btns .btn-ghost:hover{background:var(--tint)}
+  .btn:active,.chip:active,.tile:active,.ppx-jump:active,.pb-bot button:active,.nav-item:active{transform:scale(.975)}
+  .back{display:inline-flex;align-items:center;min-height:34px;color:var(--indigo);font-size:15px;font-weight:500;cursor:pointer}
+
+  /* The signature: the file code, always the same plate */
+  .code,.res-code,.pp-code,.tcode{font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;font-size:13px;font-weight:600;letter-spacing:.02em}
+  .code,.res-code:not(:empty){display:inline-block;background:var(--tint);color:var(--navy);border-radius:6px;padding:2px 7px;line-height:18px}
+  .tcode{color:var(--muted);font-weight:500}
+
+  /* Lists, tables, cards */
+  .table-wrap,.panel,.form,.ua-card,.td,.tile,.empty,.td-none{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
+  .table-wrap th{font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--muted);background:#fff;border-bottom:1px solid var(--line);padding:11px 16px}
+  .table-wrap td{font-size:15px;padding:11px 16px;border-bottom:1px solid #eef0f5;vertical-align:middle}
+  .table-wrap tr:last-child td{border-bottom:0}
+  tr.clickable:hover td,tr.clickable:focus-visible td{background:#f6f6fb}
+  .ended-row td{color:var(--muted)}
+  .tag{font-size:12px;font-weight:600;border-radius:7px;padding:3px 8px}
+  .tag.portfolio,.tag.agent{background:#eef0f5;color:#3c4358}
+  .tag.ended{background:var(--tl-grey-bg,#eef0f5);color:#555b75}
+  .pthumb{width:52px;height:40px;border-radius:8px;vertical-align:middle;margin-right:12px}
+  .toolbar input[type=text],.toolbar select{border-radius:10px;min-height:38px;font-size:15px;padding:8px 12px}
+
+  .tiles{gap:12px;margin-bottom:22px}
+  .tile{padding:14px 16px;cursor:pointer}
+  .tile:hover{border-color:#c3c7da;box-shadow:none}
+  .tile.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+  .tl{font-size:13px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)}
+  .tv{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--navy)}
+  .lt{font-size:12px;font-weight:600}
+
+  .chips{gap:8px}
+  .chip{font:inherit;font-size:14px;font-weight:500;min-height:34px;padding:5px 13px;border-radius:999px;background:#fff;color:var(--ink);border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px;box-shadow:none;cursor:pointer}
+  .chip .n{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip.on .n{color:#d5d8ea}
+
+  .td{border-left-width:4px;padding:13px 16px;gap:6px 18px}
+  .td:hover{box-shadow:none;border-top-color:#cfd3e2;border-right-color:#cfd3e2;border-bottom-color:#cfd3e2}
+  .td-k{font-size:13px;font-weight:500;color:var(--muted)}
+  .td-t{font-size:16px;font-weight:600;line-height:21px;color:var(--ink)}
+  .td-s{font-size:14px;color:var(--muted)}
+  .td-who{border-radius:9px;font-size:14px;min-height:34px}
+  .td-next{border-radius:var(--r)}
+
+  .ua-card{padding:15px 18px;border-left-width:4px}
+  .ua-meta,.ua-foot,.reply-meta{color:var(--muted)}
+  .ua-foot{font-size:13px}
+  .reply-box{border-top:1px solid #eef0f5;margin-top:12px;padding-top:4px}
+  .reply-box>summary{display:inline-flex;align-items:center;min-height:34px;color:var(--indigo);font-size:15px;font-weight:500;cursor:pointer;list-style:none;border-radius:8px;padding:0 4px}
+  .reply-box>summary::-webkit-details-marker{display:none}
+  .reply-box>summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:-3px 0 0 9px;transition:transform .2s var(--ease)}
+  .reply-box[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+  .reply-box textarea{font-size:15px;border-radius:10px;min-height:76px}
+
+  /* Leads: a plain heading, the work first, the totals last */
+  .ldx-hero{background:none;border:0;border-radius:0;box-shadow:none;color:var(--ink);padding:0;margin:0 0 16px}
+  .ldx-new{background:var(--navy);color:#fff;border:0;border-radius:10px;font-size:15px;font-weight:500;min-height:38px;padding:8px 16px;box-shadow:none}
+  .ldx-new:hover{background:var(--indigo)}
+  .ldx-end{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+  .ldx-end .ldx-facts{margin:0;gap:10px}
+  .ldx-end .ldx-facts div{background:#fff;border:1px solid var(--line);color:var(--muted);border-radius:12px;font-size:13px}
+  .ldx-end .ldx-facts b{color:var(--navy);font-weight:600}
+  .ldx-end .ldx-src{color:var(--muted);font-size:14px;margin-top:12px}
+  .ldx-end .ldx-src *{color:inherit}
+  .lead-card.ldx{border-left-width:4px}
+  .ldx-type,.lead-pill,.pb-st{font-size:12px;font-weight:600}
+  .tlabels{font-size:12px;color:var(--muted)}
+
+  /* One property */
+  .ppx-hero{border-bottom:0;border-radius:18px;box-shadow:none}
+  .ppx-hero:not(.pic){background:var(--navy)}
+  .ppx-hero h1{font-weight:700;letter-spacing:-.018em}
+  .ppx-hero .pp-code{font-size:15px}
+  .ppx-act{margin:14px 0 16px}
+  .ppx-facts div{border-radius:12px;box-shadow:none}
+  .ppx-jump{background:var(--tint);color:var(--navy);border:0;border-radius:10px;font-size:14px;font-weight:500;min-height:34px;padding:6px 13px;box-shadow:none}
+  .ppx-jump:hover{background:#dcdef0;color:var(--navy)}
+  .ppx-hist .ppx-jump{background:transparent;color:var(--indigo)}
+  .ppx-hist .ppx-jump:hover{background:var(--tint)}
+
+  /* Forms */
+  .form label,.lead-panel label{font-size:14px;font-weight:500;color:var(--ink)}
+  .form input:not([type=checkbox]):not([type=radio]),.form select,.form textarea,.lead-panel input:not([type=checkbox]):not([type=radio]),.lead-panel select,.lead-panel textarea,.ppx-dlg input:not([type=checkbox]):not([type=radio]),.ppx-dlg select,.ppx-dlg textarea{font-size:15px;border-radius:10px;min-height:38px;border-color:#cdd1df}
+  .form{padding:22px}
+
+  :focus-visible{outline:3px solid rgba(45,41,125,.55);outline-offset:2px}
+  .ppx-hero :focus-visible{outline-color:#fff}
+  .pb-build{color:#5d6478!important;font-size:12px!important}
+
+  @media(max-width:640px){
+    body{font-size:16px;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+    .topbar{height:auto;min-height:0;flex-wrap:nowrap;padding:8px 12px;gap:10px}
+    .topbar .brand>div:not(.mark),.topbar .user{display:none}
+    .searchwrap{order:0;flex:1 1 auto;width:auto;max-width:none;margin:0;min-width:0}
+    .searchwrap input{font-size:16px;min-height:44px;text-overflow:ellipsis}
+    .results{top:50px;max-height:62vh}
+    .main{padding:18px 16px 24px;overflow:visible}
+    .page-title,.ldx-hero h1{font-size:28px;line-height:34px}
+    .btn,.btn-sm,.chip,.back,.ppx-jump,.td-who,.ldx-new,.reply-box>summary,.toolbar input[type=text],.toolbar select{min-height:44px}
+    .td-b .btn{min-height:44px}
+    .ppx-pill,main summary,.how>summary{min-height:44px}
+    main a.all,.ppx-card a,.people a,td a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+    .role{font-size:11px}
+    .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 14px;padding:3px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{flex:none;font-size:15px}
+    .form input:not([type=checkbox]):not([type=radio]),.form select,.form textarea,.lead-panel input:not([type=checkbox]):not([type=radio]),.lead-panel select,.lead-panel textarea,.ppx-dlg input:not([type=checkbox]):not([type=radio]),.ppx-dlg select,.ppx-dlg textarea,.reply-box textarea,.toolbar input[type=text],.td-who,.main select{font-size:16px;min-height:44px}
+    .form{padding:16px}
+    .tiles{gap:10px;margin-bottom:18px}
+    .tile{padding:12px 14px}
+    .td{grid-template-columns:minmax(0,1fr)}
+    .td .td-b,.ua-btns{justify-content:flex-start}
+
+    /* Tables become rows with everything in view */
+    .table-wrap table{min-width:0;width:100%;display:block}
+    .table-wrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .table-wrap tbody{display:block}
+    .table-wrap tr{display:block;padding:13px 16px;border-bottom:1px solid var(--line)}
+    .table-wrap tr:last-child{border-bottom:0}
+    .table-wrap td{display:flex;gap:12px;align-items:baseline;padding:3px 0;border:0;font-size:16px;overflow-wrap:anywhere;flex-wrap:wrap}
+    .table-wrap td[data-l]:not([data-l=""])::before{content:attr(data-l);flex:0 0 92px;color:var(--muted);font-size:14px}
+    .table-wrap td[data-l=""]{gap:8px}
+    .table-wrap td[data-l=""] .btn{margin-top:6px}
+    .prop-t tr{position:relative;padding-left:92px;min-height:76px}
+    .prop-t .pthumb{position:absolute;left:16px;top:14px;width:62px;height:48px;margin:0}
+    .prop-t td{padding:2px 0}
+    .prop-t td[data-l=Tenancy],.prop-t td[data-l=Agent]{display:none}
+    .prop-t td[data-l]::before{display:none}
+
+    /* Bottom bar and the More sheet */
+    .pb-bot{background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);box-shadow:none;padding-bottom:env(safe-area-inset-bottom)}
+    .pb-bot button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;font-size:12px;font-weight:500;color:var(--muted);border-top:0;background:none}
+    .pb-bot button.on{color:var(--navy);font-weight:600;border-top:0;box-shadow:none}
+    .pb-bot .ic{width:24px;height:24px}
+    .pb-bot button.on .ic{stroke-width:2.2}
+    .bb{position:absolute;top:5px;left:calc(50% + 5px);background:var(--red);color:#fff;font-size:11px;font-weight:600;line-height:16px;min-width:16px;padding:0 4px;border-radius:999px;box-shadow:0 0 0 2px #fff}
+    .sidebar.open{bottom:calc(58px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border:0;background:#fff;padding:18px 14px;gap:8px;box-shadow:0 0 0 100vmax rgba(24,32,72,.38);max-height:76vh;overflow-y:auto}
+    .sidebar.open .nav-item{min-height:50px;border-radius:12px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:500;padding:8px 12px;line-height:18px;white-space:normal;box-shadow:none}
+    .sidebar.open .nav-item.active{background:var(--tint);color:var(--navy);font-weight:600}
+    .sidebar.open .nav-out{display:flex}
+    .ppx-hist .ppx-jump{padding:6px 4px}
+  }
+  .how{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:20px;max-width:68ch}
+  .how>summary{cursor:pointer;color:var(--indigo);font-weight:600;min-height:28px;display:inline-flex;align-items:center;border-radius:6px}
+  .how p{margin:4px 0 0}
+  .td-top{align-items:flex-start;margin-bottom:14px}
+  td select{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:14px;min-height:34px;padding:4px 8px}
+  .ua-btns .btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+  @media(max-width:640px){.ua-btns .btn{flex:0 1 auto;width:auto}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01ms!important;scroll-behavior:auto!important} .btn:active,.chip:active,.tile:active,.ppx-jump:active,.nav-item:active,.pb-bot button:active{transform:none}}
+  @media(prefers-reduced-transparency:reduce){.topbar,.pb-bot{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+  @media(prefers-contrast:more){:root{--line:#8d93a8;--muted:#3a4054}}
 </style>
 </head>
 <body>
 
-<div class="topbar">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-today" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.2 2.5 2.5 4.8-5.2"/></symbol><symbol id="i-urgent" viewBox="0 0 24 24"><path d="M12 4.2 3.6 18.6a1 1 0 0 0 .9 1.5h15a1 1 0 0 0 .9-1.5z"/><path d="M12 10v4.4M12 17.2v.1"/></symbol><symbol id="i-leads" viewBox="0 0 24 24"><circle cx="10" cy="8.5" r="3.7"/><path d="M3.5 19.5c.5-3.6 3-5.6 6.500-5.6s6 2 6.500 5.600M18.500 7v6M15.500 10h6"/></symbol><symbol id="i-jobs" viewBox="0 0 24 24"><path d="M14.700 6.300a4 4 0 0 1 5-1.200l-2.700 2.700.4 2 2 .4 2-2a4 4 0 0 1-5.400 4.700l-7.200 7.200a1.900 1.900 0 0 1-2.700-2.700l7.200-7.200a4 4 0 0 1 1.400-3.900z"/></symbol><symbol id="i-ren" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 0 1-13.200 4.900M4.500 12a7.500 7.500 0 0 1 13.200-4.900"/><path d="M18 3.500v3.900h-3.900M6 20.500v-3.900h3.900"/></symbol><symbol id="i-props" viewBox="0 0 24 24"><path d="m3.800 11.200 8.200-7 8.200 7"/><path d="M6 9.800V19.500h12V9.800M10 19.500v-5.300h4v5.300"/></symbol><symbol id="i-listings" viewBox="0 0 24 24"><path d="M12.600 4H19a1 1 0 0 1 1 1v6.400L11.700 19.700a1.500 1.500 0 0 1-2.100 0l-5.300-5.300a1.500 1.500 0 0 1 0-2.100z"/><path d="M16 8v.1"/></symbol><symbol id="i-insp" viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></symbol><symbol id="i-app" viewBox="0 0 24 24"><rect x="5" y="4.500" width="14" height="16" rx="3"/><path d="M9.500 3.500h5v3h-5zM9 12.500l2 2 4-4.300"/></symbol><symbol id="i-reviews" viewBox="0 0 24 24"><path d="m12 4 2.500 5.100 5.600.8-4.100 4 1 5.600-5-2.700-5 2.700 1-5.600-4.100-4 5.600-.8z"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.800 19.500c.5-3.500 2.800-5.500 6.200-5.500s5.700 2 6.200 5.500M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.500 14.400c2 .7 3.300 2.500 3.700 5.100"/></symbol><symbol id="i-seek" viewBox="0 0 24 24"><circle cx="8" cy="15.500" r="4"/><path d="m11 12.500 8-8M16 7.500l2.700 2.700"/></symbol><symbol id="i-staff" viewBox="0 0 24 24"><rect x="5.500" y="10.500" width="13" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><path d="M5.500 12v.1M12 12v.1M18.500 12v.1" stroke-width="3"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M13.500 4.500h-6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h6M10.500 12h10M17 8.500l3.500 3.500-3.500 3.500"/></symbol></defs></svg>
+<div class="topbar" role="banner">
   <div class="brand"><div class="mark">PB</div>
-    <div><div class="name">Property Bureau Platform</div><div class="sub">Internal operations hub</div></div></div>
+    <div><div class="name">Property Bureau Hub</div></div></div>
   <div class="searchwrap">
-    <span class="ico">⌕</span>
-    <input id="search" type="text" autocomplete="off" placeholder="Search a file code, street, person or repair">
+    <span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+    <input id="search" type="text" aria-label="Search the Hub" autocomplete="off" placeholder="Search a file code, street, person or repair">
     <div class="results" id="results"></div>
   </div>
-  <div class="user"><span id="userName">—</span><div class="avatar" id="userAv">PB</div><button class="signout" id="signout-btn" onclick="doLogout()">Sign out</button></div>
+  <div class="user"><span id="userName"></span><div class="avatar" id="userAv">PB</div><button class="signout" id="signout-btn" onclick="doLogout()">Sign out</button></div>
 </div>
 
 <div class="shell">
-  <nav class="sidebar">
-    <div class="nav-group-label">Today</div>
-    <a class="nav-item" id="nav-today" onclick="showToday()">Today</a>
-    <a class="nav-item" id="nav-urgent" onclick="showUrgent()">Urgent Actions <span class="badge" id="ua-badge" style="display:none">0</span></a>
-    <a class="nav-item" id="nav-leads" onclick="showLeads()">Leads <span class="badge" id="lead-badge" style="display:none">0</span></a>
-    <a class="nav-item" id="nav-jobs" onclick="pbJobsGo_()">Repairs <span class="badge" id="job-badge" style="display:none">0</span></a>
-    <a class="nav-item" id="nav-ren" onclick="showRenewals()">Renewals <span class="badge calm" id="ren-badge" style="display:none">0</span></a>
+  <nav class="sidebar" aria-label="Hub sections">
+    <div class="nav-group-label">Work</div>
+    <a class="nav-item" role="link" tabindex="0" id="nav-today" onclick="showToday()"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg>Today</a>
+    <a class="nav-item" role="link" tabindex="0" id="nav-urgent" onclick="showUrgent()"><svg class="ic" aria-hidden="true"><use href="#i-urgent"/></svg>Urgent Actions <span class="badge" id="ua-badge" style="display:none">0</span></a>
+    <a class="nav-item" role="link" tabindex="0" id="nav-leads" onclick="showLeads()"><svg class="ic" aria-hidden="true"><use href="#i-leads"/></svg>Leads <span class="badge" id="lead-badge" style="display:none">0</span></a>
+    <a class="nav-item" role="link" tabindex="0" id="nav-jobs" onclick="pbJobsGo_()"><svg class="ic" aria-hidden="true"><use href="#i-jobs"/></svg>Repairs <span class="badge" id="job-badge" style="display:none">0</span></a>
+    <a class="nav-item" role="link" tabindex="0" id="nav-ren" onclick="showRenewals()"><svg class="ic" aria-hidden="true"><use href="#i-ren"/></svg>Renewals <span class="badge calm" id="ren-badge" style="display:none">0</span></a>
     <div class="nav-group-label">Property</div>
-    <a class="nav-item active" id="nav-props" onclick="showList()">Properties</a>
-    <a class="nav-item" id="nav-listings" onclick="showListings()">Active Listings</a>
-    <a class="nav-item" id="nav-insp" onclick="showInspections()">Inspection schedule</a>
-    <a class="nav-item" href="./inspect.html">Inspection App</a>
-    <a class="nav-item" href="./reviews.html">Reviews</a>
+    <a class="nav-item active" role="link" tabindex="0" id="nav-props" onclick="showList()"><svg class="ic" aria-hidden="true"><use href="#i-props"/></svg>Properties</a>
+    <a class="nav-item" role="link" tabindex="0" id="nav-listings" onclick="showListings()"><svg class="ic" aria-hidden="true"><use href="#i-listings"/></svg>Active Listings</a>
+    <a class="nav-item" role="link" tabindex="0" id="nav-insp" onclick="showInspections()"><svg class="ic" aria-hidden="true"><use href="#i-insp"/></svg>Inspection schedule</a>
+    <a class="nav-item" href="./inspect.html"><svg class="ic" aria-hidden="true"><use href="#i-app"/></svg>Inspection App</a>
+    <a class="nav-item" href="./reviews.html"><svg class="ic" aria-hidden="true"><use href="#i-reviews"/></svg>Reviews</a>
     <div class="nav-group-label">People</div>
-    <a class="nav-item" id="nav-people" onclick="showPeople()">Landlords and tenants</a>
-    <a class="nav-item" id="nav-seek" onclick="showSeekers()">Tenants looking <span class="badge calm" id="seek-badge" style="display:none">0</span></a>
-    <a class="nav-item" id="nav-staff" onclick="showStaffAccess()" style="display:none">Staff access</a>
+    <a class="nav-item" role="link" tabindex="0" id="nav-people" onclick="showPeople()"><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg>Landlords and tenants</a>
+    <a class="nav-item" role="link" tabindex="0" id="nav-seek" onclick="showSeekers()"><svg class="ic" aria-hidden="true"><use href="#i-seek"/></svg>Tenants looking <span class="badge calm" id="seek-badge" style="display:none">0</span></a>
+    <a class="nav-item" role="link" tabindex="0" id="nav-staff" onclick="showStaffAccess()" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-staff"/></svg>Staff access</a>
+    <a class="nav-item nav-out" role="button" tabindex="0" onclick="doLogout()"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg>Sign out</a>
   </nav>
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 26.12.2026b · sign out</div>
+<div class="pb-build" style="text-align:center;color:#5D627F;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 26.12.2026c</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -865,11 +1080,11 @@ async function pbFormSave_(o){
   if(document.body.contains(o.btn)) o.after();
   return true;
 }
-function setNav(id){ try{ pbBot_(id); }catch(e){} document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); var el=document.getElementById(id); if(el) el.classList.add('active'); }
+function setNav(id){ try{ pbBot_(id); }catch(e){} document.querySelectorAll('.nav-item').forEach(n=>{ n.classList.remove('active'); n.removeAttribute('aria-current'); }); var el=document.getElementById(id); if(el){ el.classList.add('active'); el.setAttribute('aria-current','page'); } }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 /* 05.12.2026 (B7): for text that goes inside a quoted argument of an onclick handler. A name such as O'Brien stays one argument. */
 function escJs(s){ return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ')); }
-function fmtD(s){ if(!s) return '—'; const d=new Date(s); return isNaN(d)?esc(s):d.toLocaleDateString('en-ZA',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtD(s){ if(!s) return 'Not set'; const d=new Date(s); return isNaN(d)?esc(s):d.toLocaleDateString('en-ZA',{day:'2-digit',month:'short',year:'numeric'}); }
 /* 22.12.2026: a date box only takes yyyy-mm-dd. The server sends a sheet date as long text
    ("Fri Jan 01 2027 00:00:00 GMT+0200 ..."), so the first ten characters are not a date and the box opened blank.
    This reads the day out of whichever form arrives: at midnight it takes the day as written, otherwise the day in this PC's own time, as the lists do.
@@ -1061,7 +1276,7 @@ async function init(){
     main.innerHTML = '<div class="loading">Could not reach the platform just now. <a onclick="location.reload()" style="color:var(--blue);cursor:pointer;text-decoration:underline">Tap to retry</a>.</div>';
     return;
   }
-  loadRest();  // Stage 2 — everything else in the background
+  loadRest();  // Stage 2, everything else in the background
 }
 
 // Loads the remaining datasets. Each call is settled independently, so ONE failed
@@ -1130,7 +1345,7 @@ function pbLeadB_(){
 function pbLt_(c,n,w){ return n?'<span class="lt '+c+'">'+n+' '+w+'</span>':''; }
 function pbTile_(k,on,label,v,lights,go){
   const empty=v==='…'?'Loading':(v?'Nothing urgent':'Nothing open');
-  return '<div class="tile'+(on===k?' on':'')+'" onclick="'+go+'"><div class="tl">'+label+'</div><div class="tv">'+v+'</div><div class="lights">'+(lights||'<span class="lt x">'+empty+'</span>')+'</div></div>';
+  return '<div role="button" tabindex="0" aria-pressed="'+(on===k)+'" class="tile'+(on===k?' on':'')+'" onclick="'+go+'"><div class="tl">'+label+'</div><div class="tv">'+v+'</div><div class="lights">'+(lights||'<span class="lt x">'+empty+'</span>')+'</div></div>';
 }
 function pbTilesHtml_(on){
   const u=pbUaB_(), j=pbJobsB_(), cand=isCandidate();
@@ -1153,7 +1368,7 @@ function pbSideB_(){
   if(rb){ const r=pbRenB_(); if(r.open){ rb.textContent=r.open; rb.style.display='inline-block'; rb.classList.toggle('calm', r.r===0); } else rb.style.display='none'; }
 }
 function pbChip_(on,label,n,dot,call){
-  return '<span class="chip'+(on?' on':'')+'" onclick="'+call+'">'+(dot?'<span class="dot" style="background:var(--'+dot+')"></span>':'')+label+' <span class="n">'+n+'</span></span>';
+  return '<button type="button" aria-pressed="'+!!on+'" class="chip'+(on?' on':'')+'" onclick="'+call+'">'+(dot?'<span class="dot" style="background:var(--'+dot+')"></span>':'')+label+' <span class="n">'+n+'</span></button>';
 }
 function pbLeadTrack_(s){
   const i=PB_TRACK.indexOf(s.stage); if(s.closed||i<0) return '';
@@ -1197,20 +1412,20 @@ function showList(filter){
   const rows = PROPS.filter(p=>SHOW_ENDED||!propEnded(p)).filter(p=>inView(p)&&(cand||!PROP_AGENT||(p.assignedAgent||'')===PROP_AGENT)).filter(p=>{ if(!filter) return true; const q=filter.toLowerCase();
     return (p.clientCode||'').toLowerCase().includes(q)||(p.address||'').toLowerCase().includes(q)||(p.portfolioLabel||'').toLowerCase().includes(q)||(p.assignedAgent||'').toLowerCase().includes(q); });
   main.innerHTML = `
-    <div class="page-title">Properties</div>
-    <div class="page-sub">${PROPS.length-endedN} current properties${endedN?' · '+endedN+' ended':''}. Type a code in the search bar above to jump straight to one.</div>
-    ${isCandidate()?'':'<button class="btn btn-primary" id="btn-add-prop" onclick="showPropertyForm()">+ Add property</button>'}${endedN?` <button class="btn btn-ghost" onclick="toggleEnded()">${SHOW_ENDED?'Hide ended':'Show ended ('+endedN+')'}</button>`:''}
+    <div class="td-top"><div><div class="page-title">Properties</div>
+    <div class="page-sub">${PROPS.length-endedN} current properties${endedN?' · '+endedN+' ended':''}. Type a code in the search bar above to jump straight to one.</div></div><div class="td-b">
+    ${isCandidate()?'':'<button class="btn btn-primary" id="btn-add-prop" onclick="showPropertyForm()">Add property</button>'}${endedN?` <button class="btn btn-ghost" onclick="toggleEnded()">${SHOW_ENDED?'Hide ended':'Show ended ('+endedN+')'}</button>`:''}</div></div>
     ${pbPropChips_()}
-    <div class="toolbar" style="margin-top:14px"><input id="flt" type="text" placeholder="Filter by code, address, portfolio or agent…" value="${esc(filter||'')}"></div>
-    <div class="table-wrap"><table>
+    <div class="toolbar" style="margin-top:14px"><input id="flt" aria-label="Filter this list" type="text" placeholder="Filter by code, address, portfolio or agent…" value="${esc(filter||'')}"></div>
+    <div class="table-wrap prop-t"><table>
       <thead><tr><th>Code</th><th>Address</th><th>Portfolio</th><th>Agent</th><th>Tenancy</th></tr></thead>
       <tbody>${rows.map(p=>`
-        <tr class="clickable${propEnded(p)?' ended-row':''}" onclick="openProfile('${escJs(p.clientCode)}')">
-          <td>${cand?'':'<span class="pthumb" data-c="'+esc(p.clientCode)+'">'+pbThumb_(p.clientCode)+'</span>'}<span class="code">${esc(p.clientCode)}</span>${propEnded(p)?' <span class="tag ended">Ended</span>':''}</td>
-          <td>${esc(p.address)||'<span class="muted">—</span>'}</td>
-          <td><span class="tag portfolio">${esc(p.portfolio)} ${esc(p.portfolioLabel)}</span></td>
-          <td>${esc(p.assignedAgent)||'<span class="muted">Unassigned</span>'}</td>
-          <td>${p.currentTenancyCode?('<span class="tcode">'+esc(p.currentTenancyCode)+'</span>'):'<span class="muted">—</span>'}</td>
+        <tr class="clickable${propEnded(p)?' ended-row':''}" tabindex="0" onclick="openProfile('${escJs(p.clientCode)}')">
+          <td data-l="Code">${cand?'':'<span class="pthumb" data-c="'+esc(p.clientCode)+'">'+pbThumb_(p.clientCode)+'</span>'}<span class="code">${esc(p.clientCode)}</span>${propEnded(p)?' <span class="tag ended">Ended</span>':''}</td>
+          <td data-l="Address">${esc(p.address)||'<span class="muted">None</span>'}</td>
+          <td data-l="Portfolio"><span class="tag portfolio">${esc(p.portfolio)} ${esc(p.portfolioLabel)}</span></td>
+          <td data-l="Agent">${esc(p.assignedAgent)||'<span class="muted">Unassigned</span>'}</td>
+          <td data-l="Tenancy">${p.currentTenancyCode?('<span class="tcode">'+esc(p.currentTenancyCode)+'</span>'):'<span class="muted">None</span>'}</td>
         </tr>`).join('')||'<tr><td colspan="5"><span class="muted">No property matches. Choose All or clear the filter.</span></td></tr>'}</tbody>
     </table></div>`;
   if(!cand) pbThumbs_();
@@ -1231,7 +1446,7 @@ function pbPeopleScreen_(view,title,sub,ph,filter,head,rows,again){
   PPL_VIEW=view; setNav('nav-people');
   main.innerHTML=`<div class="page-title">${title}</div><div class="page-sub">${sub}</div>
     <div class="chips" style="margin-top:12px"><button type="button" class="chip${view==='l'?' on':''}" aria-pressed="${view==='l'}" onclick="pbPeopleView_('l')">Landlords</button><button type="button" class="chip${view==='t'?' on':''}" aria-pressed="${view==='t'}" onclick="pbPeopleView_('t')">Tenants</button></div>
-    <div class="toolbar" style="margin-top:14px"><input id="flt" type="text" placeholder="${ph}" value="${esc(filter)}"></div>
+    <div class="toolbar" style="margin-top:14px"><input id="flt" aria-label="Filter this list" type="text" placeholder="${ph}" value="${esc(filter)}"></div>
     <div class="table-wrap"><table><thead><tr>${head.map(x=>'<th>'+x+'</th>').join('')}</tr></thead>
     <tbody>${rows.join('')||`<tr><td colspan="${head.length}"><span class="muted">Nobody matches. Try a surname, a file code or a phone number.</span></td></tr>`}</tbody></table></div>`;
   const f=document.getElementById('flt'); f.addEventListener('input',()=>again(f.value));
@@ -1244,8 +1459,8 @@ function showLandlords(filter){
   const cur=all.filter(x=>x.ps.length).length;
   const rows=all.filter(x=>q?(pbHas_(q,[x.l.name,x.l.email,x.l.email2,x.l.email3].concat(x.ps.map(p=>p.clientCode+' '+p.address)))||pbPhoneHas_(q,x.l)):x.ps.length)
     .sort((a,b)=>String(a.l.name||'').localeCompare(String(b.l.name||'')))
-    .map(x=>`<tr><td><b>${esc(x.l.name)||'<span class="muted">No name on file</span>'}</b></td>
-      <td class="plinks">${x.ps.map(p=>`<a onclick="openProfile('${escJs(p.clientCode)}')" title="${esc(p.address)}">${esc(p.clientCode)}</a>`).join('')||'<span class="muted">No current property</span>'}</td><td>${pbReach_(x.l)}</td></tr>`);
+    .map(x=>`<tr><td data-l="Landlord"><b>${esc(x.l.name)||'<span class="muted">No name on file</span>'}</b></td>
+      <td data-l="Properties" class="plinks">${x.ps.map(p=>`<a onclick="openProfile('${escJs(p.clientCode)}')" title="${esc(p.address)}">${esc(p.clientCode)}</a>`).join('')||'<span class="muted">No current property</span>'}</td><td data-l="Contact">${pbReach_(x.l)}</td></tr>`);
   pbPeopleScreen_('l','Landlords',cur+' landlords with a current property. Past landlords show when you search for them.','Filter by name, file code, address, phone or email',filter,['Landlord','Properties','Contact'],rows,showLandlords);
 }
 function pbTenantRows_(){
@@ -1258,8 +1473,8 @@ function showTenants(filter){
   const rows=all.filter(r=>q?(pbHas_(q,[r.x.name,r.x.email,r.x.email2,r.x.email3,r.t.tenancyCode,r.p&&r.p.address])||pbPhoneHas_(q,r.x)):r.now)
     .sort((a,b)=>(b.now-a.now)||String(a.x.name||'').localeCompare(String(b.x.name||'')))
     .map(r=>{ const e=pbYmd(r.t.leaseEnd);
-      return `<tr${r.p?` class="clickable" onclick="openProfile('${escJs(r.p.clientCode)}')"`:''}><td><b>${esc(r.x.name)||'<span class="muted">No name on file</span>'}</b>${r.now?'':r.p&&!propEnded(r.p)&&(pbComing_(r.p)||{}).tenancyCode===r.t.tenancyCode?' <span class="tag">Moving in '+pbDmy(pbYmd(r.t.leaseStart))+'</span>':' <span class="tag ended">Past</span>'}</td>
-      <td>${r.p?'<span class="code">'+esc(r.p.clientCode)+'</span> '+esc(r.p.address):'<span class="muted">Not linked</span>'}</td><td>${e?pbDmy(e):'<span class="muted">Not on file</span>'}</td><td>${pbReach_(r.x)}</td></tr>`; });
+      return `<tr${r.p?` class="clickable" tabindex="0" onclick="openProfile('${escJs(r.p.clientCode)}')"`:''}><td data-l="Tenant"><b>${esc(r.x.name)||'<span class="muted">No name on file</span>'}</b>${r.now?'':r.p&&!propEnded(r.p)&&(pbComing_(r.p)||{}).tenancyCode===r.t.tenancyCode?' <span class="tag">Moving in '+pbDmy(pbYmd(r.t.leaseStart))+'</span>':' <span class="tag ended">Past</span>'}</td>
+      <td data-l="Property">${r.p?'<span class="code">'+esc(r.p.clientCode)+'</span> '+esc(r.p.address):'<span class="muted">Not linked</span>'}</td><td data-l="Lease ends">${e?pbDmy(e):'<span class="muted">Not on file</span>'}</td><td data-l="Contact">${pbReach_(r.x)}</td></tr>`; });
   pbPeopleScreen_('t','Tenants',cur+' current tenancies. Past tenants and tenants still to move in show when you search for them.','Filter by name, file code, address, phone or email',filter,['Tenant','Property','Lease ends','Contact'],rows,showTenants);
 }
 
@@ -1771,21 +1986,11 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
   const dl=[['Tenancy',tcy&&tcy.tenancyCode],['Started',ppxD_(tcy&&tcy.leaseStart)],[endR?'Ends, on the renewal record':'Ends',ppxD_(endY)],['Rent on the renewal record',rent],['On the market',list&&[list.listingStatus,list.askingPrice].filter(Boolean).join(' · ')]].filter(x=>x[1]);
   PPX_SHOW='';
   main.innerHTML=`<div class="ppx" id="ppx" data-code="${esc(code)}">
-    <span class="back" onclick="showList()">← All properties</span>
+    <span class="back" role="button" tabindex="0" onclick="showList()">← All properties</span>
     <div class="ppx-hero" id="ppx-hero"><div class="in"><div class="pp-code">${esc(code)}</div><h1>${esc(prop.address)}</h1>
       <div class="pp-tags">${ended?'<span class="tag ended">ENDED</span>':''}<span class="tag portfolio">PORTFOLIO · ${esc(prop.portfolio)} ${esc(prop.portfolioLabel)}</span>${agentTag}</div></div></div>
     ${ended?`<div class="note" style="font-style:normal;margin-bottom:12px">${esc(String(prop.notes).split('\n')[0])}</div>`:''}
-    <div class="ppx-facts">
-      <div><span>Tenant</span><b>${esc((tenant&&tenant.name)||(tcy?'Name not on file':'No current tenant'))}</b></div>
-      <div id="ppx-rent"><span>Rent a month</span><b>${rent?esc(rent):'Not on the Hub'}</b>${rent?'<span>from the renewal record</span>':''}</div>
-      <div><span>Lease ends</span><b>${endY?ppxD_(endY):'Not on the Hub'}</b>${left===null?'':`<span>${left<0?'ended '+(-left)+' days ago':left===0?'today':'in '+left+' days'}</span>`}${endR?'<span> · from the renewal record</span>':''}</div>
-      <div><span>Open points</span><b>${pts.length}</b><span>${pts.filter(p=>p.c==='r').length} red</span></div>
-    </div>
-    <div id="ppx-msgs" style="margin-bottom:12px"></div>
-    <div class="ldx-who" id="ppx-lastrep" style="margin-bottom:12px"></div>
-    <div class="ppx-row"><button class="ppx-jump" onclick="ppxJump_('ppx-s-points')">Open points</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-papers')">Papers</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-photos')">Photos</button></div>
-    <div class="ppx-row" role="group" aria-label="History"><button class="ppx-jump" onclick="ppxHist_('property','${c}')">Property history</button><button class="ppx-jump" onclick="ppxHist_('tenant','${c}')">Tenant history</button><button class="ppx-jump" onclick="ppxHist_('owner','${c}')">Owner history</button></div>
-    <div class="ppx-row">
+    <div class="ppx-row ppx-act">
       <button class="btn btn-primary btn-sm" onclick="showRepairForm('${c}')">Log a repair</button>
       <button class="btn btn-ghost btn-sm" onclick="showInspectionForm('${c}')">Book an inspection</button>
       ${isCandidate()?'':`<button class="btn btn-ghost btn-sm" onclick="ppxPhotoAdd_('${c}')">Add a photo</button>`}
@@ -1798,6 +2003,16 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
       ${ended?`<button class="btn btn-ghost btn-sm" id="btn-reinstate" onclick="reinstateProperty('${c}')">Reinstate as current</button>`:`<button class="btn btn-ghost btn-sm" id="btn-end" onclick="showEndPanel('${c}')">Mark as ended</button>`}
     </div>
     <div id="end-panel"></div>
+    <div class="ppx-facts">
+      <div><span>Tenant</span><b>${esc((tenant&&tenant.name)||(tcy?'Name not on file':'No current tenant'))}</b></div>
+      <div id="ppx-rent"><span>Rent a month</span><b>${rent?esc(rent):'Not on the Hub'}</b>${rent?'<span>from the renewal record</span>':''}</div>
+      <div><span>Lease ends</span><b>${endY?ppxD_(endY):'Not on the Hub'}</b>${left===null?'':`<span>${left<0?'ended '+(-left)+' days ago':left===0?'today':'in '+left+' days'}</span>`}${endR?'<span> · from the renewal record</span>':''}</div>
+      <div><span>Open points</span><b>${pts.length}</b><span>${pts.filter(p=>p.c==='r').length} red</span></div>
+    </div>
+    <div id="ppx-msgs" style="margin-bottom:12px"></div>
+    <div class="ldx-who" id="ppx-lastrep" style="margin-bottom:12px"></div>
+    <div class="ppx-row"><button class="ppx-jump" onclick="ppxJump_('ppx-s-points')">Open points</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-papers')">Papers</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-photos')">Photos</button></div>
+    <div class="ppx-row ppx-hist" role="group" aria-label="History"><button class="ppx-jump" onclick="ppxHist_('property','${c}')">Property history</button><button class="ppx-jump" onclick="ppxHist_('tenant','${c}')">Tenant history</button><button class="ppx-jump" onclick="ppxHist_('owner','${c}')">Owner history</button></div>
     <div class="ppx-row" id="ppx-people" role="group" aria-label="Show one person's work">${ppxPeopleHtml_()}</div>
     <div class="ppx-none" id="ppx-none" role="status"></div>
     <div class="ppx-grid"><div>
@@ -1823,11 +2038,12 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
 }
 
 function openProfile(code){
+  setNav('nav-props');
   const {prop,tcy}=resolve(code);
   if(!prop){ main.innerHTML='<div class="loading">No match for '+esc(code)+'.</div>'; return; }
   if(prop.accessLevel==='inspection'){   // Candidate, inspection only: address, tenant name and phone
     const t0=tcy?TEN[tcy.tenantId]:null;
-    main.innerHTML=`<span class="back" onclick="showInspections()">← Inspections</span>
+    main.innerHTML=`<span class="back" role="button" tabindex="0" onclick="showInspections()">← Inspections</span>
       <div class="pp-head"><div class="pp-top"><div><div class="pp-code">${esc(prop.clientCode)}</div><div class="pp-addr">${esc(prop.address)}</div></div>
       <div class="pp-tags"><span class="tag agent">INSPECTION ONLY</span></div></div></div>
       <div class="grid"><div class="panel full"><h4>Tenant</h4><div class="ent"><div class="nm">${esc((t0&&t0.name)||'')||'<span class="muted">Name not on file</span>'}</div>
@@ -1849,10 +2065,10 @@ function openProfile(code){
       <div class="ct">${[tenant.email,tenant.email2,tenant.email3].filter(Boolean).map(esc).join(' · ')||'<span class="muted">no email on file</span>'}</div>
       ${tenPhone?`<div class="ct">${esc(tenPhone)}</div>`:''}</div>`
     :'<div class="muted">No current tenancy.</div>';
-  const jobsHtml=jobs.length?jobs.map(j=>`<div class="act"><span>${esc(j.issueDescription||j.taskRequired||'Job')} <span class="muted">— ${esc(j.status)} ${esc(j.estCompletionDate)}</span></span></div>`).join(''):'<div class="muted">No linked jobs.</div>';
+  const jobsHtml=jobs.length?jobs.map(j=>`<div class="act"><span>${esc(j.issueDescription||j.taskRequired||'Job')} <span class="muted">${esc(j.status)} ${esc(j.estCompletionDate)}</span></span></div>`).join(''):'<div class="muted">No linked jobs.</div>';
   if(!isCandidate()){ ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml); return; }   /* 24.12.2026: the office gets the property page */
   main.innerHTML = `
-    <span class="back" onclick="showList()">← All properties</span>
+    <span class="back" role="button" tabindex="0" onclick="showList()">← All properties</span>
     <div class="pp-head"><div class="pp-top">
       <div><div class="pp-code">${esc(prop.clientCode)}</div><div class="pp-addr">${esc(prop.address)}</div></div>
       <div class="pp-tags">${propEnded(prop)?'<span class="tag ended">ENDED</span>':''}<span class="tag portfolio">PORTFOLIO · ${esc(prop.portfolio)} ${esc(prop.portfolioLabel)}</span>${agentTag}</div>
@@ -1888,7 +2104,7 @@ function pbPortfolioFor(letter){
 function pbTodayZA(){ const d=new Date(); return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(); }
 function showPropertyForm(){
   setNav('nav-props');
-  main.innerHTML=`<span class="back" onclick="showList()">← All properties</span><div class="page-title" style="margin-top:8px">Add a property</div><div class="page-sub">Load a new property once, here. It then appears everywhere on the platform: the property list, the search bar, the code boxes and the Inspection App.</div>
+  main.innerHTML=`<span class="back" role="button" tabindex="0" onclick="showList()">← All properties</span><div class="page-title" style="margin-top:8px">Add a property</div><div class="page-sub">Load a new property once, here. It then appears everywhere on the platform: the property list, the search bar, the code boxes and the Inspection App.</div>
     <div class="form"><div class="row"><div><label>File code</label><input id="np-code" type="text" autocomplete="off" placeholder="e.g. L417"><div id="np-code-msg" class="err"></div></div>
       <div><label>Agent</label><input id="np-agent" type="text" placeholder="e.g. Paul Grobler"></div></div>
     <label>Address</label><input id="np-addr" type="text" placeholder="Unit, building, street number and name, suburb">
@@ -2091,9 +2307,9 @@ function showStaffAccess(){
   const label=r=>r==='admin'?'Admin':(r==='candidate'?'Candidate (own properties only)':'Staff (full access)');
   const rows=STAFF.map(u=>{ const fixed=u.role==='admin';
     const em=escJs(u.email);
-    const roleCell=fixed?'Admin':`<select style="width:auto" onchange="pbSetRole('${em}',this.value)"><option value="staff"${u.role==='staff'?' selected':''}>${label('staff')}</option><option value="candidate"${u.role==='candidate'?' selected':''}>${label('candidate')}</option></select>`;
+    const roleCell=fixed?'Admin':`<select aria-label="Access level for ${em}" style="width:auto" onchange="pbSetRole('${em}',this.value)"><option value="staff"${u.role==='staff'?' selected':''}>${label('staff')}</option><option value="candidate"${u.role==='candidate'?' selected':''}>${label('candidate')}</option></select>`;
     const onCell=fixed?'On':`<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" style="width:auto" ${u.active?'checked':''} onchange="pbSetActive('${em}',this.checked)"> ${u.active?'On':'Off'}</label>`;
-    return `<tr><td>${esc(u.displayName)}</td><td>${em}</td><td>${roleCell}</td><td>${onCell}</td></tr>`; }).join('');
+    return `<tr><td data-l="Name">${esc(u.displayName)}</td><td data-l="Email">${em}</td><td data-l="Access">${roleCell}</td><td data-l="Sign in">${onCell}</td></tr>`; }).join('');
   main.innerHTML=`<div class="page-title">Staff access</div><div class="page-sub">Who can sign in to the platform, and what they see. Only you see this page. A change takes effect within a minute.</div>
     <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Sign-in</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="muted">Loading…</td></tr>'}</tbody></table></div>
     <div class="form" style="margin-top:18px"><div class="page-sub" style="font-weight:600;color:var(--ink)">Add a person</div>
@@ -2144,9 +2360,8 @@ function showUrgent(){
   else { const list=pick[UA_CHIP];
     cards = list.length ? list.map(uaCard).join('') : (openA.length ? '<div class="empty">None in this group.</div>' : '<div class="empty">No urgent actions right now. When staff flag one, it appears here and in Paul\'s 1pm email.</div>'); }
   main.innerHTML = `${pbTiles_('urgent')}
-    <div class="page-title">Urgent Actions</div>
-    <div class="page-sub">Issues needing Paul to call an owner or tenant. ${openA.length} open · Paul receives these at 1pm. Reply on a card to tell the team what you've done.</div>
-    <button class="btn btn-primary" onclick="showUAForm()">+ Log urgent action</button>
+    <div class="td-top"><div><div class="page-title">Urgent Actions</div>
+    <div class="page-sub">Issues needing Paul to call an owner or tenant. ${openA.length} open · Paul receives these at 1pm. Reply on a card to tell the team what you've done.</div></div><div class="td-b"><button class="btn btn-primary" onclick="showUAForm()">Log urgent action</button></div></div>
     <div style="margin-top:14px">${chips}${cards}</div>`;
 }
 function repliesFor(actionId){
@@ -2161,23 +2376,23 @@ function uaCard(a){
   const threadHtml = thread.length ? `<div class="ua-thread">${thread.map(r=>{
       const me = String(r.authorRole||'').toLowerCase()==='admin';
       return `<div class="reply${me?' reply-paul':''}">
-        <div class="reply-head"><span class="${me?'who-paul':''}">${esc(r.author||'—')}${me&&String(r.author||'').trim().toLowerCase()!=='paul'?' · Paul':''}</span> <span class="reply-time">${esc(fmtDT(r.createdAt))}</span></div>
+        <div class="reply-head"><span class="${me?'who-paul':''}">${esc(r.author||'Staff')}${me&&String(r.author||'').trim().toLowerCase()!=='paul'?' · Paul':''}</span> <span class="reply-time">${esc(fmtDT(r.createdAt))}</span></div>
         <div class="reply-msg">${esc(r.message)}</div></div>`;
     }).join('')}</div>` : '';
-  const replyBox = `<div class="reply-box">
-      <textarea id="reply-input-${id}" placeholder="Reply — say what you've done so the team can see…"></textarea>
+  const replyBox = `<details class="reply-box" ontoggle="if(this.open)this.querySelector('textarea').focus()"><summary>Reply</summary>
+      <textarea id="reply-input-${id}" aria-label="Your reply" placeholder="Say what you have done, so the team can see"></textarea>
       <div class="reply-actions">
         <button class="btn btn-primary btn-sm" onclick="addReply('${id}', false)">Reply</button>
         <button class="btn btn-ghost btn-sm" onclick="addReply('${id}', true)">Reply &amp; mark done</button>
-      </div></div>`;
+      </div></details>`;
   const age=pbUaAge_(a);
   return `<div class="ua-card age-${pbAgeC_(age)}"><div class="ua-top">
       <div>
         <div class="ua-st">${pbAgeChip_(age)}</div>
         <div class="ua-call">Call ${esc(a.contactName||a.whoToCall||'contact')}${a.contactPhone?' · '+esc(a.contactPhone):''}</div>
-        <div class="ua-meta">${esc(a.whoToCall)}${a.clientCode?' · '+esc(a.clientCode)+(addr?' — '+esc(addr):''):''}</div>
+        <div class="ua-meta">${esc(a.whoToCall)}${a.clientCode?' · '+esc(a.clientCode)+(addr?', '+esc(addr):''):''}</div>
         <div class="ua-issue">${esc(a.issue)}</div>
-        <div class="ua-foot">Flagged by ${esc(a.flaggedBy||'staff')}${a.dateFlagged?' · '+esc(String(a.dateFlagged).slice(0,10)):''}</div>
+        <div class="ua-foot">Flagged by ${esc(a.flaggedBy||'staff')}${a.dateFlagged?' · '+fmtD(a.dateFlagged):''}</div>
       </div>
       <div class="ua-btns">${pbUaLinks_(a,addr)}<button class="btn btn-ghost btn-sm" onclick="editUA('${id}')">Edit</button>
       <button class="btn btn-ghost btn-sm" onclick="markDone('${id}')">Mark done</button></div>
@@ -2191,13 +2406,13 @@ function uaCardDone(a){
   const threadHtml = thread.length ? `<div class="ua-thread">${thread.map(r=>{
       const me = String(r.authorRole||'').toLowerCase()==='admin';
       return `<div class="reply${me?' reply-paul':''}">
-        <div class="reply-head"><span class="${me?'who-paul':''}">${esc(r.author||'—')}${me&&String(r.author||'').trim().toLowerCase()!=='paul'?' · Paul':''}</span> <span class="reply-time">${esc(fmtDT(r.createdAt))}</span></div>
+        <div class="reply-head"><span class="${me?'who-paul':''}">${esc(r.author||'Staff')}${me&&String(r.author||'').trim().toLowerCase()!=='paul'?' · Paul':''}</span> <span class="reply-time">${esc(fmtDT(r.createdAt))}</span></div>
         <div class="reply-msg">${esc(r.message)}</div></div>`;
     }).join('')}</div>` : '';
   const when = a.completedAt||a.dateFlagged;
   return `<div class="ua-card ua-done"><div class="ua-top">
       <div>
-        <div class="ua-call">${esc(a.contactName||a.whoToCall||'contact')}${a.clientCode?' · '+esc(a.clientCode):''}${addr?' — '+esc(addr):''}</div>
+        <div class="ua-call">${esc(a.contactName||a.whoToCall||'contact')}${a.clientCode?' · '+esc(a.clientCode):''}${addr?', '+esc(addr):''}</div>
         <div class="ua-issue" style="margin-top:4px">${esc(a.issue)}</div>
         <div class="ua-foot">Flagged by ${esc(a.flaggedBy||'staff')}${when?' · done '+esc(fmtDT(when)):''}</div>
       </div>
@@ -2208,7 +2423,7 @@ function showUAForm(prefillCode, edit){
   setNav('nav-urgent');
   const e=edit||{}, sel=(v,o)=>v===o?' selected':'';
   main.innerHTML = `
-    <span class="back" onclick="showUrgent()">← Urgent actions</span>
+    <span class="back" role="button" tabindex="0" onclick="showUrgent()">← Urgent actions</span>
     <div class="page-title" style="margin-top:8px">${edit?'Edit urgent action':'Log an urgent action'}</div>
     <div class="page-sub">Capture what Paul needs to deal with, who to call, and the points to raise. He sees it in the 1pm email.</div>
     <div class="form">
@@ -2562,12 +2777,12 @@ function renderLeads(){
   }
   const note=LEAD_NOTE?`<div class="lead-note">${esc(LEAD_NOTE)}</div>`:''; LEAD_NOTE='';
   main.innerHTML=`${pbTiles_('leads')}<div class="ldx-hero"><div class="ldx-top"><div><h1>Leads</h1>
-      <p>Every enquiry, where it stands and what happens next. Red means there is something for you to do now. Booked, parked and signed leads stay quiet until their date.</p></div>
-      <button class="ldx-new" onclick="showLeadForm()">+ Log a lead</button></div>
-      <div class="ldx-facts"><div><b>${LEADS.length}</b>logged in all</div><div><b>${count('stage','Won')}</b>won</div><div><b>${count('stage','Lost')}</b>lost</div><div><b>${count('stage','Not going ahead')}</b>not going ahead</div></div>
-      <div class="ldx-src">Where they came from: ${bySource}</div></div>
+      <p>Red means there is something for you to do now. Booked, parked and signed leads stay quiet until their date.</p></div>
+      <button class="ldx-new" onclick="showLeadForm()">+ Log a lead</button></div></div>
     <div>${strip}${note}</div>
-    <div id="lead-list">${cards}</div>`;
+    <div id="lead-list">${cards}</div>
+    <div class="ldx-end"><div class="ldx-facts"><div><b>${LEADS.length}</b>logged in all</div><div><b>${count('stage','Won')}</b>won</div><div><b>${count('stage','Lost')}</b>lost</div><div><b>${count('stage','Not going ahead')}</b>not going ahead</div></div>
+      <div class="ldx-src">Where they came from: ${bySource}</div></div>`;
   updateLeadBadge(); leadPanelSync();
   if(LEAD_OPEN_ID){ const el=document.getElementById('lead-'+LEAD_OPEN_ID); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); }
 }
@@ -2940,10 +3155,10 @@ function renderSeekers(){
   if(SEEK_VIEWS.indexOf(SEEK_CHIP)<0) SEEK_CHIP='Looking';
   const list=SEEKERS.filter(s=>pbSeekStatus_(s)===SEEK_CHIP).sort((a,b)=>(pbSeekMatch_(b).length?1:0)-(pbSeekMatch_(a).length?1:0)||String(b.dateAsked).localeCompare(String(a.dateAsked)));
   const hits=SEEKERS.filter(s=>pbSeekMatch_(s).length).length;
-  main.innerHTML=`<div class="page-title">Tenants looking</div>
-    <div class="page-sub">People who called asking whether we have a rental for them. ${n('Looking')} still looking${hits?' · '+hits+' may suit a listing or a tenant leaving':''}. Suburbs within ${SEEK_KM} km of the areas they named count too, and each new match goes onto Urgent Actions for the 1pm email. People stay on the list until the end of the month they want to move in by, or 3 months from the call if they gave none, then move to Expired.<br>Internal only: never copy these names or numbers into an advert, post or anything public. Note what they need from the property, nothing about the person.</div>
+  main.innerHTML=`<div class="td-top"><div><div class="page-title">Tenants looking</div>
+    <div class="page-sub">People who called asking whether we have a rental for them. ${n('Looking')} still looking${hits?' · '+hits+' may suit a listing or a tenant leaving':''}.<br>Internal only: never copy these names or numbers into an advert, post or anything public. Note what they need from the property, nothing about the person.</div></div><div class="td-b"><button class="btn btn-primary" onclick="showSeekerForm('')">Add someone looking</button></div></div>
+    <details class="how"><summary>How matching works</summary><p>Suburbs within ${SEEK_KM} km of the areas they named count too, and each new match goes onto Urgent Actions for the 1pm email. People stay on the list until the end of the month they want to move in by, or 3 months from the call if they gave none, then move to Expired.</p></details>
     ${SEEK_NOSUB.length?'<div class="lead-note" style="margin:0 0 12px">'+SEEK_NOSUB.length+(SEEK_NOSUB.length===1?' live rental has':' live rentals have')+' no suburb we can read, so '+(SEEK_NOSUB.length===1?'it':'they')+' cannot be matched: '+esc(SEEK_NOSUB.join(', '))+'. Add the suburb to the listing\'s property text.</div>':''}
-    <button class="btn btn-primary" onclick="showSeekerForm('')">+ Add someone looking</button>
     <div style="margin-top:14px"><div class="chips">${SEEK_VIEWS.map(ch).join('')}</div></div>
     <div id="seek-list">${list.length?list.map(seekerCard).join(''):'<div class="empty">'+(SEEK_CHIP==='Looking'?'Nobody on the list yet. Use "Add someone looking" after a call.':'None here.')+'</div>'}</div>`;
   pbSeekBadge_();
@@ -3001,7 +3216,7 @@ function showRenewals(){
   setNav('nav-ren');
   const openR = REN.filter(r=>(r.status||'').toLowerCase()!=='done').sort((a,b)=>(pbYmd(a.leaseEnd)||'9999').localeCompare(pbYmd(b.leaseEnd)||'9999'));
   const cards = openR.length ? '<div class="table-wrap"><table><thead><tr><th>Code</th><th>Tenant</th><th>Lease end</th><th>Rent</th><th>Status</th><th></th></tr></thead><tbody>'+
-    openR.map(r=>`<tr><td><span class="code">${esc(r.clientCode)}</span></td><td>${esc(r.tenant)||'—'}</td><td>${fmtD(r.leaseEnd)}</td><td>${esc(r.rentCurrent)||'—'}${r.rentProposed?(' → '+esc(r.rentProposed)):''}</td><td>${esc(r.renewalStatus)||'—'}</td><td><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${encodeURIComponent(r.clientCode||'')}&rid=${encodeURIComponent(r.renewalId||'')}">Inspect</a> <button class="btn btn-ghost btn-sm" onclick="editRenewal('${escJs(r.renewalId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markRenewalDone('${escJs(r.renewalId)}')">Done</button></td></tr>`).join('')+'</tbody></table></div>'
+    openR.map(r=>`<tr><td data-l="Property"><span class="code">${esc(r.clientCode)}</span></td><td data-l="Tenant">${esc(r.tenant)||'Not set'}</td><td data-l="Lease ends">${fmtD(r.leaseEnd)}</td><td data-l="Rent">${esc(r.rentCurrent)||'Not set'}${r.rentProposed?(' → '+esc(r.rentProposed)):''}</td><td data-l="Status">${esc(r.renewalStatus)||'Not set'}</td><td data-l=""><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./inspect.html?type=Renewal&code=${encodeURIComponent(r.clientCode||'')}&rid=${encodeURIComponent(r.renewalId||'')}">Inspect</a> <button class="btn btn-ghost btn-sm" onclick="editRenewal('${escJs(r.renewalId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markRenewalDone('${escJs(r.renewalId)}')">Done</button></td></tr>`).join('')+'</tbody></table></div>'
     : '<div class="empty">No upcoming renewals logged yet. Add the leases coming up for renewal.</div>';
   if(!isCandidate()){ pbRenewals_(openR); return; }
   main.innerHTML=`${pbTiles_('ren')}<div class="page-title">Renewals</div><div class="page-sub">Leases coming up for renewal. ${openR.length} open · shown in Paul's 1pm digest.</div><button class="btn btn-primary" onclick="showRenewalForm()">+ Add renewal</button><div style="margin-top:14px">${cards}</div>`;
@@ -3010,7 +3225,7 @@ function editRenewal(id){ const rec=REN.find(x=>x.renewalId===id); if(rec) showR
 function showRenewalForm(prefill, edit){
   setNav('nav-ren');
   const e=edit||{}, sel=(v,o)=>v===o?' selected':'';
-  main.innerHTML=`<span class="back" onclick="showRenewals()">← Renewals</span><div class="page-title" style="margin-top:8px">${edit?'Edit':'Add a'} renewal</div><div class="page-sub">A lease coming up for renewal.</div>
+  main.innerHTML=`<span class="back" role="button" tabindex="0" onclick="showRenewals()">← Renewals</span><div class="page-title" style="margin-top:8px">${edit?'Edit':'Add a'} renewal</div><div class="page-sub">A lease coming up for renewal.</div>
     <div class="form"><label>Property code</label><input id="r-code" type="text" list="dlHubCodes" autocomplete="off" placeholder="e.g. L002" value="${esc(edit?(e.clientCode||''):(prefill||''))}"><div id="r-addr" class="resolved"></div><div id="r-pos" data-edit="${edit?esc(e.renewalId||''):''}" aria-live="polite"></div>
     <div class="row"><div><label>Tenant</label><input id="r-tenant" type="text" value="${esc(e.tenant||'')}"></div><div><label>Lease end date</label><input id="r-end" type="date" value="${esc(pbDateBox_(e.leaseEnd))}"></div></div>
     <div class="row"><div><label>Current rent</label><input id="r-rentc" type="text" placeholder="R" value="${esc(e.rentCurrent||'')}"></div><div><label>Proposed rent</label><input id="r-rentp" type="text" placeholder="R (optional)" value="${esc(e.rentProposed||'')}"></div></div>
@@ -3136,11 +3351,11 @@ function showInspections(){
       : ` <button class="btn btn-ghost btn-sm" onclick="sendInspectionForm('${escJs(i.inspectionId)}')">Send to ${esc(CANDS.length===1?CANDS[0].displayName.split(' ')[0]:'candidate')}</button>`;
     return h+'</div>';
   };
-  const stat=i=>{ let h=esc(i.inspectionStatus)||'—'; if(i.assignedTo) h+=`<div class="muted" style="font-size:11px">${i.accessClosedAt?'Report filed by':'Sent to'} ${esc(nameOf(i.assignedTo))}</div>`; return h; };
+  const stat=i=>{ let h=esc(i.inspectionStatus)||'Not set'; if(i.assignedTo) h+=`<div class="muted" style="font-size:11px">${i.accessClosedAt?'Report filed by':'Sent to'} ${esc(nameOf(i.assignedTo))}</div>`; return h; };
   const cards = openI.length ? '<div class="table-wrap"><table><thead><tr><th>Code</th><th>Tenant</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>'+
-    openI.map(i=>`<tr><td><span class="code">${esc(i.clientCode)}</span></td><td>${esc(i.tenant)||'—'}</td><td>${fmtD(i.dueDate)}</td><td>${stat(i)}</td><td>${btns(i)}</td></tr>`).join('')+'</tbody></table></div>'
+    openI.map(i=>`<tr><td data-l="Property"><span class="code">${esc(i.clientCode)}</span></td><td data-l="Tenant">${esc(i.tenant)||'Not set'}</td><td data-l="Due">${fmtD(i.dueDate)}</td><td data-l="Status">${stat(i)}</td><td data-l="">${btns(i)}</td></tr>`).join('')+'</tbody></table></div>'
     : '<div class="empty">'+(cand?'No inspections for you at the moment.':'No upcoming inspections logged yet. Add the inspections coming up.')+'</div>';
-  main.innerHTML=`<div class="page-title">Inspection schedule</div><div class="page-sub">${cand?'Inspections for you. '+openI.length+' open.':'Inspections coming up. '+openI.length+' open · shown in Paul\'s 1pm digest.'}</div>${cand?'':'<button class="btn btn-primary" onclick="showInspectionForm()">+ Add inspection</button> '}<a class="btn btn-primary" href="./inspect.html" style="text-decoration:none">Start an inspection</a><div style="margin-top:14px">${cards}</div>`;
+  main.innerHTML=`<div class="td-top"><div><div class="page-title">Inspection schedule</div><div class="page-sub">${cand?'Inspections for you. '+openI.length+' open.':openI.length+' open. Also in Paul\'s 1pm email.'}</div></div><div class="td-b">${cand?'':'<button class="btn btn-ghost" onclick="showInspectionForm()">Add an inspection</button> '}<a class="btn btn-primary" href="./inspect.html" style="text-decoration:none">Start an inspection</a></div></div><div style="margin-top:14px">${cards}</div>`;
 }
 // Paul and the office: send one inspection to a candidate with the tenant's name and phone (the registry holds no phones).
 function pbGuessTenantPhone(code, tname){
@@ -3156,7 +3371,7 @@ function sendInspectionForm(id){
   const tcy=p?TENCY[p.currentTenancyCode]:null, t=tcy?TEN[tcy.tenantId]:null;
   const tname=i.tenant||(t&&t.name)||'';
   const CANDS=STAFF.filter(x=>x.role==='candidate'&&x.active!==false);
-  main.innerHTML=`<span class="back" onclick="showInspections()">← Inspections</span><div class="page-title" style="margin-top:8px">Send this inspection</div>
+  main.innerHTML=`<span class="back" role="button" tabindex="0" onclick="showInspections()">← Inspections</span><div class="page-title" style="margin-top:8px">Send this inspection</div>
     <div class="page-sub">${esc(i.clientCode)} ${esc(p?p.address:'')}${i.dueDate?' · due '+fmtD(i.dueDate):''}</div>
     <div class="form"><label>Send to</label><select id="s-to">${CANDS.map(c=>`<option value="${esc(c.email)}">${esc(c.displayName)}</option>`).join('')}</select>
     <div class="row"><div><label>Tenant name</label><input id="s-tn" type="text" value="${esc(tname)}"></div>
@@ -3183,7 +3398,7 @@ function editInspection(id){ const rec=INS.find(x=>x.inspectionId===id); if(rec)
 function showInspectionForm(prefill, edit){
   setNav('nav-insp');
   const e=edit||{}, sel=(v,o)=>v===o?' selected':'';
-  main.innerHTML=`<span class="back" onclick="showInspections()">← Inspections</span><div class="page-title" style="margin-top:8px">${edit?'Edit':'Add an'} inspection</div><div class="page-sub">An inspection coming up.</div>
+  main.innerHTML=`<span class="back" role="button" tabindex="0" onclick="showInspections()">← Inspections</span><div class="page-title" style="margin-top:8px">${edit?'Edit':'Add an'} inspection</div><div class="page-sub">An inspection coming up.</div>
     <div class="form"><label>Property code</label><input id="i-code" type="text" list="dlHubCodes" autocomplete="off" placeholder="e.g. L002" value="${esc(edit?(e.clientCode||''):(prefill||''))}"><div id="i-addr" class="resolved"></div>
     <div class="row"><div><label>Tenant</label><input id="i-tenant" type="text" value="${esc(e.tenant||'')}"></div><div><label>Due date</label><input id="i-due" type="date" value="${esc(pbDateBox_(e.dueDate))}"></div></div>
     <label>Status</label><select id="i-status"><option${sel(e.inspectionStatus,'Scheduled')}>Scheduled</option><option${sel(e.inspectionStatus,'To arrange')}>To arrange</option><option${sel(e.inspectionStatus,'Completed')}>Completed</option></select>
@@ -3262,16 +3477,16 @@ function showListings(){
   setNav('nav-listings');
   const openL = AL.filter(x=>(x.status||'').toLowerCase()!=='done');
   const cards = openL.length ? '<div class="table-wrap"><table><thead><tr><th>Property</th><th>Type</th><th>Asking</th><th>Available</th><th>Status</th><th></th></tr></thead><tbody>'+
-    openL.map(x=>`<tr><td>${x.clientCode?('<span class="code">'+esc(x.clientCode)+'</span> '):''}${esc(x.property)||'—'}</td><td>${esc(x.type)||'—'}</td><td>${esc(x.askingPrice)||'—'}</td><td>${x.availableFrom?fmtD(x.availableFrom):'—'}</td><td>${esc(x.listingStatus)||'—'}</td><td><button class="btn btn-ghost btn-sm" onclick="editListing('${escJs(x.listingId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markListingDone('${escJs(x.listingId)}')">Remove</button></td></tr>`).join('')+'</tbody></table></div>'
+    openL.map(x=>`<tr><td data-l="Property">${x.clientCode?('<span class="code">'+esc(x.clientCode)+'</span> '):''}${esc(x.property)||'Not set'}</td><td data-l="Type">${esc(x.type)||'Not set'}</td><td data-l="Asking">${esc(x.askingPrice)||'Not set'}</td><td data-l="Available">${x.availableFrom?fmtD(x.availableFrom):'Not set'}</td><td data-l="Status">${esc(x.listingStatus)||'Not set'}</td><td data-l=""><button class="btn btn-ghost btn-sm" onclick="editListing('${escJs(x.listingId)}')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="markListingDone('${escJs(x.listingId)}')">Remove</button></td></tr>`).join('')+'</tbody></table></div>'
     : '<div class="empty">No active listings. Add a property that\'s on the market to let or for sale.</div>';
-  main.innerHTML=`<div class="page-title">Active Listings</div><div class="page-sub">Properties currently on the market — to let or for sale. ${openL.length} active.</div><button class="btn btn-primary" onclick="showListingForm()">+ Add listing</button><div style="margin-top:14px">${cards}</div><div id="al-seek" class="page-sub" style="margin-top:12px"></div>`;
+  main.innerHTML=`<div class="td-top"><div><div class="page-title">Active Listings</div><div class="page-sub">On the market to let or for sale. ${openL.length} active.</div></div><div class="td-b"><button class="btn btn-primary" onclick="showListingForm()">Add listing</button></div></div><div style="margin-top:14px">${cards}</div><div id="al-seek" class="page-sub" style="margin-top:12px"></div>`;
   pbSeekNote_();
 }
 function editListing(id){ const rec=AL.find(z=>z.listingId===id); if(rec) showListingForm(rec.clientCode, rec); }
 function showListingForm(prefill, edit){
   setNav('nav-listings');
   const e=edit||{}, sel=(v,o)=>v===o?' selected':'';
-  main.innerHTML=`<span class="back" onclick="showListings()">← Active listings</span><div class="page-title" style="margin-top:8px">${edit?'Edit':'Add a'} listing</div><div class="page-sub">A property on the market.</div>
+  main.innerHTML=`<span class="back" role="button" tabindex="0" onclick="showListings()">← Active listings</span><div class="page-title" style="margin-top:8px">${edit?'Edit':'Add a'} listing</div><div class="page-sub">A property on the market.</div>
     <div class="form"><label>Property code (optional)</label><input id="al-code" type="text" placeholder="e.g. L002, or leave blank for a new property" value="${esc(edit?(e.clientCode||''):(prefill||''))}"><div id="al-addr" class="resolved"></div>
     <label>Property / address</label><input id="al-prop" type="text" placeholder="e.g. 12 Beach Road, Sea Point" value="${esc(e.property||'')}">
     <div class="row"><div><label>Type</label><select id="al-type"><option${sel(e.type,'To let')}>To let</option><option${sel(e.type,'For sale')}>For sale</option></select></div><div><label>Asking rent / price</label><input id="al-ask" type="text" placeholder="R" value="${esc(e.askingPrice||'')}"></div></div>
@@ -3299,7 +3514,7 @@ let SEARCH_ONE=null;
 function pbSearch_(){
   const q=search.value.trim(); SEARCH_ONE=null; if(!q){ pbAsk_(); return; }
   const office=!isCandidate(), out=[]; let html='';
-  const row=(call,code,top,sub)=>{ out.push(call); return `<div class="res-item" onclick="${call}"><span class="res-code">${esc(code)}</span><span class="res-meta">${esc(top)}<div class="sub">${esc(sub)}</div></span></div>`; };
+  const row=(call,code,top,sub)=>{ out.push(call); return `<div class="res-item" role="button" tabindex="0" onclick="${call}"><span class="res-code">${esc(code)}</span><span class="res-meta">${esc(top)}<div class="sub">${esc(sub)}</div></span></div>`; };
   const group=(name,l)=>{ if(l.length) html+=`<div class="res-h">${name}</div>`+l.join(''); };
   const exact=x=>String(x.clientCode||'').toLowerCase()===q.toLowerCase()?0:1;
   const props=PROPS.filter(p=>pbHas_(q,[p.clientCode,p.address,p.currentTenancyCode])).sort((x,y)=>exact(x)-exact(y)||propEnded(x)-propEnded(y));
@@ -3543,7 +3758,7 @@ function editRepair(id){ const j=JOBS.find(x=>String(x.id)===String(id)); if(j) 
 function showRepairForm(prefill,edit){
   setNav('nav-jobs');
   const e=edit||{}, v=k=>esc(e[k]||''), dt=k=>esc(pbDateBox_(e[k])), sts=['Logged','In Progress','Awaiting Parts','Complete']; if(e.status&&sts.indexOf(e.status)<0) sts.unshift(e.status);
-  main.innerHTML=`<span class="back" onclick="showRepairs()">← Repairs</span><div class="page-title" style="margin-top:8px">${edit?'Change this repair':'Log a repair'}</div><div class="page-sub">${edit?'Logged '+ppxD_(e.dateLogged)+(e.loggedBy?' by '+esc(e.loggedBy):''):'The tenant and owner are filled in from the property.'}</div>
+  main.innerHTML=`<span class="back" role="button" tabindex="0" onclick="showRepairs()">← Repairs</span><div class="page-title" style="margin-top:8px">${edit?'Change this repair':'Log a repair'}</div><div class="page-sub">${edit?'Logged '+ppxD_(e.dateLogged)+(e.loggedBy?' by '+esc(e.loggedBy):''):'The tenant and owner are filled in from the property.'}</div>
     <div class="form"><label for="j-code">Property code</label><input id="j-code" type="text" list="dlHubCodes" autocomplete="off" placeholder="e.g. L002" value="${esc(edit?(e.clientCode||''):(prefill||''))}"><div id="j-known" class="jf-known"></div>
     <label for="j-prop">Address</label><input id="j-prop" type="text" value="${v('property')}">
     <label for="j-issue">What is wrong</label><textarea id="j-issue">${v('issueDescription')}</textarea>
@@ -3603,18 +3818,44 @@ function pbRenewals_(openR){
 /* ── Fixed questions, shown when the search box is empty ── */
 function pbAsk_(){
   if(document.activeElement!==search){ results.classList.remove('show'); return; }
-  const q=(l,go)=>`<div class="res-item" onclick="results.classList.remove('show');${go}"><div>${l}</div></div>`;
+  const q=(l,go)=>`<div class="res-item" role="button" tabindex="0" onclick="results.classList.remove('show');${go}"><div>${l}</div></div>`;
   results.innerHTML='<div class="ask-h">Common questions</div>'+(isCandidate()?q('Which inspections are due?','showInspections()')+q('What is urgent?','showUrgent()'):
     q('What must I do today?',"TD_WHO='me';showToday()")+q('What has nobody taken yet?',"TD_WHO='none';showToday()")+q('Which leases end soon?','showRenewals()')+q('Which repairs are open?',"JOB_CHIP='open';showRepairs()")+q('Which repairs are late?',"JOB_CHIP='late';showRepairs()")+q('Which inspections are due?','showInspections()')+q('Which leads are waiting for us?','showLeads()'));
   results.classList.add('show');
 }
 /* ── Phone menu ── */
-function pbBot_(id){
-  const b=document.getElementById('pb-bot'), sb=document.querySelector('.sidebar'); if(!b) return; if(sb) sb.classList.remove('open');
-  const l=isCandidate()?[['nav-insp','Inspections'],['nav-urgent','Urgent'],['nav-props','Properties']]:[['nav-today','Today'],['nav-props','Properties'],['nav-jobs','Repairs'],['nav-leads','Leads']];
-  b.innerHTML=l.map(x=>`<button type="button" class="${x[0]===id?'on':''}" onclick="document.getElementById('${x[0]}').click()">${x[1]}</button>`).join('')+`<button type="button" id="pb-more" class="${l.some(x=>x[0]===id)?'':'on'}" onclick="event.stopPropagation();document.querySelector('.sidebar').classList.toggle('open')">More</button>`;
+function pbIc_(k){ return '<svg class="ic" aria-hidden="true"><use href="#i-'+k+'"/></svg>'; }
+function pbMenuOpen_(on){
+  const sb=document.querySelector('.sidebar'), m=document.getElementById('pb-more'); if(!sb) return;
+  sb.classList.toggle('open',on); if(m) m.setAttribute('aria-expanded',on?'true':'false');
 }
-document.addEventListener('click',e=>{ if(!e.target.closest('.sidebar')&&!e.target.closest('#pb-more')) document.querySelector('.sidebar').classList.remove('open'); });
+function pbBot_(id){
+  const b=document.getElementById('pb-bot'); if(!b) return;
+  const l=isCandidate()?[['nav-insp','Inspections','insp'],['nav-urgent','Urgent','urgent'],['nav-props','Properties','props']]:[['nav-today','Today','today'],['nav-props','Properties','props'],['nav-jobs','Repairs','jobs'],['nav-leads','Leads','leads']];
+  b.innerHTML=l.map(x=>`<button type="button" data-n="${x[0]}"${x[0]===id?' class="on" aria-current="page"':''} onclick="document.getElementById('${x[0]}').click()">${pbIc_(x[2])}<span>${x[1]}</span></button>`).join('')+`<button type="button" id="pb-more" aria-expanded="false"${l.some(x=>x[0]===id)?'':' class="on"'} onclick="event.stopPropagation();pbMenuOpen_(!document.querySelector('.sidebar').classList.contains('open'))">${pbIc_('more')}<span>More</span></button>`;
+  pbMenuOpen_(false); pbBotN_();
+}
+/* The red counts of the side menu, shown on the phone bar too. Urgent sits under More for the office. */
+function pbBotN_(){
+  const put=(btn,src)=>{ const s=document.getElementById(src); if(!btn||!s) return; let t=btn.querySelector('.bb');
+    const v=s.style.display==='none'?'':s.textContent.trim(); if(!v||v==='0'){ if(t) t.remove(); return; }
+    if(!t){ t=document.createElement('span'); t.className='bb'; btn.appendChild(t); } if(t.textContent!==v) t.textContent=v; };
+  const q=k=>document.querySelector('#pb-bot [data-n="'+k+'"]');
+  put(q('nav-leads'),'lead-badge'); put(q('nav-jobs'),'job-badge'); put(q('nav-urgent')||document.getElementById('pb-more'),'ua-badge');
+}
+function pbLabels_(){
+  document.querySelectorAll('main label:not([for])').forEach(l=>{ let c=l.nextElementSibling;
+    if(c&&!c.matches('input,select,textarea')) c=l.querySelector('input,select,textarea')?null:c.querySelector('input:not([type=hidden]),select,textarea');
+    if(c&&c.id) l.htmlFor=c.id; });
+}
+new MutationObserver(pbLabels_).observe(document.querySelector('main'),{childList:true,subtree:true});
+['lead-badge','job-badge','ua-badge'].forEach(i=>{ const e=document.getElementById(i); if(e) new MutationObserver(pbBotN_).observe(e,{childList:true,characterData:true,subtree:true,attributes:true}); });
+document.addEventListener('click',e=>{ if(!e.target.closest('.sidebar')&&!e.target.closest('#pb-more')) pbMenuOpen_(false); });
+/* Everything that can be clicked can be reached and pressed from the keyboard. */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') pbMenuOpen_(false);
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[tabindex="0"][onclick]')){ e.preventDefault(); e.target.click(); }
+});
 init();
 </script>
 </body>
