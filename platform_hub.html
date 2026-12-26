@@ -710,7 +710,69 @@
     .btn:active,.chip:active,.tile:active,.ppx-jump:active,.ppx-pill:active,.pb-bot button:active,.nav-item:active{opacity:.7}
   }
   @media(prefers-contrast:more){.sidebar.open,.ppx-dlg,.results{border:2px solid var(--navy)}}
-</style>
+
+    /* ---- Release 17, 26.12.2026: livelier colour (Paul). Colours only: layout, motion and functions unchanged.
+       Red, amber and green still mean a status only. Each section has its own colour (side menu, tile, phone bar).
+       Green and yellow are not used for a section: they are kept for the staff colours Paul wants later. ---- */
+    :root{--c:#4a45c4;--band:linear-gradient(100deg,#182048 0%,#2D297D 55%,#5146c8 100%);--gold-line:#C9A84C}
+    #nav-today,#pb-bot [data-n="nav-today"]{--c:#4a45c4}
+    #nav-urgent,#pb-bot [data-n="nav-urgent"],.tile[onclick*="showUrgent"]{--c:#C62828;--ct:#fdf0f1}
+    #nav-leads,#pb-bot [data-n="nav-leads"],.tile[onclick*="showLeads"]{--c:#b8327a;--ct:#fceff6}
+    #nav-jobs,#pb-bot [data-n="nav-jobs"],.tile[onclick*="pbJobsGo_"]{--c:#1f6fd6;--ct:#edf4fe}
+    #nav-ren,#pb-bot [data-n="nav-ren"],.tile[onclick*="showRenewals"]{--c:#7a3fc0;--ct:#f5effc}
+    #nav-props,#pb-bot [data-n="nav-props"]{--c:#2D297D}
+    #nav-listings{--c:#0b7a94} #nav-insp{--c:#2563b8} a.nav-item[href="./inspect.html"]{--c:#0f6fa8}
+    a.nav-item[href="./reviews.html"]{--c:#a8418f} #nav-people{--c:#5b4bd0} #nav-seek{--c:#8a3fae} #nav-staff,.nav-out{--c:#5d6478}
+
+    body{background:linear-gradient(180deg,#e9e7fb 0,#f1f1fb 420px,#f4f5f9 900px) no-repeat #f4f5f9}
+    .topbar{background:var(--band);border-bottom:2px solid var(--gold-line);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff;box-shadow:0 4px 18px rgba(45,41,125,.2)}
+    .brand .mark{background:#fff;color:var(--navy)}
+    .brand .name,.user{color:#fff}
+    .searchwrap input,.searchwrap input:focus{background:#fff}
+    .user .avatar{background:#fff;color:var(--indigo);box-shadow:0 0 0 2px var(--gold-line)}
+    .signout{color:#fff} .signout:hover{background:rgba(255,255,255,.16);color:#fff}
+    .topbar :focus-visible{outline-color:#fff}
+
+    .nav-item .ic{box-sizing:border-box;width:28px;height:28px;padding:5px;border-radius:8px;background:var(--c);color:#fff;flex:none}
+    .nav-item:hover{background:rgba(74,69,196,.09)}
+    .nav-item.active,.sidebar.open .nav-item.active{background:linear-gradient(100deg,#2D297D,#4a45c4);color:#fff;box-shadow:0 4px 12px rgba(45,41,125,.28)}
+    .nav-item.active .ic{background:#fff;color:var(--c)}
+    .nav-item.active .badge{background:#fff;color:#C62828} .nav-item.active .badge.calm{color:var(--navy)}
+    .badge.calm{background:#d9d6f7}
+
+    #td-today{background:var(--band);color:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 8px 24px rgba(45,41,125,.22);align-items:center}
+    #td-today .page-title{color:#fff} #td-today .page-sub{margin-bottom:0} #td-today .page-sub{color:#e2e1f8}
+    #td-today .btn-primary{background:#fff;color:var(--navy);border-color:#fff} #td-today .btn-primary:hover{background:#ebecf7}
+    #td-today .btn-ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.55)} #td-today .btn-ghost:hover{background:rgba(255,255,255,.24)}
+    #td-today :focus-visible{outline-color:#fff}
+
+    .btn-primary{background:linear-gradient(100deg,#2D297D,#4a45c4);border-color:transparent;color:#fff}
+    .btn-primary:hover{background:#2D297D}
+    .td .td-b .btn-primary,.lead-btns .btn-primary,.ua-btns .btn-primary{background:#e4e2fa;color:var(--indigo)}
+    .td .td-b .btn-primary:hover,.lead-btns .btn-primary:hover,.ua-btns .btn-primary:hover{background:#d6d3f6}
+    .chip.on{background:#3a35a6;border-color:#3a35a6;color:#fff} .chip.on .n{color:#e2e1f8}
+    .chip:not(.on):hover{background:#f0effc;border-color:#c5c1f0}
+    .code,.res-code{background:#e4e2fa;color:var(--indigo)}
+    .td-h .n{background:#dcd9f8;color:var(--indigo)}
+
+    .tile{background:linear-gradient(180deg,var(--ct,#f0effc),#fff 75%);border-top:4px solid var(--c)}
+    .tile .tv{color:var(--c)} .tile .tl{color:var(--ink)}
+    .tile.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+    .td,.ua-card,.table-wrap,.panel{box-shadow:0 2px 8px rgba(45,41,125,.06)}
+    .table-wrap thead th{background:#f0effc;color:#3c3a72}
+
+    .ldx-new{background:linear-gradient(100deg,#2D297D,#4a45c4)}
+    .ppx-hero:not(.pic){background:var(--band)}
+    .ppx-jump{background:#e4e2fa;color:var(--indigo)}
+
+    #pb-bot button .ic{color:var(--c)}
+    #pb-bot button.on{color:var(--c)}
+    #pb-bot button.on .ic{box-sizing:border-box;background:var(--c);color:#fff;border-radius:8px;padding:3px;transform:none}
+    @media(max-width:640px){#td-today{padding:16px;border-radius:16px}}
+    @media(prefers-reduced-transparency:reduce){.topbar{background:var(--band)}#td-today .btn-ghost{background:#2D297D}}
+    @media(prefers-contrast:more){.topbar{background:#182048}#td-today .page-sub{color:#fff}}
+    @media print{.topbar,#td-today{background:#fff;color:#182048;box-shadow:none}#td-today .page-title,#td-today .page-sub,.brand .name{color:#182048}}
+  </style>
 </head>
 <body>
 
@@ -749,7 +811,7 @@
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#5D627F;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 26.12.2026d</div>
+<div class="pb-build" style="text-align:center;color:#5D627F;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 26.12.2026e</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";

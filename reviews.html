@@ -238,20 +238,104 @@
 
 /* Contrast: was 3.54 to 1, now over 4.5 to 1 */
 body .no-emails{color:#565d70!important}
-</style>
+
+    /* ---- Release 17, 26.12.2026: livelier colour, same as the Hub (Paul). Colours only.
+       Red, amber and green still mean a status only. ---- */
+    :root{--band:linear-gradient(100deg,#182048 0%,#2D297D 55%,#5146c8 100%);--gold-line:#C9A84C}
+    body{background:linear-gradient(180deg,#e9e7fb 0,#f1f1fb 420px,#f4f5f9 900px) no-repeat #f4f5f9}
+    header{background:var(--band);border-bottom:2px solid var(--gold-line);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff;box-shadow:0 4px 18px rgba(45,41,125,.2)}
+    header img{filter:brightness(0) invert(1)}
+    header a:not(.btn),header .user-badge{color:#fff} header a:not(.btn):hover{background:rgba(255,255,255,.16);color:#fff}
+    header .signout-link{color:#fff!important}
+    header .btn-outline{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.55)} header .btn-outline:hover{background:rgba(255,255,255,.24);color:#fff}
+    header .btn-primary,header .btn-primary:hover{background:#fff;color:#182048;border-color:#fff}
+    header .btn-signout{color:#fff} header .btn-signout:hover{background:rgba(255,255,255,.16);color:#fff}
+    header :focus-visible{outline-color:#fff}
+    .btn-primary,.l-btn{background:linear-gradient(100deg,#2D297D,#4a45c4);border-color:transparent;color:#fff}
+    .btn-primary:hover,.l-btn:hover{background:#2D297D}
+    .lo{background:linear-gradient(150deg,#182048 0%,#2D297D 50%,#5146c8 100%)}
+    .lc{border-top:4px solid var(--gold-line)}
+    .stat-card{--c:#4a45c4;--ct:#efeefd;background:linear-gradient(180deg,var(--ct),#fff 75%);border-top:4px solid var(--c)}
+    #card-progress{--c:#1E7A46;--ct:#ecf7f0} #card-overdue{--c:#C62828;--ct:#fdf0f1} #card-complete{--c:#6b7090;--ct:#f0f1f6}
+    .stat-card:hover{background:var(--ct)} .stat-card .stat-value{color:var(--c)} .stat-card .stat-label{color:#1b2033}
+    #card-complete .stat-value{color:#565d70}
+    .stat-card.active{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+    .jchip.on{background:#3a35a6;border-color:#3a35a6} .jchip.on b{color:#e2e1f8}
+    .jview{background:#dcd9f8} .jcard,.table-wrap{box-shadow:0 2px 8px rgba(45,41,125,.06)}
+    .table-wrap thead th{background:#f0effc;color:#3c3a72}
+    @media(prefers-reduced-transparency:reduce){header{background:var(--band)}header .btn-outline{background:#2D297D}}
+    @media(prefers-contrast:more){header{background:#182048}}
+    @media print{header{background:#fff;box-shadow:none}header img{filter:none}}
+    /* The page tabs: big, with icons, and movable. */
+    header{padding:12px 24px;gap:12px 20px;flex-wrap:nowrap}
+    header .ptabs{position:relative;display:flex;gap:6px;padding:5px;border-radius:18px;background:rgba(255,255,255,.13);width:auto;margin:0;overflow:visible}
+    header a.ptab{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 18px 6px 8px;border-radius:13px;color:#fff;font-size:16px;font-weight:600;white-space:nowrap;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .18s,box-shadow .18s,transform .18s var(--ease)}
+    .ptab i{--c:#4a45c4;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);flex:none}
+    .ptab[data-t=jobs] i{--c:#1f6fd6} .ptab[data-t=log] i{--c:#b8327a} .ptab[data-t=reviews] i{--c:#8a3fae}
+    .ptab svg,.hbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    header a.ptab:hover{background:rgba(255,255,255,.16);color:#fff}
+    header a.ptab.on,header a.ptab.on:hover{background:#fff;color:#182048;box-shadow:0 4px 14px rgba(10,12,40,.3)}
+    header a.ptab.on i,header a.ptab.on i svg{color:#fff}
+    header a.ptab:active{transform:scale(.97)}
+    header a.ptab.drag{z-index:2;cursor:grabbing;transition:none;background:#fff;color:#182048;box-shadow:0 10px 26px rgba(10,12,40,.45)}
+    header>.hright{display:flex;align-items:center;gap:8px!important;width:auto;margin:0;overflow:visible;flex-wrap:nowrap}
+    header .hright .user-badge{font-size:15px;font-weight:600;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+    header .hright .hbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff!important;font:600 15px/20px inherit;font-family:inherit;font-size:15px!important;font-weight:600!important;cursor:pointer;text-decoration:none;white-space:nowrap}
+    header .hright .hbtn:hover{background:rgba(255,255,255,.22)}
+    @media(max-width:1040px){header{flex-wrap:wrap;padding:10px 16px}header .ptabs{order:3;flex:1 1 100%}header a.ptab{flex:1 1 0;justify-content:center;padding:6px 10px}header>.hright{margin-left:auto}}
+    @media(max-width:620px){header{padding:8px 12px 10px;gap:8px}header .ptabs{gap:2px;padding:4px}header a.ptab{flex-direction:column;gap:3px;min-height:58px;padding:5px 2px;font-size:13px;line-height:16px}.ptab i{width:30px;height:30px}header .hright .user-badge{max-width:92px;font-size:14px}#refresh-btn span{display:none}#refresh-btn{padding:8px 11px}}
+    @media(prefers-reduced-transparency:reduce){header .ptabs,header .hright .hbtn{background:#2D297D}}
+    @media(prefers-reduced-motion:reduce){header a.ptab{transition:none}header a.ptab:active{transform:none}}
+    @media print{header .ptabs,header>.hright{display:none}}
+  </style>
 </head>
 <body>
 
 
 <header>
   <img src="https://propertybureau.co.za/wp-content/uploads/2026/03/PropertyBureauLogo-1.svg" alt="Property Bureau" onerror="this.style.display='none'"/>
-  <div style="display:flex;gap:18px;align-items:center">
-    <a href="platform_hub.html">Platform Hub</a>
-    <a href="dashboard.html">Jobs</a>
+  <nav class="ptabs" id="ptabs" aria-label="Pages">
+    <a class="ptab" data-t="hub" href="platform_hub.html" title="Platform Hub" aria-label="Platform Hub" draggable="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.8 11.2 8.2-7 8.2 7"/><path d="M6 9.8V19.500h12V9.800M10 19.500v-5.300h4v5.300"/></svg></i><span>Hub</span></a>
+    <a class="ptab" data-t="jobs" href="dashboard.html" draggable="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.700 6.300a4 4 0 0 1 5-1.200l-2.700 2.700.4 2 2 .4 2-2a4 4 0 0 1-5.400 4.700l-7.200 7.200a1.900 1.900 0 0 1-2.700-2.700l7.200-7.200a4 4 0 0 1 1.400-3.900z"/></svg></i><span>Jobs</span></a>
+    <a class="ptab" data-t="log" href="form.html" draggable="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.500v13M5.500 12h13"/></svg></i><span>Log a job</span></a>
+    <a class="ptab on" data-t="reviews" href="reviews.html" draggable="false" aria-current="page"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.500 5.100 5.600.8-4.100 4 1 5.600-5-2.700-5 2.700 1-5.600-4.100-4 5.600-.8z"/></svg></i><span>Reviews</span></a>
+  </nav>
+  <div class="hright">
     <span class="user-badge" id="user-badge"></span>
-    <a href="#" class="signout-link" id="signout-link" style="display:none" onclick="doLogout();return false">Sign out</a>
+    <a href="#" class="hbtn signout-link" id="signout-link" style="display:none" onclick="doLogout();return false">Sign out</a>
   </div>
 </header>
+<script>
+/* Release 17, 26.12.2026: the page tabs can be dragged into any order. The order is kept on this device
+   (pb_tabs) and is the same on all three pages. Keyboard: Shift with the left or right arrow. */
+(function(){
+  var nav=document.getElementById('ptabs'), KEY='pb_tabs', d=null, moved=false;
+  function tabs(){ return [].slice.call(nav.children); }
+  function save(){ try{ localStorage.setItem(KEY, tabs().map(function(t){ return t.dataset.t; }).join(',')); }catch(e){} }
+  try{ (localStorage.getItem(KEY)||'').split(',').forEach(function(k){ var t=tabs().filter(function(x){ return x.dataset.t===k; })[0]; if(t) nav.appendChild(t); }); }catch(e){}
+  function put(t,other,after){
+    var was=other.offsetLeft; nav.insertBefore(t, after?other.nextSibling:other);
+    if(other.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) other.animate([{transform:'translateX('+(was-other.offsetLeft)+'px)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.2,1)'});
+  }
+  function near(t,dir){ var s=t; do { s=dir>0?s.nextElementSibling:s.previousElementSibling; } while(s && !s.offsetWidth); return s; }
+  nav.addEventListener('pointerdown',function(e){ var t=e.target.closest('.ptab'); moved=false; if(!t||e.button) return; d={t:t,x:e.clientX,id:e.pointerId,on:false}; });
+  nav.addEventListener('pointermove',function(e){
+    if(!d||e.pointerId!==d.id) return; var dx=e.clientX-d.x;
+    if(!d.on){ if(Math.abs(dx)<8) return; d.on=moved=true; nav.setPointerCapture(d.id); d.t.classList.add('drag'); }
+    var o=near(d.t,dx), at=d.t.offsetLeft;
+    if(o && Math.abs(dx)>o.offsetWidth/2+4){ put(d.t,o,dx>0); d.x+=d.t.offsetLeft-at; dx=e.clientX-d.x; }
+    d.t.style.transform='translateX('+dx+'px) scale(1.04)';
+  });
+  function end(){ if(!d) return; if(d.on){ d.t.classList.remove('drag'); d.t.style.transform=''; save(); } d=null; }
+  nav.addEventListener('pointerup',end); nav.addEventListener('pointercancel',end); nav.addEventListener('lostpointercapture',function(e){ if(e.target===nav) end(); });
+  nav.addEventListener('click',function(e){ if(moved){ e.preventDefault(); moved=false; } },true);
+  nav.addEventListener('keydown',function(e){
+    var t=e.target.closest('.ptab'), s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!t||!s||!e.shiftKey) return;
+    e.preventDefault(); var o=near(t,s); if(o){ put(t,o,s>0); save(); t.focus(); }
+  });
+})();
+function pbTabsRole_(sess){ var r=document.querySelector('#ptabs [data-t="reviews"]'); if(r) r.style.display=String((sess&&sess.role)||'').toLowerCase()==='candidate'?'none':''; }
+</script>
 
 <div class="page-title">
   <h1>Reviews</h1>
@@ -612,6 +696,7 @@ async function doLogout() { try{ await pbSignOut_(GAS_TOKEN || pbSid_()); }catch
 })();
 
 function showMainContent(sess) {
+  pbTabsRole_(sess);
   var badge = document.getElementById('user-badge');
   if (badge) badge.textContent = sess.displayName || sess.email;
   var signout = document.getElementById('signout-link');
@@ -982,6 +1067,6 @@ document.addEventListener('touchstart',()=>{},{passive:true});
   }).observe(o,{attributes:true,attributeFilter:['class']}));
 })();
 </script>
-<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Reviews · build 26.12.2026b</div>
+<div class="pb-build" style="text-align:center;color:#8a90a0;font-size:11px;padding:10px 0 14px">PB Platform · Reviews · build 26.12.2026c</div>
 </body>
 </html>
