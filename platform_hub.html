@@ -179,6 +179,9 @@
   .rnp.g{border-left-color:var(--green)} .rnp.r{border-left-color:var(--red)}
   .rn-l{display:flex;gap:10px;margin-top:6px;font-size:13.5px} .rn-l>span{flex:0 0 112px;color:#5b6274} .rn-l>div{flex:1;min-width:0} .rn-l small{display:block;color:#5b6274;font-size:12px;margin-top:2px}
   .rnp a{color:var(--blue);cursor:pointer;text-decoration:underline} .rn-r,.rn-w{color:var(--red)} .rn-w{margin-top:8px;font-size:13.5px} .rn-f{margin-top:9px;font-size:12px;color:#5b6274}
+  .td-qb{border-left:3px solid var(--indigo)} .td-qb.late{border-left-color:var(--red)} .td-qb .now{color:var(--red)}
+  .td-qb .lnk{background:none;border:0;padding:4px 2px;margin:0;font:inherit;color:var(--indigo);text-decoration:underline;cursor:pointer;min-height:28px}
+  .td-ql{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0;padding:10px 14px;background:var(--navy-tint);border-radius:12px;font-size:14px;color:var(--ink)} .td-ql .now{color:var(--red)}
   .td-p{background:var(--navy-tint);border-radius:8px;padding:8px 11px;margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
   .td-p div{font-size:12.5px;color:#5b6274;margin-top:2px}
   .td-p .now{color:var(--red)}
@@ -811,7 +814,7 @@
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#5D627F;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 26.12.2026e</div>
+<div class="pb-build" style="text-align:center;color:#5D627F;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 26.12.2026f</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -2499,16 +2502,16 @@ function uaCard(a){
         <button class="btn btn-primary btn-sm" onclick="addReply('${id}', false)">Reply</button>
         <button class="btn btn-ghost btn-sm" onclick="addReply('${id}', true)">Reply &amp; mark done</button>
       </div></details>`;
-  const age=pbUaAge_(a);
+  const age=pbUaAge_(a), q=tdQUa_(a);
   return `<div class="ua-card age-${pbAgeC_(age)}"><div class="ua-top">
       <div>
         <div class="ua-st">${pbAgeChip_(age)}</div>
         <div class="ua-call">Call ${esc(a.contactName||a.whoToCall||'contact')}${a.contactPhone?' · '+esc(a.contactPhone):''}</div>
         <div class="ua-meta">${esc(a.whoToCall)}${a.clientCode?' · '+esc(a.clientCode)+(addr?', '+esc(addr):''):''}</div>
-        <div class="ua-issue">${esc(a.issue)}</div>
+        <div class="ua-issue">${esc(a.issue)}</div>${tdQHtml_('UA:'+a.actionId,q)}
         <div class="ua-foot">Flagged by ${esc(a.flaggedBy||'staff')}${a.dateFlagged?' · '+fmtD(a.dateFlagged):''}</div>
       </div>
-      <div class="ua-btns">${pbUaLinks_(a,addr)}<button class="btn btn-ghost btn-sm" onclick="editUA('${id}')">Edit</button>
+      <div class="ua-btns">${pbUaLinks_(a,addr)}${tdQBtn_('UA:'+a.actionId,q)}<button class="btn btn-ghost btn-sm" onclick="editUA('${id}')">Edit</button>
       <button class="btn btn-ghost btn-sm" onclick="markDone('${id}')">Mark done</button></div>
     </div>${threadHtml}${replyBox}</div>`;
 }
@@ -3699,7 +3702,118 @@ function tdPos_(notes){
   const l=String(notes||'').split('\n').map(x=>x.trim()).find(x=>TD_POS_RE.test(x)); if(!l) return null;
   const m=TD_POS_RE.exec(l), at=m[8]+'-'+m[7]+'-'+m[6]; return {on:m[1]+'.'+m[2]+'.'+m[3],by:m[4],txt:m[5],at,left:pbDayNum(at)-pbTodayN_()};
 }
-function tdPosSplit_(notes){ const p=[],r=[]; String(notes||'').split('\n').forEach(l=>(TD_POS_RE.test(l.trim())?p:r).push(l)); return {pos:p.join('\n'),rest:r.join('\n').trim()}; }
+/* 26.12.2026 Quote dates. One dated line per step, kept in the notes of a repair or as a reply on an urgent action, so the whole office sees it and nothing new is needed behind the page.
+   Until the date the card sits under Waiting on someone; on the date it is back in Do now. The first date stays on record, so late is always counted from it. */
+const TD_Q_RE=/^Quote (due from|chased with|in from|not needed from) ([^:\[\]]{1,60}?)(?:: (?:now due )?(\d\d\.\d\d\.\d{4})(?:, (?:visit (\d\d\.\d\d\.\d{4})|on time|\d+ days? late))?)? \[(\d\d\.\d\d\.\d{4}) by ([^\[\]]{1,60})\]$/;
+function tdQYmd_(d){ return d?d.slice(6,10)+'-'+d.slice(3,5)+'-'+d.slice(0,2):''; }
+function tdQRead_(lines){
+  let q=null;
+  lines.forEach(l=>{ const m=TD_Q_RE.exec(String(l).trim()); if(!m) return; const d=tdQYmd_(m[3]);
+    if(m[1]==='due from'&&d) q={who:m[2],first:d,due:d,visit:tdQYmd_(m[4]),on:m[5],by:m[6],chased:0,in:''};
+    else if(m[1]==='chased with'&&d&&q&&!q.in) Object.assign(q,{due:d,chased:q.chased+1,on:m[5],by:m[6]});
+    else if(m[1]==='in from'&&d&&q) Object.assign(q,{in:d,on:m[5],by:m[6]});
+    else if(m[1]==='not needed from') q=null; });
+  return q;
+}
+function tdQJob_(j){ return tdQRead_(String(j&&j.notes||'').split('\n').reverse()); }
+function tdQUa_(a){ return tdQRead_(repliesFor(a.actionId).map(r=>r.message)); }
+function tdQDays_(n){ return n===1?'1 day late':n+' days late'; }
+function tdQHow_(q){ const n=pbDayNum(q.in)-pbDayNum(q.first); return n>0?tdQDays_(n):'on time'; }
+function tdQPut_(x,q,rec){
+  x.q=q; if(!q) return x; const p=x.pos;
+  if(q.in){ if(!(p&&p.left>0)&&!/progress/i.test(String(rec&&rec.status||''))) x.grp='do'; return x; }
+  const left=pbDayNum(q.due)-pbTodayN_();
+  if(left>0&&!(p&&p.left<=0)){ x.grp='wait'; x.lvl='a'; x.n=p?Math.min(left,p.left):left; }
+  else { x.grp='do'; if(left<0) x.lvl='r'; }
+  return x;
+}
+function tdQHtml_(key,q){
+  if(!q) return ''; const w=esc(q.who);
+  if(q.in){ const h=tdQHow_(q); return `<div class="td-p td-qb"><b>Quote in from ${w}</b>, ${pbDmy(q.in)}, ${h==='on time'?h:'<b class="now">'+h+'</b>'}<div>First date was ${pbDmy(q.first)}${q.chased?' · chased '+(q.chased===1?'once':q.chased+' times'):''}</div></div>`; }
+  const left=pbDayNum(q.due)-pbTodayN_(), over=pbTodayN_()-pbDayNum(q.first);
+  const t=left>0?`<b>Quote from ${w} due ${pbLeadWhen(q.due)}</b>`:left===0?`<b class="now">Quote from ${w} due today</b>`:`<b class="now">Chase ${w} for the quote, ${tdQDays_(over)}</b>`;
+  return `<div class="td-p td-qb${left<0?' late':''}">${t}<div>${[q.visit?'Visit '+pbLeadWhen(q.visit):'',q.chased?'chased '+(q.chased===1?'once':q.chased+' times')+', first date '+pbDmy(q.first):'','set by '+esc(q.by)+', '+q.on].filter(Boolean).join(' · ')} · <button type="button" class="lnk" onclick="tdQOpen_('${escJs(key)}','due')">Change</button></div></div>`;
+}
+/* The same box without its Change link, for the repair form. */
+function tdQNote_(q){ return tdQHtml_('',q).replace(/ · <button[^>]*>Change<\/button>/,''); }
+function tdQBtn_(key,q){
+  const b=(m,t)=>`<button class="btn btn-ghost btn-sm" onclick="tdQOpen_('${escJs(key)}','${m}')">${t}</button>`;
+  return !q||q.in?b('due','Quote due'):b('chase','Chased')+b('in','Quote in');
+}
+function tdQLine_(all){
+  const t=pbTodayN_(), n={late:0,today:0,wait:0,in:0};
+  all.forEach(x=>{ if(!x.q) return; if(x.q.in){ n.in++; return; } const l=pbDayNum(x.q.due)-t; n[l<0?'late':l===0?'today':'wait']++; });
+  const p=[n.late?`<b class="now">${n.late} late</b>`:'',n.today?`<b>${n.today} due today</b>`:'',n.wait?`<span>${n.wait} expected</span>`:'',n.in?`<span>${n.in} in</span>`:''].filter(Boolean);
+  return p.length?`<div class="td-ql" id="td-ql"><b>Quotes</b>${p.join('')}</div>`:'';
+}
+/* Card text ends on a whole word. The full text is one tap away. */
+function tdCut_(t,n){ t=String(t).trim(); if(t.length<=n) return t; const c=t.slice(0,n+1), i=c.search(/\s\S*$/); return (i>n*0.6?c.slice(0,i):t.slice(0,n)).replace(/[\s,;:.]+$/,'')+'\u2026'; }
+function tdQRec_(key){ const id=String(key).slice(String(key).indexOf(':')+1);
+  if(/^UA:/.test(key)){ const r=UA.find(a=>String(a.actionId)===id); return r?{k:'UA',r,q:tdQUa_(r),t:r.issue,who:''}:{}; }
+  const r=JOBS.find(j=>String(j.id)===id); return r?{k:'JOB',r,q:tdQJob_(r),t:r.issueDescription||r.taskRequired,who:String(r.contractorName||'').trim()}:{}; }
+function tdQSay_(){ const v=(document.getElementById('q-d')||{}).value, e=document.getElementById('q-say'); if(!e) return;
+  e.textContent=v?pbLeadWhen(v)+(pbIsWorkDay(v)?'':', which is a weekend or public holiday'):''; }
+function tdQClr_(){ const m=document.getElementById('ppx-dlg-msg'); if(m) m.textContent=''; }
+function tdQChip_(n){ tdQClr_(); const v=document.getElementById('q-v'), t=pbSastNow().today, d=pbAddWorkDays((v&&v.value)||t,n);
+  document.getElementById('q-d').value=d; document.querySelectorAll('#q-chips .chip').forEach((c,i)=>{ c.classList.toggle('on',i===n-1); c.setAttribute('aria-pressed',i===n-1); }); tdQSay_(); }
+function tdQVisit_(){ const i=Array.from(document.querySelectorAll('#q-chips .chip')).findIndex(c=>c.classList.contains('on')); if(i>-1) tdQChip_(i+1); }
+function tdQOwn_(){ tdQClr_(); document.querySelectorAll('#q-chips .chip').forEach(c=>{ c.classList.remove('on'); c.setAttribute('aria-pressed','false'); }); tdQSay_(); }
+function tdQOpen_(key,mode,keep){
+  const o=tdQRec_(key), r=o.r, q=o.q; if(!r) return; const t=pbSastNow().today, live=q&&!q.in;
+  if(mode!=='due'&&!live) return;
+  let d=document.getElementById('ppx-dlg'); if(d) d.remove();
+  d=document.createElement('dialog'); d.id='ppx-dlg'; d.className='ppx-dlg'; d.setAttribute('aria-labelledby','q-h');
+  const head={due:'When is the quote due?',chase:'Chased '+(q?q.who:''),in:'Quote in from '+(q?q.who:'')}[mode];
+  const chips=`<div class="chips" id="q-chips" style="margin:8px 0 4px;padding:3px 0;flex-wrap:wrap;overflow:visible">${[1,2,3].map(n=>`<button type="button" class="chip" aria-pressed="false" onclick="tdQChip_(${n})">${n} working day${n>1?'s':''}</button>`).join('')}</div>`;
+  const date=(lab,min,max,val)=>`<label for="q-d" style="display:block;margin-top:12px"><b>${lab}</b></label><input type="date" id="q-d" min="${min}" max="${max}" value="${val}" oninput="tdQOwn_()"><div class="muted" id="q-say" aria-live="polite"></div>`;
+  const body=mode==='due'?`<label for="q-w" style="display:block;margin-top:14px"><b>Who is the quote from?</b></label><input type="text" id="q-w" maxlength="60" autocomplete="off" value="${esc(live?q.who:o.who)}">
+    <label for="q-v" style="display:block;margin-top:12px"><b>When are they going to look?</b> (leave empty if not known)</label><input type="date" id="q-v" max="${pbAddDays(t,92)}" value="${live?q.visit:''}" onchange="tdQVisit_()">
+    <div style="margin-top:12px"><b>How long after that?</b></div>${chips}${date('Quote due on',t,pbAddDays(t,92),live?q.due:'')}`
+    :mode==='chase'?`<div class="muted" style="margin-top:10px">Pick the new date they gave you. The first date, ${pbDmy(q.first)}, stays on record.</div>${chips}${date('Quote now due on',t,pbAddDays(t,92),'')}`
+    :date('It came in on',pbAddDays(t,-60),t,t);
+  d.innerHTML=`<h3 id="q-h">${esc(head)}</h3><div class="muted" style="margin-top:4px">${esc([r.clientCode,tdCut_(o.t||'',120)].filter(Boolean).join(' · '))}</div>${body}
+    <div id="ppx-dlg-msg" role="alert" style="color:var(--red);margin-top:10px"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:flex-end">${mode==='due'&&live?`<button class="btn btn-ghost" style="margin-right:auto" onclick="tdQSave_('${escJs(key)}','off')">No quote needed</button>`:''}<button class="btn btn-ghost" onclick="document.getElementById('ppx-dlg').close()">Cancel</button><button class="btn btn-primary" id="ppx-dlg-save">Save</button></div>`;
+  document.body.appendChild(d); document.getElementById('ppx-dlg-save').onclick=()=>tdQSave_(key,mode);
+  if(keep){ ['q-w','q-v','q-d'].forEach(i=>{ const e=document.getElementById(i); if(e&&keep[i]!==undefined) e.value=keep[i]; }); document.getElementById('ppx-dlg-msg').textContent='Not saved. What you filled in is kept here. Press Save to try again.'; }
+  pbOpen_(d); tdQSay_();
+  const f=document.getElementById(mode==='due'?'q-w':'q-d'); if(f&&(mode!=='due'||!f.value)) f.focus();
+}
+async function tdQSave_(key,mode){
+  const o=tdQRec_(key), r=o.r, q=o.q, t=pbSastNow().today, msg=document.getElementById('ppx-dlg-msg'); if(!r) return;
+  const val=i=>{ const e=document.getElementById(i); return e?e.value.trim():undefined; }, no=(m,i)=>{ msg.textContent=m; const e=document.getElementById(i); if(e) e.focus(); };
+  const keep={'q-w':val('q-w'),'q-v':val('q-v'),'q-d':val('q-d')}, at=keep['q-d'], tidy=v=>String(v||'').replace(/[:\[\]\s]+/g,' ').trim();
+  const who=(mode==='due'?tidy(keep['q-w']):q?q.who:'').slice(0,60).trim();
+  if(!who) return no('Say who the quote is from.','q-w');
+  if(mode!=='off'){
+    if(!/^\d{4}-\d\d-\d\d$/.test(at||'')) return no('Pick a date.','q-d');
+    if(mode==='in'){ if(at>t) return no('The quote cannot come in after today.','q-d'); }
+    else { if(at<t) return no('That date has passed. Pick today or later.','q-d'); if(at>pbAddDays(t,92)) return no('That is more than three months away. Pick a closer date.','q-d'); }
+    if(mode==='due'&&keep['q-v']&&at<keep['q-v']) return no('The quote cannot be due before the visit.','q-d');
+  }
+  const me=(tidy(session&&(session.displayName||session.email))||'the office').slice(0,60).trim(), tail=' ['+pbDmy(t)+' by '+me+']';
+  const line=mode==='due'?'Quote due from '+who+': '+pbDmy(at)+(keep['q-v']?', visit '+pbDmy(keep['q-v']):'')+tail
+    :mode==='chase'?'Quote chased with '+who+': now due '+pbDmy(at)+tail
+    :mode==='in'?'Quote in from '+who+': '+pbDmy(at)+', '+tdQHow_({in:at,first:q.first})+tail
+    :'Quote not needed from '+who+tail;
+  const ok=mode==='due'||mode==='chase'?(at===t?'Saved. The quote is due today.':'Saved. It is back under Do now on '+pbLeadWhen(at)+'.'):mode==='in'?'Saved. Next, send the quote to the owner.':'Saved. No quote date on this card.';
+  document.getElementById('ppx-dlg').close();
+  const good=await tdQPutLine_(o,line,ok);
+  if(!good&&mode!=='off'&&tdQRec_(key).r&&!document.querySelector('dialog[open]')) tdQOpen_(key,mode,keep);
+}
+async function tdQPutLine_(o,line,ok){
+  const r=o.r;
+  if(o.k==='JOB'){ const notes=line+(r.notes?'\n'+r.notes:''); const draw=()=>{ pbTodayAgain_(); pbRepairsAgain_(); }, good=await pbToggle_(r,{notes},'updateJob',{id:r.id,notes},draw,{ok}); if(!good) draw(); return good; }
+  const id=r.actionId; if(pbReplyBusy_[id]){ pbSay_('Still saving the last change. Try again in a moment.','warn'); return false; }
+  pbReplyBusy_[id]=true; pbSay_('Saving\u2026','busy');
+  const rep={replyId:'R-'+Date.now(),actionId:id,author:session?(session.displayName||session.email):'',authorRole:isAdmin()?'admin':'staff',message:line};
+  let res; try{ res=await postApi('addActionReply',rep); } finally { delete pbReplyBusy_[id]; }
+  if(!pbSaveOk_(res,true,false,{ok})) return false;
+  if(!REPLIES.some(x=>x.replyId===rep.replyId)) REPLIES.push(Object.assign({createdAt:new Date().toISOString()},rep));
+  pbTodayAgain_(); if(pbOnUrgent_()&&document.querySelector('.ua-card')) showUrgent();
+  return true;
+}
+function tdPosSplit_(notes){ const p=[],r=[]; String(notes||'').split('\n').forEach(l=>(TD_POS_RE.test(l.trim())||TD_Q_RE.test(l.trim())?p:r).push(l)); return {pos:p.join('\n'),rest:r.join('\n').trim()}; }
 function tdPosJoin_(old,rest){ return [tdPosSplit_(old&&old.notes).pos,rest].filter(Boolean).join('\n'); }
 function tdPosPut_(x,rec){
   const p=tdPos_(rec.notes); x.pos=p; if(!p) return x;
@@ -3742,12 +3856,12 @@ function tdItems_(){
   const late=n=>'<b>'+(n===1?'1 day late':n+' days late')+'</b>', inD=n=>n===0?'today':n===1?'tomorrow':'in '+n+' days';
   const add=o=>{ o.own=tdOwner_(/^(UA|JOB|INS|REN|LEAD):[A-Za-z0-9][A-Za-z0-9_.\/\-]{0,70}$/.test(o.key)?o.key:'',o.by); out.push(o); };
   UA.filter(ppxOpen_).forEach(a=>{ const g=pbUaAge_(a);
-    add({key:'UA:'+a.actionId,kind:'Urgent',code:a.clientCode,t:a.issue||'Urgent action',lvl:g>=7?'r':g>=3?'a':'g',grp:'do',n:-g-1000,by:a.flaggedBy,
-      s:[a.whoToCall?'Call '+esc(a.whoToCall)+(a.contactName?', '+esc(a.contactName):''):'',g?'<b>open '+g+(g===1?' day':' days')+'</b>':'new today'],go:"tdUa_('"+escJs(a.actionId)+"')",done:'Done'}); });
+    add(tdQPut_({key:'UA:'+a.actionId,kind:'Urgent',code:a.clientCode,t:a.issue||'Urgent action',lvl:g>=7?'r':g>=3?'a':'g',grp:'do',n:-g-1000,by:a.flaggedBy,
+      s:[a.whoToCall?'Call '+esc(a.whoToCall)+(a.contactName?', '+esc(a.contactName):''):'',g?'<b>open '+g+(g===1?' day':' days')+'</b>':'new today'],go:"tdUa_('"+escJs(a.actionId)+"')",done:'Done'},tdQUa_(a),a)); });
   JOBS.filter(tdJobOpen_).forEach(j=>{ const d=days(j.estCompletionDate), age=Math.max(0,-(days(j.dateLogged)||0)), fix=String(j.contractorName||'').trim();
     const grp=(d!==null&&d<=0)||!fix||(d===null&&age>=7)?'do':'wait';
-    add(tdPosPut_({key:'JOB:'+j.id,kind:'Repair',code:j.clientCode,addr:j.property,t:j.issueDescription||j.taskRequired||'Repair',lvl:d!==null&&d<0?'r':d===null&&age>=30?'r':'a',grp,n:d!==null?d:-age,by:j.loggedBy,
-      s:[fix?'With '+esc(fix):'Nobody is fixing this yet',d===null?'<b>no finish date, logged '+age+(age===1?' day':' days')+' ago</b>':d<0?late(-d):'due '+inD(d)],go:"editRepair('"+escJs(j.id)+"')",done:'Fixed'},j)); });
+    add(tdQPut_(tdPosPut_({key:'JOB:'+j.id,kind:'Repair',code:j.clientCode,addr:j.property,t:j.issueDescription||j.taskRequired||'Repair',lvl:d!==null&&d<0?'r':d===null&&age>=30?'r':'a',grp,n:d!==null?d:-age,by:j.loggedBy,
+      s:[fix?'With '+esc(fix):'Nobody is fixing this yet',d===null?'<b>no finish date, logged '+age+(age===1?' day':' days')+' ago</b>':d<0?late(-d):'due '+inD(d)],go:"editRepair('"+escJs(j.id)+"')",done:'Fixed'},j),tdQJob_(j),j)); });
   INS.filter(ppxOpen_).forEach(i=>{ const d=days(i.dueDate); if(d!==null&&d>14) return;
     add({key:'INS:'+i.inspectionId,kind:'Inspection',code:i.clientCode,t:pbInspType_(i)+(i.tenant?', '+i.tenant:''),lvl:d!==null&&d<0?'r':'a',grp:d!==null&&d<=0?'do':'soon',n:d===null?500:d,by:'',
       s:[i.assignedTo?'Inspector: '+esc(i.assignedTo):'No inspector yet',d===null?'no date set':d<0?late(-d):'due '+inD(d)],go:"editInspection('"+escJs(i.inspectionId)+"')",done:'Done'}); });
@@ -3790,8 +3904,8 @@ async function tdGive_(sel){
 function tdRow_(x){
   const a=x.addr||tdAddr_(x.code), k=escJs(x.key);
   return `<div class="td ${x.lvl}" data-key="${esc(x.key)}"><div><div class="td-k"><span class="tag">${x.kind}</span>${x.code?`<span class="code">${esc(x.code)}</span>`:''}<span>${esc(a)}</span></div>`+
-    `<button class="td-t" onclick="${x.go}">${esc(String(x.t).slice(0,150))}</button><div class="td-s">${x.s.filter(Boolean).join(' · ')}</div>${tdPosHtml_(x.pos)}</div>`+
-    `<div class="td-b">${tdPick_(x)}${/^(JOB|REN):/.test(x.key)?tdPosBtn_(x.key):''}<button class="btn btn-ghost btn-sm" onclick="tdTomorrow_('${k}')">Tomorrow</button>`+
+    `<button class="td-t" onclick="${x.go}">${esc(tdCut_(x.t,180))}</button><div class="td-s">${x.s.filter(Boolean).join(' · ')}</div>${tdQHtml_(x.key,x.q)}${tdPosHtml_(x.pos)}</div>`+
+    `<div class="td-b">${tdPick_(x)}${/^(UA|JOB):/.test(x.key)?tdQBtn_(x.key,x.q):''}${/^(JOB|REN):/.test(x.key)?tdPosBtn_(x.key):''}<button class="btn btn-ghost btn-sm" onclick="tdTomorrow_('${k}')">Tomorrow</button>`+
     (x.start?`<button class="btn btn-primary btn-sm" onclick="${x.go}">Start</button>`:x.done?`<button class="btn btn-primary btn-sm" onclick="tdDone_('${k}')">${x.done}</button>`:`<button class="btn btn-primary btn-sm" onclick="${x.go}">Open</button>`)+'</div></div>';
 }
 function showToday(){
@@ -3809,7 +3923,7 @@ function showToday(){
   const sec=(g,l,none)=>{ const r=show.filter(x=>x.grp===g); return r.length||none?`<div class="td-h">${l} <span class="n">${r.length}</span></div>`+(r.map(tdRow_).join('')||`<div class="td-none">${none}</div>`):''; };
   const loading=!Array.isArray(LEADS)||!PROPS.length;
   main.innerHTML=`<div class="td-top" id="td-today"><div><div class="page-title">${hi}. ${nDo===1?'1 thing':nDo+' things'} to do now.</div><div class="page-sub">Open work across the office, most urgent first.${loading?' Still loading the rest.':''}</div></div>
-    <div class="td-b"><button class="btn btn-ghost btn-sm" onclick="showUAForm()">Flag something urgent</button><button class="btn btn-primary btn-sm" onclick="showRepairForm()">Log a repair</button></div></div>${tdNext_()}${chips}`+
+    <div class="td-b"><button class="btn btn-ghost btn-sm" onclick="showUAForm()">Flag something urgent</button><button class="btn btn-primary btn-sm" onclick="showRepairForm()">Log a repair</button></div></div>${tdNext_()}${tdQLine_(all)}${chips}`+
     sec('do','Do now','Nothing to do now.')+sec('wait','Waiting on someone')+sec('soon','Coming up')+
     (hid.length?`<div class="td-h">Left for tomorrow <span class="n">${hid.length}</span></div><div class="td-none">Hidden on this computer only. Everyone else still sees them. <button class="btn btn-ghost btn-sm" onclick="tdShowAll_()">Show them again</button></div>`:'');
   if(!PPX&&!PPX_FAIL&&!showToday.asked){ showToday.asked=1; ppxLoad_(); }
@@ -3855,8 +3969,8 @@ function showRepairs(){
   const ch=(k,l,dot)=>pbChip_(JOB_CHIP===k,l,P[k].length,dot,"JOB_CHIP='"+k+"';showRepairs()"), ymd=j=>pbYmd(j.dateLogged)||'9999';
   const fin=JOB_CHIP==='done', list=P[JOB_CHIP].slice().sort((a,b)=>fin?(ymd(b)<ymd(a)?-1:1):(ymd(a)<ymd(b)?-1:ymd(a)>ymd(b)?1:0)).slice(0,fin?40:999);
   const card=j=>{ const x=items.find(i=>i.key==='JOB:'+j.id), tel=String(j.contractorPhone||'').replace(/[^0-9+]/g,''), id=escJs(j.id);
-    return `<div class="td ${x?x.lvl:'g'}"><div><div class="td-k">${j.clientCode?`<span class="code">${esc(j.clientCode)}</span>`:''}<span>${esc(j.property||tdAddr_(j.clientCode))}</span></div><button class="td-t" onclick="editRepair('${id}')">${esc(String(j.issueDescription||j.taskRequired||'Repair').slice(0,220))}</button>
-      <div class="td-s">${[esc(j.status||'Logged'),j.dateLogged?'logged '+ppxD_(j.dateLogged):''].concat(x?x.s:[esc(j.contractorName||'')]).filter(Boolean).join(' · ')}</div>${x?tdPosHtml_(x.pos):''}</div><div class="td-b">${x?tdPick_(x)+tdPosBtn_(x.key):''}${tel&&x?`<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="tel:${esc(tel)}">Call ${esc(String(j.contractorName||'contractor').split(/\s+/)[0])}</a>`:''}<button class="btn btn-ghost btn-sm" onclick="editRepair('${id}')">Change</button>${x?`<button class="btn btn-primary btn-sm" onclick="tdDone_('JOB:${id}')">Fixed</button>`:''}</div></div>`; };
+    return `<div class="td ${x?x.lvl:'g'}"><div><div class="td-k">${j.clientCode?`<span class="code">${esc(j.clientCode)}</span>`:''}<span>${esc(j.property||tdAddr_(j.clientCode))}</span></div><button class="td-t" onclick="editRepair('${id}')">${esc(tdCut_(j.issueDescription||j.taskRequired||'Repair',220))}</button>
+      <div class="td-s">${[esc(j.status||'Logged'),j.dateLogged?'logged '+ppxD_(j.dateLogged):''].concat(x?x.s:[esc(j.contractorName||'')]).filter(Boolean).join(' · ')}</div>${x?tdQHtml_(x.key,x.q)+tdPosHtml_(x.pos):''}</div><div class="td-b">${x?tdPick_(x)+tdQBtn_(x.key,x.q)+tdPosBtn_(x.key):''}${tel&&x?`<a class="btn btn-ghost btn-sm" style="text-decoration:none" href="tel:${esc(tel)}">Call ${esc(String(j.contractorName||'contractor').split(/\s+/)[0])}</a>`:''}<button class="btn btn-ghost btn-sm" onclick="editRepair('${id}')">Change</button>${x?`<button class="btn btn-primary btn-sm" onclick="tdDone_('JOB:${id}')">Fixed</button>`:''}</div></div>`; };
   main.innerHTML=`${pbTiles_('jobs')}<div class="td-top"><div><div class="page-title">Repairs</div><div class="page-sub">${open.length} open, oldest first.</div></div><div class="td-b"><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="./dashboard.html">Old Jobs page</a><button class="btn btn-primary" onclick="showRepairForm()">Log a repair</button></div></div>${tdNext_()}
     <div class="chips">${ch('open','All open')}${ch('late','Late','red')}${ch('nodate','No finish date')}${ch('nofix','Nobody fixing it')}${ch('done','Finished')}</div><div id="rp-list">${list.map(card).join('')||'<div class="td-none">Nothing here.</div>'}</div>${fin&&P.done.length>40?'<div class="note">The 40 newest are shown. Older ones are on the old Jobs page.</div>':''}`;
   if(!PPX&&!PPX_FAIL&&!showToday.asked){ showToday.asked=1; ppxLoad_(); }
@@ -3881,7 +3995,7 @@ function showRepairForm(prefill,edit){
     <div class="row"><div><label for="j-ph">Contractor phone</label><input id="j-ph" type="tel" value="${v('contractorPhone')}"></div><div><label for="j-em">Contractor email</label><input id="j-em" type="email" value="${v('contractorEmail')}"></div></div>
     <div class="row"><div><label for="j-st">Status</label><select id="j-st">${sts.map(s=>`<option${s===(e.status||'Logged')?' selected':''}>${esc(s)}</option>`).join('')}</select></div><div><label for="j-out">Given to contractor on</label><input id="j-out" type="date" value="${dt('dateIssuedToContractor')}"></div></div>
     <label for="j-task">Work needed (optional)</label><textarea id="j-task">${v('taskRequired')}</textarea>
-    <label for="j-notes">Notes (optional)</label><textarea id="j-notes">${esc(tdPosSplit_(e.notes).rest)}</textarea>${tdPosHtml_(tdPos_(e.notes))}
+    <label for="j-notes">Notes (optional)</label><textarea id="j-notes">${esc(tdPosSplit_(e.notes).rest)}</textarea>${tdQNote_(tdQJob_(e))}${tdPosHtml_(tdPos_(e.notes))}
     <div class="actions"><button class="btn btn-primary" id="j-save" onclick="submitRepair('${edit?escJs(e.id):''}')">Save repair</button><button class="btn btn-ghost" onclick="showRepairs()">Cancel</button></div><div class="note">Saving records the repair. It does not send a message to the contractor, tenant or owner.</div></div>`;
   pbCodeList();
   const g=x=>document.getElementById(x), look=()=>{ const p=rpKnown_(g('j-code').value), k=g('j-known'); if(!p){ k.textContent=''; return; }
