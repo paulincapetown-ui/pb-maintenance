@@ -523,16 +523,25 @@ function pbRkWrap_(of){
   function load(k){ try{ return box(k).getItem(k); }catch(e){ return null; } }
   function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
   function json(o){ return new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}}); }
-  async function ask(sid){ var ticket=pbRkTicket_();
-    /* 25.12.2026 (first opening): collect while the request is still running, not after it. Saves about 2 seconds. */
-    var sent=0, late=0, t0=Date.now();
-    of(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'readKey',session:sid,ticket:ticket})}).then(function(){ sent=1; },function(){ sent=-1; });
-    for(var i=0; sent>=0 && late<12 && Date.now()-t0<60000; i++){ await wait(i?(late>2?600:200):500); if(sent>0) late++;
-      try{ var r=await of(GAS_URL+'?action=collect&ticket='+ticket,{redirect:'follow'}); var j=await r.json();
-        if(j && j.authRequired) return {auth:true};
-        if(j && j.success && /^[0-9a-f]{64}$/.test(j.rk||'')) return {k:j.rk, secs:Number(j.rkSecs)||900};
-        if(j && !j.pending) return null; }catch(e){} }
-    return null; }
+  function ask(sid){ return new Promise(function(done){
+    /* 27.12.2026 (faster read key): the key is read from the answer to its own request, one trip in place of two or three.
+       If that answer cannot be read, or is not in after 3.5 seconds, collect asks for it by ticket as before. Nothing is
+       saved by this request, so it is the one platform post whose answer may be read (standing rule 1 covers saves).
+       The server stores the key before it answers, so once the request has ended two or three tries settle it. */
+    var ticket=pbRkTicket_(), t0=Date.now(), sent=0, over=false, late=0;
+    function end(v){ if(!over){ over=true; done(v); } }
+    function take(j){ if(j && j.authRequired) end({auth:true});
+      else if(j && j.success && /^[0-9a-f]{64}$/.test(j.rk||'')) end({k:j.rk, secs:Number(j.rkSecs)||900}); }
+    of(GAS_URL,{method:'POST',redirect:'follow',body:JSON.stringify({action:'readKey',session:sid,ticket:ticket})})
+      .then(function(r){ return r.json().then(take,function(){}).then(function(){ sent=3; }); }, function(){ sent=2; });   /* sent: tries left to collect */
+    (async function(){
+      while(!over && !sent && Date.now()-t0<3500) await wait(50);
+      while(!over && (!sent || late<sent) && Date.now()-t0<60000){ if(sent) late++;
+        try{ var r=await of(GAS_URL+'?action=collect&ticket='+ticket,{redirect:'follow'}); var j=await r.json();
+          take(j); if(j && !j.pending) end(null); }catch(e){}
+        if(!over) await wait(200); }
+      end(null); })();
+  }); }
   async function key(sid, fresh){ var tag=sid.slice(-12), now=Date.now();
     if(!fresh){ try{ var c=JSON.parse(load('pb_rk')||'null'); if(c && c.t===tag && c.exp>now && c.k) return {k:c.k}; }catch(e){} }
     if(!pbRkAsk_[tag]) pbRkAsk_[tag]=ask(sid).then(function(a){ delete pbRkAsk_[tag]; return a; }, function(){ delete pbRkAsk_[tag]; return null; });
