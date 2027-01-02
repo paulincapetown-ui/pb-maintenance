@@ -432,6 +432,7 @@
   .ldx-next{background:var(--tb);border-radius:12px;padding:11px 14px;margin-top:12px}
   .ldx-next small{display:block;font-size:12px;font-weight:700;color:var(--t)}
   .ldx-next .lead-line{font-size:15.5px;color:var(--ink);overflow-wrap:anywhere}
+  .insr{font-size:14px;overflow-wrap:anywhere}.insr+.insr{margin-top:10px}.insr small{display:block;font-size:12px;color:var(--muted)}.insr-a{display:inline-block;padding:4px 0;margin-right:10px;color:var(--blue);font-weight:600}
   .ldx-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
   .ldx-who>*{display:block;border:1px solid var(--line);border-radius:12px;padding:9px 13px;min-width:0;color:var(--ink);text-decoration:none;overflow-wrap:anywhere;font-size:14px;font-weight:600}
   .ldx-who small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
@@ -725,7 +726,7 @@
     #nav-jobs,#pb-bot [data-n="nav-jobs"],.tile[onclick*="pbJobsGo_"]{--c:#1f6fd6;--ct:#edf4fe}
     #nav-ren,#pb-bot [data-n="nav-ren"],.tile[onclick*="showRenewals"]{--c:#7a3fc0;--ct:#f5effc}
     #nav-props,#pb-bot [data-n="nav-props"]{--c:#2D297D}
-    #nav-listings{--c:#0b7a94} #nav-insp{--c:#2563b8} a.nav-item[href="./inspect.html"]{--c:#0f6fa8}
+    #nav-listings{--c:#0b7a94} #nav-insp{--c:#2563b8} #nav-insdone{--c:#1d7a5f} a.nav-item[href="./inspect.html"]{--c:#0f6fa8}
     a.nav-item[href="./reviews.html"]{--c:#a8418f} #nav-people{--c:#5b4bd0} #nav-seek{--c:#8a3fae} #nav-staff,.nav-out{--c:#5d6478}
 
     body{background:linear-gradient(180deg,#e9e7fb 0,#f1f1fb 420px,#f4f5f9 900px) no-repeat #f4f5f9}
@@ -804,6 +805,7 @@
     <a class="nav-item active" role="link" tabindex="0" id="nav-props" onclick="showList()"><svg class="ic" aria-hidden="true"><use href="#i-props"/></svg>Properties</a>
     <a class="nav-item" role="link" tabindex="0" id="nav-listings" onclick="showListings()"><svg class="ic" aria-hidden="true"><use href="#i-listings"/></svg>Active Listings</a>
     <a class="nav-item" role="link" tabindex="0" id="nav-insp" onclick="showInspections()"><svg class="ic" aria-hidden="true"><use href="#i-insp"/></svg>Inspection schedule</a>
+    <a class="nav-item" role="link" tabindex="0" id="nav-insdone" onclick="showInspDone()"><svg class="ic" aria-hidden="true"><use href="#i-insp"/></svg>Completed inspections</a>
     <a class="nav-item" href="./inspect.html"><svg class="ic" aria-hidden="true"><use href="#i-app"/></svg>Inspection App</a>
     <a class="nav-item" href="./reviews.html"><svg class="ic" aria-hidden="true"><use href="#i-reviews"/></svg>Reviews</a>
     <div class="nav-group-label">People</div>
@@ -815,7 +817,7 @@
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#5D627F;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 02.01.2027a</div>
+<div class="pb-build" style="text-align:center;color:#5D627F;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 02.01.2027b</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -1237,7 +1239,7 @@ function pbApplyRole_(){
   if(!isCandidate()) api('getStaffList').then(r=>{ STAFF=(r&&r.staff)||[]; }).catch(()=>{});
   if(isAdmin()){ const sn=document.getElementById('nav-staff'); if(sn) sn.style.display=''; }
   if(!isCandidate()) return;
-  ['nav-today','nav-leads','nav-listings','nav-ren','nav-seek','nav-people'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  ['nav-insdone','nav-today','nav-leads','nav-listings','nav-ren','nav-seek','nav-people'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
   document.querySelectorAll('.nav-item[href="./reviews.html"]').forEach(el=>el.style.display='none');
 }
 
@@ -1954,7 +1956,8 @@ async function ppxSaveHandymen_(){
 }
 /* 25.12.2026 The last inspection report and the last emails with the body corporate. */
 function ppxLastRep_(code){
-  const e=document.getElementById('ppx-lastrep'), d=PPX_PAPERS[code]; if(!e) return;
+  const root=document.getElementById('ppx'), e=document.getElementById('ppx-lastrep'), d=PPX_PAPERS[code]; if(!e||!root||root.dataset.code!==code) return;
+  if(INSREP){ e.innerHTML=insRepTiles_(code); return; }   // 02.01.2027 ingoing and outgoing; the tile below is only for when that list cannot be read
   if(!d){ e.innerHTML=''; return; }
   const l=d.papers.filter(x=>x.k==='report'), x=l[0];
   e.innerHTML=x?`<a href="${esc(ppxPath_(x.p))}" target="_blank" rel="noopener noreferrer"><small>Last inspection report</small>${ppxDay_(x.d)||'Date not in the file name'}<small>${esc(String(x.p).split('/').pop())}</small><small>${l.length>1?'Opens in SharePoint. '+(l.length-1)+' older under Papers.':'Opens in SharePoint'}</small></a>`
@@ -2199,7 +2202,7 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
     <div class="panel" id="ppx-s-photos" style="margin-bottom:16px"><h4>Photos</h4><div class="ppx-gal" id="ppx-gal"></div><div id="ppx-reps"></div>${isCandidate()?'':`<button class="btn btn-ghost" style="margin:10px 0" onclick="ppxPhotoAdd_('${c}')">Add a photo</button>`}<div id="ppx-albs"></div><div class="note">Pictures and albums open in SharePoint. <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Advertising Photos'))}">Advertising photos</a> · <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Inspection Photos'))}">Inspection photos</a></div></div>
     <div class="panel" id="ppx-s-history" style="margin-bottom:16px"><h4>History</h4><div id="ppx-history">${ppxHistory_(prop,tcy)}</div></div>
     <div class="grid">${pbAccessPanel(prop)}</div></div>`;
-  ppxLoad_(); ppxPhotos_(code); ppxPapers_(code); ppxMsgs_(code,prop,tcy); ppxRent_(code,tcy);
+  ppxLoad_(); ppxPhotos_(code); ppxPapers_(code); insRepLoad_().then(()=>ppxLastRep_(code),()=>{}); ppxMsgs_(code,prop,tcy); ppxRent_(code,tcy);
 }
 
 function openProfile(code){
@@ -3486,6 +3489,70 @@ async function submitRenewal(editId){
 }
 async function markRenewalDone(id){ await pbToggle_(REN.find(x=>x.renewalId===id), {status:'Done'}, 'updateRenewal', {renewalId:id,status:'Done'}, showRenewals); }
 
+/* ── Completed inspections (02.01.2027, Paul) ──
+   One row per property: the newest ingoing and outgoing report side by side, the newest routine, and the rest folded away.
+   Each link opens the one complete report, photos and notes together, in SharePoint. The list comes from the office only
+   backend action; no name, address or file name is part of this public file. */
+let INSREP=null, INSREP_P=null, INSREP_AT=0, INSREP_F='all';
+function insRepLoad_(){
+  if(INSREP&&Date.now()-INSREP_AT<120000) return Promise.resolve(INSREP);
+  if(!INSREP_P) INSREP_P=api('getInspectionReports').then(d=>{ INSREP_P=null;
+    if(!d||!d.success||!Array.isArray(d.reports)) throw new Error('list');
+    INSREP_AT=Date.now(); return INSREP=d.reports.filter(r=>r&&typeof r.p==='string'&&r.p); },e=>{ INSREP_P=null; throw e; });
+  return INSREP_P;
+}
+function insRepDay_(d){ const p=String(d||'').split('-'); if(p.length===3) return p[2]+'.'+p[1]+'.'+p[0];
+  return p.length===2?['January','February','March','April','May','June','July','August','September','October','November','December'][Number(p[1])-1]+' '+p[0]:p[0]||'No date in its name'; }
+function insRepSort_(a,b){ return String(b.d||'').localeCompare(String(a.d||'')); }
+function insRepName_(r){ return String(r.p).split('/').pop().replace(/\.[a-z0-9]{2,4}$/i,''); }
+function insRepWho_(r){ return [r.tenant,r.by?'by '+r.by:''].filter(Boolean).map(esc).join(', '); }
+function insRepLink_(r,label){
+  const a=(p,t)=>`<a class="insr-a" target="_blank" rel="noopener" href="${esc(ppxPath_(p))}">${t}</a>`, who=insRepWho_(r);
+  return `<div class="insr">${r.q?`<b>${esc(insRepDay_(r.d))}</b><br>${a(r.p,'Written report')} ${a(r.q,'Photos')}<small>The full report is not in SharePoint, only these two parts.</small>`
+    :a(r.p,(label?esc(label)+', ':'')+esc(insRepDay_(r.d)))}${who?`<small>${who}</small>`:''}${!r.t?`<small>${esc(insRepName_(r))}</small>`:''}</div>`;
+}
+function insRepGroups_(){
+  const g={}; INSREP.forEach(r=>{ const k=r.c||insRepName_(r); (g[k]=g[k]||[]).push(r); });
+  return Object.keys(g).map(k=>{ const l=g[k].sort(insRepSort_), one=t=>l.find(r=>r.t===t), i=one('Ingoing'), o=one('Outgoing'), u=one('Routine')||one('Renewal');
+    const p=PROPS.find(x=>pbJobCode_(x.clientCode)===pbJobCode_(k));
+    return {k:k,p:p,l:l,i:i,o:o,u:u,rest:l.filter(r=>r!==i&&r!==o&&r!==u),last:(l[0]||{}).d||''}; }).sort((a,b)=>b.last.localeCompare(a.last)||a.k.localeCompare(b.k));
+}
+async function showInspDone(filter){
+  if(isCandidate()) return showInspections();
+  setNav('nav-insdone');
+  if(!INSREP) main.innerHTML='<div class="loading">Loading completed inspections…</div>';
+  else insRepDraw_(filter);
+  const before=main.innerHTML, old=INSREP;
+  try{ await insRepLoad_(); }
+  catch(e){ if(!INSREP&&pbNavIs_('nav-insdone')) main.innerHTML='<div class="loading">Could not load the completed inspections just now. <a role="button" tabindex="0" onclick="showInspDone()" style="color:var(--blue);cursor:pointer;text-decoration:underline">Retry</a>.</div>'; return; }
+  if(pbNavIs_('nav-insdone')&&INSREP!==old&&(!old||pbSameScreen_(before))) insRepDraw_(filter);
+}
+function insRepPick_(v){ INSREP_F=v; const f=document.getElementById('flt'); insRepDraw_(f?f.value:''); }
+function insRepDraw_(filter){
+  filter=typeof filter==='string'?filter:''; const q=filter.trim(), all=insRepGroups_(), n={all:all.length,i:all.filter(x=>x.i).length,o:all.filter(x=>x.o).length};
+  const rows=all.filter(x=>INSREP_F==='all'||x[INSREP_F]).filter(x=>!q||pbHas_(q,[x.k,x.p&&x.p.address].concat(x.l.map(r=>r.tenant+' '+r.by+' '+insRepName_(r)))));
+  const none='<span class="muted">None filed</span>', chip=(v,t)=>`<button type="button" class="chip${INSREP_F===v?' on':''}" aria-pressed="${INSREP_F===v}" onclick="insRepPick_('${v}')">${t} (${n[v]})</button>`;
+  const typed=r=>r.t||'Type not recorded';
+  main.innerHTML=`<div class="td-top"><div><div class="page-title">Completed inspections</div><div class="page-sub">The full report, with photos and notes, for every property. Opens in SharePoint.</div></div><div class="td-b"><button class="btn btn-ghost" onclick="showInspections()">Inspection schedule</button></div></div>
+    <div class="chips" style="margin-top:12px">${chip('all','All properties')}${chip('i','Has an ingoing')}${chip('o','Has an outgoing')}</div>
+    <div class="toolbar" style="margin-top:14px"><input id="flt" aria-label="Filter this list" type="text" placeholder="Filter by file code, address, tenant or inspector" value="${esc(filter)}"></div>
+    <div class="table-wrap"><table><thead><tr><th>Property</th><th>Ingoing</th><th>Outgoing</th><th>Latest routine</th><th>Other reports</th></tr></thead><tbody>${rows.map(x=>`<tr>
+      <td data-l="Property"><div>${x.p?`<a class="code" role="button" tabindex="0" style="cursor:pointer" onclick="openProfile('${escJs(x.p.clientCode)}')">${esc(x.k)}</a><div class="muted">${esc(x.p.address)}</div>`:`<span class="code">${esc(x.k)}</span>`}</div></td>
+      <td data-l="Ingoing">${x.i?insRepLink_(x.i):none}</td><td data-l="Outgoing">${x.o?insRepLink_(x.o):none}</td><td data-l="Latest routine">${x.u?insRepLink_(x.u,x.u.t==='Renewal'?'Renewal':''):none}</td>
+      <td data-l="Other reports">${x.rest.length?`<details><summary>Show ${x.rest.length}</summary>${x.rest.map(r=>insRepLink_(r,typed(r))).join('')}</details>`:'<span class="muted">None</span>'}</td></tr>`).join('')||'<tr><td colspan="5"><span class="muted">Nothing matches. Try a file code, a street or a surname.</span></td></tr>'}</tbody></table></div>
+    <div class="note">A new inspection appears here by itself within a few minutes of its full report reaching SharePoint. Older scanned reports do not say whether they were ingoing or outgoing, so they sit under Other reports.</div>`;
+  const f=document.getElementById('flt'); f.addEventListener('input',()=>insRepDraw_(f.value));
+  if(filter){ f.focus(); f.setSelectionRange(f.value.length,f.value.length); }
+}
+/* The same two reports on the property page. If the list cannot be read, the older tile from the papers list stays. */
+function insRepTiles_(code){
+  if(!INSREP) return '';
+  const l=INSREP.filter(r=>pbJobCode_(r.c)===pbJobCode_(code)).sort(insRepSort_);
+  return [['Ingoing','Ingoing inspection'],['Outgoing','Outgoing inspection']].map(k=>{ const x=l.find(r=>r.t===k[0]);
+    return x?`<a href="${esc(ppxPath_(x.p))}" target="_blank" rel="noopener noreferrer"><small>${k[1]}</small>${esc(insRepDay_(x.d))}<small>${insRepWho_(x)||'Full report'}</small><small>${x.q?'Written part only, the full report is not in SharePoint':'Photos and notes. Opens in SharePoint'}</small></a>`
+      :`<div class="none"><small>${k[1]}</small>None filed as ${k[0].toLowerCase()} yet</div>`; }).join('')+
+    (y=>y?`<a href="${esc(ppxPath_(y.p))}" target="_blank" rel="noopener noreferrer"><small>${y.t?'Latest '+esc(y.t.toLowerCase())+' inspection':'Latest other report'}</small>${esc(insRepDay_(y.d))}<small>${insRepWho_(y)||esc(insRepName_(y))}</small><small>Opens in SharePoint</small></a>`:'')(l.find(r=>r.t!=='Ingoing'&&r.t!=='Outgoing'));
+}
 // ── Inspections ──
 function pbInspType_(i){
   const n=String((i&&i.notes)||'').toLowerCase();
@@ -3520,7 +3587,7 @@ function showInspections(){
   const cards = openI.length ? '<div class="table-wrap"><table><thead><tr><th>Code</th><th>Tenant</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>'+
     openI.map(i=>`<tr><td data-l="Property"><span class="code">${esc(i.clientCode)}</span></td><td data-l="Tenant">${esc(i.tenant)||'Not set'}</td><td data-l="Due">${fmtD(i.dueDate)}</td><td data-l="Status">${stat(i)}</td><td data-l="">${btns(i)}</td></tr>`).join('')+'</tbody></table></div>'
     : '<div class="empty">'+(cand?'No inspections for you at the moment.':'No upcoming inspections logged yet. Add the inspections coming up.')+'</div>';
-  main.innerHTML=`<div class="td-top"><div><div class="page-title">Inspection schedule</div><div class="page-sub">${cand?'Inspections for you. '+openI.length+' open.':openI.length+' open. Also in Paul\'s 1pm email.'}</div></div><div class="td-b">${cand?'':'<button class="btn btn-ghost" onclick="showInspectionForm()">Add an inspection</button> '}<a class="btn btn-primary" href="./inspect.html" style="text-decoration:none">Start an inspection</a></div></div><div style="margin-top:14px">${cards}</div>`;
+  main.innerHTML=`<div class="td-top"><div><div class="page-title">Inspection schedule</div><div class="page-sub">${cand?'Inspections for you. '+openI.length+' open.':openI.length+' open. Also in Paul\'s 1pm email.'}</div></div><div class="td-b">${cand?'':'<button class="btn btn-ghost" onclick="showInspDone()">Completed inspections</button> <button class="btn btn-ghost" onclick="showInspectionForm()">Add an inspection</button> '}<a class="btn btn-primary" href="./inspect.html" style="text-decoration:none">Start an inspection</a></div></div><div style="margin-top:14px">${cards}</div>`;
 }
 // Paul and the office: send one inspection to a candidate with the tenant's name and phone (the registry holds no phones).
 function pbGuessTenantPhone(code, tname){
