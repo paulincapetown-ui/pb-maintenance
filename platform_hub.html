@@ -90,6 +90,7 @@
   .ent .nm{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
   .role{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);background:var(--blue-bg);padding:2px 7px;border-radius:5px}
   .role.co{color:var(--purple);background:var(--purple-bg)}.role.ten{color:var(--green);background:var(--green-bg)}
+  .pb-tel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:4px;font-size:14px}.pb-tel a{color:var(--blue);font-weight:600;padding:6px 0}
   .ent .ct{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.6}
   .tcode{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--navy);background:#eef1f5;padding:1px 7px;border-radius:5px}
   .act{display:flex;gap:9px;padding:9px 0;border-bottom:1px solid #f1f2f4;font-size:13px}.act:last-child{border-bottom:none}
@@ -814,7 +815,7 @@
   <main class="main" id="main"><div class="loading">Loading…</div></main>
 <nav class="pb-bot" id="pb-bot" aria-label="Main menu"></nav>
 </div>
-<div class="pb-build" style="text-align:center;color:#5D627F;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 27.12.2026a</div>
+<div class="pb-build" style="text-align:center;color:#5D627F;font-size:11px;padding:10px 0 14px">PB Platform · Hub · build 02.01.2027a</div>
 
 <script>
 const GAS_URL   = "https://script.google.com/macros/s/AKfycby5nKnxqm86hEwhH5Im5jTsiMRgkv7QPDcmeqcNEAAhFXHW_OwR0-4o0qEtoCkCGjraSA/exec";
@@ -1564,7 +1565,45 @@ function showList(filter){
 function pbHas_(q,parts){ const s=parts.join(' ').toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>s.includes(w)); }
 function pbPhoneHas_(q,x){ const d=q.replace(/\D/g,''); return d.length>=5&&/^[\d\s+()]+$/.test(q)&&[x.phone,x.phoneWork,x.phoneAlt].some(p=>String(p||'').replace(/\D/g,'').replace(/^27/,'0').includes(d.replace(/^27/,'0'))); }
 function pbLandlordProps_(){ const m={}; PROPS.forEach(p=>String(p.landlordIds||'').split(';').map(s=>s.trim()).filter(Boolean).forEach(i=>{ (m[i]=m[i]||[]).push(p); })); return m; }
-function pbReach_(x){ return [x.phone||x.phoneAlt||x.phoneWork,x.email].filter(Boolean).map(esc).join('<br>')||'<span class="muted">Not on file</span>'; }
+/* 02.01.2027 (Paul): every number on file, each with Call and WhatsApp. A South African landline gets Call only. */
+function pbTels_(x){
+  const seen={}, out=[];
+  [x.phone,x.phoneAlt,x.phoneWork].forEach(v=>String(v||'').split(/[\/;,|\n]| or | and /i).forEach(p=>{
+    const show=p.trim(); let n=show.replace(/\(0\)/,'').replace(/[^\d+]/g,'').replace(/^\+|^00/,'');
+    if(/^0\d{9}$/.test(n)) n='27'+n.slice(1); else if(/^[1-8]\d{8}$/.test(n)) n='27'+n;
+    if(!show||seen[n||show]) return; seen[n||show]=1;
+    const ok=/^[1-9]\d{9,14}$/.test(n); out.push({show:show,n:ok?n:'',wa:ok&&!/^27[1-5]/.test(n)});
+  }));
+  return out;
+}
+function pbTelHtml_(x){
+  return pbTels_(x).map(t=>'<div class="pb-tel"><span>'+esc(t.show)+'</span>'+(t.n?'<a href="tel:+'+t.n+'" onclick="event.stopPropagation()">Call</a>':'')+(t.wa?'<a href="https://wa.me/'+t.n+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">WhatsApp</a>':'')+'</div>').join('');
+}
+function pbReach_(x){ return (pbTelHtml_(x)+(x.email?'<div>'+esc(x.email)+'</div>':''))||'<span class="muted">Not on file</span>'; }
+/* An owner's numbers; with none on the record, the newest repair job for this property that names this owner. */
+function pbOwnerTel_(prop,l){
+  const k=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' '), own=pbTelHtml_(l); if(own) return own;
+  const j=JOBS.filter(j=>k(j.clientCode)===k(prop.clientCode)&&j.landlordPhone&&k(l.name)&&k(j.landlordName)===k(l.name))
+    .sort((a,b)=>String(b.dateLogged||b.createdAt).localeCompare(String(a.dateLogged||a.createdAt)))[0];
+  return j?pbTelHtml_({phone:j.landlordPhone})+'<div class="ct">This number is from a repair job, not the owner record.</div>':'<div class="ct">No phone number on file</div>';
+}
+/* Everybody who has stayed here, by date: who is in now, who comes next, who was there before. */
+function pbStays_(prop){
+  const t0=pbSastNow().today, num=t=>Number((String(t.tenancyCode||'').split('/')[1]||'0').replace(/\D/g,''))||0;
+  const all=Object.values(TENCY).filter(t=>t.propertyId===prop.propertyId).sort((a,b)=>num(a)-num(b));
+  const ptr=all.find(t=>t.tenancyCode===prop.currentTenancyCode)||null, st=t=>pbYmd(t.leaseStart)||'';
+  let now=ptr; all.forEach(t=>{ if(ptr&&num(t)>num(ptr)&&st(t)&&st(t)<=t0&&!(pbYmd(t.leaseEnd)&&pbYmd(t.leaseEnd)<t0)) now=t; });
+  return all.map(t=>({t:t,x:TEN[t.tenantId]||{},k:t===now?'Current':(!now?(st(t)>t0?'Next':'Previous'):num(t)>num(now)?'Next':'Previous')}));
+}
+function pbStaysHtml_(prop){
+  const L=pbStays_(prop), one=s=>{ const x=s.x, g=(x.phone||x.phoneAlt||x.phoneWork)?'':pbGuessTenantPhone(prop.clientCode,x.name), y=[s.t.leaseStart,s.t.leaseEnd].map(ppxD_);
+    return `<div class="ent"><div class="nm">${esc(x.name)||'Name not on file'} <span class="role ten">${esc(s.t.tenancyCode)}</span></div>
+      ${y[0]||y[1]?`<div class="ct">${y[0]||'start not on file'} to ${y[1]||'end not on file'}</div>`:''}
+      ${pbTelHtml_(x)||(g?pbTelHtml_({phone:g})+'<div class="ct">This number is from a repair job, not the tenant record.</div>':'<div class="ct">No phone number on file</div>')}
+      <div class="ct">${[x.email,x.email2,x.email3].filter(Boolean).map(esc).join(' · ')||'No email on file'}</div></div>`; };
+  const box=(h,k,none)=>{ const r=L.filter(s=>s.k===k); if(k==='Previous') r.reverse(); return r.length||none?`<div class="panel"><h4>${h}</h4>${r.map(one).join('')||'<div class="muted">'+none+'</div>'}</div>`:''; };
+  return box('Current tenant','Current','No current tenancy.')+box('Next tenant','Next','')+box('Previous tenants','Previous','No previous tenant on the Hub.');
+}
 let PPL_VIEW='l'; /* 25.12.2026: landlords and tenants share one screen and one menu item */
 function showPeople(filter){ PPL_VIEW==='t'?showTenants(filter):showLandlords(filter); }
 function pbPeopleView_(v){ PPL_VIEW=v; const f=document.getElementById('flt'); showPeople(f?f.value:''); }
@@ -2137,7 +2176,7 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
     </div>
     <div id="ppx-msgs" style="margin-bottom:12px"></div>
     <div class="ldx-who" id="ppx-lastrep" style="margin-bottom:12px"></div>
-    <div class="ppx-row"><button class="ppx-jump" onclick="ppxJump_('ppx-s-points')">Open points</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-papers')">Papers</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-photos')">Photos</button></div>
+    <div class="ppx-row"><button class="ppx-jump" onclick="ppxJump_('ppx-s-contacts')">Phone numbers</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-points')">Open points</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-papers')">Papers</button><button class="ppx-jump" onclick="ppxJump_('ppx-s-photos')">Photos</button></div>
     <div class="ppx-row ppx-hist" role="group" aria-label="History"><button class="ppx-jump" onclick="ppxHist_('property','${c}')">Property history</button><button class="ppx-jump" onclick="ppxHist_('tenant','${c}')">Tenant history</button><button class="ppx-jump" onclick="ppxHist_('owner','${c}')">Owner history</button></div>
     <div class="ppx-row" id="ppx-people" role="group" aria-label="Show one person's work">${ppxPeopleHtml_()}</div>
     <div class="ppx-none" id="ppx-none" role="status"></div>
@@ -2154,8 +2193,8 @@ function ppxRender_(prop,tcy,tenant,agentTag,llHtml,tenHtml){
       ${notes.length?`<div class="panel"><h4>Notes</h4>${notes.map(x=>`<div style="margin-top:8px;overflow-wrap:anywhere">${esc(x)}</div>`).join('')}</div>`:''}
     </div><div>
       <div class="panel"><h4>The lease</h4>${dl.length?`<dl>${dl.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`:'<div class="muted">No lease details on the Hub.</div>'}<div id="ppx-rentdl"></div><div class="ppx-gap">Not held on the Hub yet: deposit, escalation, parking, pets, smoking and gate. Read them in the signed lease.<span id="ppx-leaselink"></span></div></div>
-      <div class="panel"><h4>Current tenant</h4>${tenHtml}<div class="note">Only the current tenant is held. The next tenant becomes /02.</div></div>
-      <div class="panel"><h4>Landlord(s)</h4>${llHtml}</div>
+      <div id="ppx-s-contacts" style="display:grid;gap:16px;min-width:0;scroll-margin-top:80px"><div class="panel"><h4>Landlord(s)</h4>${llHtml}</div>
+      ${pbStaysHtml_(prop)}</div>
       </div></div>
     <div class="panel" id="ppx-s-photos" style="margin-bottom:16px"><h4>Photos</h4><div class="ppx-gal" id="ppx-gal"></div><div id="ppx-reps"></div>${isCandidate()?'':`<button class="btn btn-ghost" style="margin:10px 0" onclick="ppxPhotoAdd_('${c}')">Add a photo</button>`}<div id="ppx-albs"></div><div class="note">Pictures and albums open in SharePoint. <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Advertising Photos'))}">Advertising photos</a> · <a target="_blank" rel="noopener" href="${esc(ppxFindUrl_(prop,'Inspection Photos'))}">Inspection photos</a></div></div>
     <div class="panel" id="ppx-s-history" style="margin-bottom:16px"><h4>History</h4><div id="ppx-history">${ppxHistory_(prop,tcy)}</div></div>
@@ -2184,7 +2223,7 @@ function openProfile(code){
   const agentTag=prop.assignedAgent?`<span class="tag agent">AGENT · ${esc(prop.assignedAgent)}</span>`:`<span class="tag agent none">AGENT · Unassigned (handover pool)</span>`;
   const llHtml=owners.length?owners.map((l,i)=>`
     <div class="ent"><div class="nm">${esc(l.name)} <span class="role ${i>0?'co':''}">${i>0?'Co-owner':'Owner'}</span></div>
-      <div class="ct">${[l.email,l.email2,l.email3].filter(Boolean).map(esc).join(' · ')||'<span class="muted">no email on file</span>'}</div></div>`).join('')
+      <div class="ct">${[l.email,l.email2,l.email3].filter(Boolean).map(esc).join(' · ')||'<span class="muted">no email on file</span>'}</div>${isCandidate()?'':pbOwnerTel_(prop,l)}</div>`).join('')
     :'<div class="muted">No landlord linked.</div>';
   const tenPhone=tenant?(tenant.phone||pbGuessTenantPhone(prop.clientCode,tenant.name)):'';
   const tenHtml=tenant?`<div class="ent"><div class="nm">${esc(tenant.name)||'Current tenant'} <span class="role ten">${esc(tcy.tenancyCode)}</span></div>
